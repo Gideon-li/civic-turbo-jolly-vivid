@@ -36,7 +36,7 @@ function MethodPage() {
       </section>
       <section className="grid gap-2">
         <h2 className="text-lg text-fg">短期准确率排名</h2>
-        <p>排行榜对每个周期取最近 60 个不重叠验证样本，分别展示历史方向准确率、95% Wilson 下界和多数类基准差。默认按下界降序排列，同分按代码固定排序；数据过旧、样本不足及行情截至日期不同的股票不进入同一榜单。</p>
+        <p>排行榜默认按所选周期的当前上涨概率从高到低排列，也可切换历史方向准确率、95% Wilson 下界和多数类基准差。历史指标取最近 60 个不重叠验证样本。同分先比较历史准确率，再按代码固定排序；数据过旧、样本不足及行情截至日期不同的股票不进入同一榜单。</p>
         <p>排名统计窗口与个股页全历史窗口不同，各股验证起止日期仍可能略有差异。它不是未来准确率的估计或保证；在同一历史区间挑选排名靠前的股票还会带来择优偏差，需要后续新样本检验。</p>
         <Link to="/forecast-ranking" className="inline-flex min-h-11 w-fit items-center text-steel hover:underline">打开准确率排名与板块筛选</Link>
       </section>

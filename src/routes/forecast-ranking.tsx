@@ -5,14 +5,14 @@ import { StockFilters } from "@/components/stock-tags";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { fetchForecastRanking } from "@/lib/research/forecast-ranking-api";
-import { selectForecastRanking, type ForecastRankingResult } from "@/lib/research/forecast-ranking";
+import { selectForecastRanking, type ForecastRankingResult, type ForecastRankingSort } from "@/lib/research/forecast-ranking";
 import type { ForecastHorizon } from "@/lib/research/forecast";
 import { matchesStockFilters, type MarketFilter } from "@/lib/research/tags";
 import { UNIVERSE } from "@/lib/research/universe";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/forecast-ranking")({ component: ForecastRankingPage });
-type Sort = "conservative" | "accuracy" | "lift";
+type Sort = ForecastRankingSort;
 type RankedRow = ReturnType<typeof selectForecastRanking>["ranked"][number];
 const names = new Map(UNIVERSE.map((s) => [s.symbol, s]));
 const pct = (n: number | null, signed = false) => n === null ? "—" : `${signed && n > 0 ? "+" : ""}${(n * 100).toFixed(1)}${signed ? " 个百分点" : "%"}`;
@@ -23,7 +23,7 @@ function ForecastRankingPage() {
   const [industry, setIndustry] = useState("");
   const [keyword, setKeyword] = useState("");
   const [horizon, setHorizon] = useState<ForecastHorizon>(1);
-  const [sort, setSort] = useState<Sort>("conservative");
+  const [sort, setSort] = useState<Sort>("probability");
   const [results, setResults] = useState<ForecastRankingResult[]>([]);
   const [running, setRunning] = useState(false);
   const [started, setStarted] = useState(false);
@@ -58,7 +58,7 @@ function ForecastRankingPage() {
     <div className="grid min-w-0 gap-5">
       <header className="grid gap-2">
         <h1 className="text-2xl font-medium tracking-tight">短期预测准确率排名</h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted">比较同一周期最近 60 个不重叠样本的历史方向准确率。默认按 95% 置信区间下界排序，作为保守参考；这不是未来准确率或收益排名。</p>
+        <p className="max-w-3xl text-sm leading-relaxed text-muted">默认按当前周期的上涨概率从高到低排序，同时展示最近 60 个不重叠样本的历史方向准确率。可切换历史准确率、95% 置信下界或基准差排序；上涨概率与历史准确率是不同指标。</p>
         <p className="text-xs text-muted">范围为当前 {UNIVERSE.length} 只研究样本，非全市场。各股票验证起止日期可能不同，排名本身存在历史择优偏差。</p>
       </header>
       <section className="grid gap-4 rounded-lg border border-border bg-surface p-4">
@@ -72,6 +72,7 @@ function ForecastRankingPage() {
           </div>
           <label className="grid gap-2 text-xs text-muted">排名依据
             <select aria-label="排名依据" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 rounded-sm border border-border bg-bg-elevated px-3 text-sm text-fg">
+              <option value="probability">当前上涨概率 · 从高到低</option>
               <option value="conservative">保守参考 · 95% 下界</option>
               <option value="accuracy">历史方向准确率</option>
               <option value="lift">超过多数类基准的幅度</option>
@@ -93,7 +94,10 @@ function ForecastRankingPage() {
       {ranking.ranked.length > 0 && <>
         <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
           <table className="w-full min-w-max text-left text-sm" aria-label="准确率排名">
-            <thead className="bg-surface text-xs text-muted"><tr>{["排名 / 证券", "历史准确率", "95% 下界", "多数类基准差", "当前上涨概率", "验证日期 / 样本", "查看"].map((label) => <th key={label} scope="col" className="px-4 py-3 font-medium">{label}</th>)}</tr></thead>
+            <thead className="bg-surface text-xs text-muted"><tr>{["排名 / 证券", "历史准确率", "95% 下界", "多数类基准差", "当前上涨概率", "验证日期 / 样本", "查看"].map((label, index) => {
+              const sorted = index === { probability: 4, accuracy: 1, conservative: 2, lift: 3 }[sort];
+              return <th key={label} scope="col" aria-sort={sorted ? "descending" : undefined} className="px-4 py-3 font-medium">{label}{sorted ? " ↓" : ""}</th>;
+            })}</tr></thead>
             <tbody>{ranking.ranked.map((row, index) => <RankingRow key={row.entry.symbol} row={row} index={index} />)}</tbody>
           </table>
         </div>

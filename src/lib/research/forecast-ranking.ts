@@ -32,7 +32,7 @@ export type ForecastRankingSuccess = {
   horizons: ForecastRankingHorizon[];
 };
 export type ForecastRankingResult = ForecastRankingSuccess | { ok: false; symbol: string; error: string };
-export type ForecastRankingSort = "conservative" | "accuracy" | "lift";
+export type ForecastRankingSort = "probability" | "conservative" | "accuracy" | "lift";
 export type ForecastRankingExclusion = "failed" | "stale" | "different-date" | "insufficient";
 export type ForecastRankingRow = { entry: ForecastRankingSuccess; forecast: ForecastRankingHorizon };
 
@@ -91,7 +91,7 @@ export function summarizeForecast(symbol: string, report: ForecastReport, source
 const finite = (value: number | null) => value !== null && Number.isFinite(value);
 
 /** Apply this after joining ALL requested batches, so comparison dates are shared. */
-export function selectForecastRanking(results: ForecastRankingResult[], horizon: ForecastHorizon, sort: ForecastRankingSort = "conservative") {
+export function selectForecastRanking(results: ForecastRankingResult[], horizon: ForecastHorizon, sort: ForecastRankingSort = "probability") {
   const asOf = results.reduce<string | null>((latest, entry) =>
     entry.ok && !entry.stale && entry.asOf && (!latest || entry.asOf > latest) ? entry.asOf : latest, null);
   const ranked: ForecastRankingRow[] = [];
@@ -113,7 +113,8 @@ export function selectForecastRanking(results: ForecastRankingResult[], horizon:
     }
     ranked.push({ entry, forecast });
   }
-  const metric = (row: ForecastRankingRow) => sort === "accuracy" ? row.forecast.metrics.directionAccuracy!
+  const metric = (row: ForecastRankingRow) => sort === "probability" ? row.forecast.upProbability!
+    : sort === "accuracy" ? row.forecast.metrics.directionAccuracy!
     : sort === "lift" ? row.forecast.metrics.accuracyLift! : row.forecast.metrics.accuracyLow!;
   ranked.sort((a, b) => metric(b) - metric(a)
     || b.forecast.metrics.directionAccuracy! - a.forecast.metrics.directionAccuracy!

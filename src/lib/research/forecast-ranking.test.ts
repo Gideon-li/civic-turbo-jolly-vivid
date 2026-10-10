@@ -144,6 +144,21 @@ test("sorting uses the requested historical metric, has deterministic ties, and 
   assert.deepEqual(input.map((r) => r.symbol), ["sh600003", "sh600002", "sh600001"]);
 });
 
+test("default ranking orders the selected horizon by upward probability, with stable ties", () => {
+  const a = entry("sh600001"), b = entry("sh600002"), c = entry("sh600003");
+  const probabilities = [[0.4, 0.8, 0.6], [0.7, 0.2, 0.6], [0.7, 0.5, 0.3]];
+  [a, b, c].forEach((stock, i) => stock.horizons.forEach((h, j) => { h.upProbability = probabilities[i][j]; }));
+  const input = [c, a, b];
+  assert.deepEqual(selectForecastRanking(input, 1).ranked.map((r) => r.entry.symbol), [b.symbol, c.symbol, a.symbol]);
+  assert.deepEqual(selectForecastRanking(input, 3).ranked.map((r) => r.entry.symbol), [a.symbol, c.symbol, b.symbol]);
+  assert.deepEqual(selectForecastRanking(input, 5, "probability").ranked.map((r) => r.entry.symbol), [a.symbol, b.symbol, c.symbol]);
+  c.horizons[0].metrics.directionAccuracy = 0.9;
+  assert.deepEqual(selectForecastRanking(input, 1).ranked.map((r) => r.entry.symbol), [c.symbol, b.symbol, a.symbol]);
+  a.horizons[0].upProbability = null;
+  assert.deepEqual(selectForecastRanking(input, 1).excluded.map((r) => r.entry.symbol), [a.symbol]);
+  assert.deepEqual(input.map((r) => r.symbol), [c.symbol, a.symbol, b.symbol]);
+});
+
 test("equal hit-count advantages tie before direction accuracy breaks the tie", () => {
   function withHits(symbol: string, correct: number, baselineCorrect: number) {
     const input = report(60);
