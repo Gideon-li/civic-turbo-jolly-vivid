@@ -30,7 +30,7 @@ type MarketSnap = {
 const seeded = scoreUniverse({});
 const seededYear = yearlyPool(seeded.stocks);
 
-export const useMarket = create<MarketSnap>((set) => ({
+export const useMarket = create<MarketSnap>((set, get) => ({
   loading: false,
   quotes: {},
   stocks: seeded.stocks,
@@ -42,6 +42,8 @@ export const useMarket = create<MarketSnap>((set) => ({
   yearWatch: seededYear.watch,
   live: false,
   refresh: async () => {
+    if (get().loading) return;
+    set({ loading: true });
     try {
       const res = await fetchQuotes();
       const scored = scoreUniverse(res.quotes);

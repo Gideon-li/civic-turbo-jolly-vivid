@@ -118,7 +118,7 @@ export type ScoredStock = NameCard & {
 };
 
 export type MarketState = {
-  label: "趋势偏多" | "震荡修复" | "拥挤回撤";
+  label: "趋势偏多" | "震荡修复" | "拥挤回撤" | "数据不足";
   tone: "up" | "flat" | "down";
   style: string;
   crowd: string;
@@ -131,5 +131,5 @@ export type MarketState = {
   note: string;
 };
 
-export const MODEL_VERSION = "HY-20260826-E";
+export const MODEL_VERSION = "HY-20261009-WF1";
 export const UNIVERSE_AS_OF = "2026-08-26";

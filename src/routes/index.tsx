@@ -32,6 +32,9 @@ function Home() {
         <Disclaimer />
         <div className="flex flex-wrap gap-2">
           <Button asChild>
+            <Link to="/forecast">短期预测 · 1 / 3 / 5 日</Link>
+          </Button>
+          <Button asChild>
             <Link to="/pool/month">本月研究观察池</Link>
           </Button>
           <Button variant="outline" asChild>
@@ -101,7 +104,7 @@ function Home() {
             <Stat k="拥挤" v={state.crowd} />
             <Stat k="上沿外" v={`${state.overBand}`} />
             <Stat k="下沿外" v={`${state.underBand}`} />
-            <Stat k="上涨占比" v={loading ? "—" : `${Math.round(breadthUp * 100)}%`} />
+            <Stat k="有效报价上涨占比" v={loading || !Number.isFinite(breadthUp) ? "—" : `${Math.round(breadthUp * 100)}%`} />
             <Stat k="行情" v={live ? "公开快照" : "研究样本"} />
           </dl>
           <div className="mt-4 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">

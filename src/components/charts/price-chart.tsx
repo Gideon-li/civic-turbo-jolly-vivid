@@ -28,11 +28,13 @@ export function PriceChart({ symbol }: { symbol: string }) {
 
   useEffect(() => {
     let alive = true;
+    setBars([]);
+    setErr(undefined);
     void fetchKlines({ data: { symbol } }).then((r) => {
       if (!alive) return;
       setBars(r.bars);
       if (!r.ok) setErr(r.error);
-    });
+    }).catch(() => { if (alive) setErr("历史行情暂不可用，请刷新重试"); });
     return () => {
       alive = false;
     };

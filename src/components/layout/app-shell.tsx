@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Disclaimer } from "@/components/disclaimer";
@@ -6,12 +7,13 @@ import { Chg } from "@/components/chg";
 import { Button } from "@/components/ui/button";
 import { useMarket } from "@/lib/market-store";
 import { tagsOf } from "@/lib/research/tags";
-import { MODEL_VERSION } from "@/lib/research/types";
+import { MODEL_VERSION, UNIVERSE_AS_OF } from "@/lib/research/types";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/", label: "总览" },
   { to: "/quotes", label: "行情" },
+  { to: "/forecast", label: "短期预测" },
   { to: "/rank", label: "日评分" },
   { to: "/pool/month", label: "月度池" },
   { to: "/pool/year", label: "年度池" },
@@ -22,11 +24,14 @@ const NAV = [
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient());
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const refresh = useMarket((s) => s.refresh);
   const loading = useMarket((s) => s.loading);
   const indices = useMarket((s) => s.indices);
   const live = useMarket((s) => s.live);
+  const error = useMarket((s) => s.error);
+  const asOf = useMarket((s) => s.asOf);
   const stocks = useMarket((s) => s.stocks);
   const [q, setQ] = useState("");
 
@@ -51,6 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [q, stocks]);
 
   return (
+    <QueryClientProvider client={queryClient}>
     <div className="min-h-dvh overflow-x-hidden bg-bg text-fg">
       <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
@@ -64,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={n.to}
                 to={n.to}
                 className={cn(
-                  "rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-150",
+                  "shrink-0 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-150",
                   pathname === n.to ? "bg-surface-2 text-fg" : "text-muted hover:text-fg",
                 )}
               >
@@ -101,8 +107,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <div className="flex min-w-0 gap-4 overflow-x-auto border-t border-border px-4 py-1.5 text-xs">
           <span className={cn("shrink-0 tabular", live ? "text-steel" : "text-warn")}>
-            {loading ? "同步中" : live ? "公开快照" : "研究快照"}
+            {loading ? "行情同步中" : live ? "行情快照已获取" : "实时行情不可用"}
           </span>
+          {asOf && <span className="shrink-0 text-muted">获取时间 {asOf}</span>}
+          <span className="shrink-0 text-muted">研究因子快照 {UNIVERSE_AS_OF} · 非实时更新</span>
           {indices.map((i) => (
             <span key={i.symbol} className="flex shrink-0 items-center gap-2 text-muted">
               {i.name}
@@ -126,7 +134,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-4 py-6">
+        {error && <p role="status" className="mb-4 rounded-md border border-border bg-surface p-3 text-sm text-muted">行情同步提示：{error}。日评分、月年池中的研究因子仍为 {UNIVERSE_AS_OF} 静态快照；短期预测独立获取真实历史行情。</p>}
+        {children}
+      </main>
       <footer className="mx-auto max-w-6xl px-4 pb-10">
         <div className="rounded-lg border border-border bg-bg-elevated px-4 py-3">
           <Disclaimer />
@@ -142,5 +153,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
     </div>
+    </QueryClientProvider>
   );
 }

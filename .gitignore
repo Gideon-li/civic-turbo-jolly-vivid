@@ -3,3 +3,11 @@ node_modules/
 .github_repo
 .env
 .env.*
+.local/
+.output/
+.vercel/
+dist/
+.grok/preview.pid
+.grok/preview.log
+screenshots/
+.local-*.log

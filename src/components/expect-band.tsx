@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Px } from "@/components/chg";
-import type { Band, BandSide, ExpectBands, ScoredStock } from "@/lib/research/types";
+import type { Band, BandSide, ScoredStock } from "@/lib/research/types";
 import { clamp, cn, fmtPx } from "@/lib/utils";
 
 export function sideLabel(side: BandSide) {
@@ -65,9 +65,9 @@ export function BandBar({
         />
       </div>
       <div className="mt-2 flex justify-between text-[11px] text-subtle">
-        <span>预期最低</span>
+        <span>规则下沿</span>
         <span>现价</span>
-        <span>预期最高</span>
+        <span>规则上沿</span>
       </div>
     </div>
   );
@@ -77,9 +77,9 @@ export function ExpectPanel({ s }: { s: ScoredStock }) {
   return (
     <section className="grid gap-3 rounded-lg border border-border bg-bg-elevated p-5">
       <div>
-        <h2 className="text-base font-medium">研究预期区间</h2>
+        <h2 className="text-base font-medium">规则观察带 · 未经统计校准</h2>
         <p className="mt-1 text-sm text-muted">
-          由波动率、成长阶段、质量与规划因子推算的观察带，不是目标价或收益承诺。升破上沿会下调当日技术权重。
+          根据研究快照中的波动率、成长阶段、质量与规划假设计算，尚无覆盖率验证。带外偏离仅触发预设规则调整，不代表模型已学习或准确率提高。短期收益预测与历史准确率请看上方独立模块。
         </p>
       </div>
       <div className="grid gap-3 md:grid-cols-3">

@@ -150,6 +150,9 @@ export default defineConfig(({ command, isPreview }) => ({
     host: "0.0.0.0",
     port: 8080,
     strictPort: true,
+    // Concurrent production builds replace these files; Windows can reject
+    // watches on their locked output files. They are never development input.
+    watch: { ignored: ["**/.vercel/**", "**/.output/**", "**/.local/**", "**/dist/**", "**/screenshots/**"] },
   },
   preview: {
     host: "127.0.0.1",
@@ -170,7 +173,9 @@ export default defineConfig(({ command, isPreview }) => ({
     ...(command === "build" || isPreview
       ? [
           nitro({
-            preset: "vercel",
+            // Vercel remains the deployment default; local:build explicitly
+            // selects a standalone Node server for Windows/macOS/Linux.
+            preset: process.env.NITRO_PRESET || "vercel",
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.

@@ -27,6 +27,10 @@ function roundPx(n: number) {
 }
 
 export function inferMarketState(indexPct: Record<string, number>, breadthUp: number): MarketState {
+  if (!["sh000300", "sz399006", "sh000688"].every((key) => Number.isFinite(indexPct[key])) || !Number.isFinite(breadthUp)) {
+    return { label: "数据不足", tone: "flat", style: "等待行情", crowd: "未知", wT: 0.28, wN: 0.23, wF: 0.41, wP: 0.08, overBand: 0, underBand: 0,
+      note: "有效指数或样本行情缺失，保持中性研究权重；不将缺失数据解释为下跌。" };
+  }
   const hs = nz(indexPct["sh000300"]);
   const cyb = nz(indexPct["sz399006"]);
   const kc = nz(indexPct["sh000688"]);
@@ -120,7 +124,7 @@ function layerS(s: NameCard) {
 export function dayLimit(s: NameCard) {
   if (s.st) return 0.05;
   if (s.board === "创业板" || s.board === "科创板") return 0.2;
-  if (s.board === "港股") return 0.12;
+  if (s.board === "港股") return Infinity;
   return 0.1;
 }
 
@@ -192,6 +196,7 @@ function renormalize(w: { wT: number; wN: number; wF: number; wP: number }) {
 }
 
 export function adaptWeights(base: MarketState, over: number, under: number, n: number): MarketState {
+  if (base.label === "数据不足") return base;
   const overRatio = n ? over / n : 0;
   const underRatio = n ? under / n : 0;
   let { wT, wN, wF, wP } = base;
@@ -309,6 +314,7 @@ export function scoreOne(s: NameCard, quote: Quote | undefined, st: MarketState)
     !s.veto &&
     !s.st &&
     !s.newIpo &&
+    !s.auditIssue &&
     (s.stage === "加速成长" || s.stage === "稳健成长") &&
     s.pePercentile < 90 &&
     space >= 58 &&
@@ -349,7 +355,8 @@ export function scoreUniverse(quotes: Record<string, Quote>) {
       indexPct[k] = q.pct;
     }
   }
-  const breadthUp = UNIVERSE.filter((s) => (quotes[s.symbol]?.pct ?? 0) > 0).length / UNIVERSE.length;
+  const covered = UNIVERSE.filter((s) => Number.isFinite(quotes[s.symbol]?.pct) && (quotes[s.symbol]?.price ?? 0) > 0);
+  const breadthUp = covered.length ? covered.filter((s) => quotes[s.symbol].pct > 0).length / covered.length : NaN;
   const base = inferMarketState(indexPct, breadthUp);
 
   let over = 0;
@@ -407,7 +414,7 @@ export function yearlyPool(stocks: ScoredStock[], size = 20) {
     .sort((a, b) => b.scoreYear - a.scoreYear)
     .slice(0, size);
   const watch = stocks
-    .filter((s) => !s.yearCore && (s.stage === "加速成长" || s.stage === "导入培育") && s.s >= 70)
+    .filter((s) => !s.veto && !s.st && !s.newIpo && !s.auditIssue && !s.yearCore && (s.stage === "加速成长" || s.stage === "导入培育") && s.s >= 70)
     .sort((a, b) => b.scoreYear - a.scoreYear)
     .slice(0, 8);
   return { core, watch };

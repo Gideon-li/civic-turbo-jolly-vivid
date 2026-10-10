@@ -4,6 +4,7 @@ import { PriceChart } from "@/components/charts/price-chart";
 import { Chg, Px, Score } from "@/components/chg";
 import { Disclaimer } from "@/components/disclaimer";
 import { ExpectPanel } from "@/components/expect-band";
+import { ForecastPanel } from "@/components/forecast-panel";
 import { ScoreBars } from "@/components/score-bars";
 import { Badge } from "@/components/ui/badge";
 import { stageTone } from "@/components/stock-table";
@@ -11,7 +12,7 @@ import { StockTags } from "@/components/stock-tags";
 import { useMarket } from "@/lib/market-store";
 import { newsFor } from "@/lib/research/news";
 import { dirTone, impactForIndustry } from "@/lib/research/plan";
-import { MODEL_VERSION } from "@/lib/research/types";
+import { MODEL_VERSION, UNIVERSE_AS_OF } from "@/lib/research/types";
 import { useWatchlist } from "@/lib/watchlist";
 import { cn, fmtNum, fmtPct, fmtYi } from "@/lib/utils";
 
@@ -70,6 +71,7 @@ function StockPage() {
             <Px n={q?.price} />
           </div>
           <Chg pct={q?.pct} className="text-lg" />
+          {q?.time && <p className="mt-1 text-xs text-muted">行情时间 {q.time.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1-$2-$3 $4:$5:$6")}</p>}
         </div>
       </header>
 
@@ -96,6 +98,8 @@ function StockPage() {
         <p className="text-sm text-fg">{s.hint}</p>
         <Disclaimer compact />
       </section>
+
+      <ForecastPanel key={s.symbol} symbol={s.symbol} />
 
       <ExpectPanel s={s} />
 
@@ -128,9 +132,10 @@ function StockPage() {
         </div>
         <div className="rounded-lg border border-border bg-surface p-4 lg:col-span-2">
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-base font-medium">五层评分</h2>
+            <h2 className="text-base font-medium">五层研究评分</h2>
             <span className="text-xs text-subtle">{MODEL_VERSION}</span>
           </div>
+          <p className="mb-3 text-xs leading-relaxed text-muted">研究因子快照：{UNIVERSE_AS_OF}。评分为规则排序，未经方向准确率校准；与上方历史行情预测分别计算。</p>
           <div className="mb-4 grid grid-cols-3 gap-2 text-center">
             <Mini label="日评分" n={s.scoreDay} />
             <Mini label="月度" n={s.scoreMonth} />
@@ -142,7 +147,7 @@ function StockPage() {
 
       <section className="grid gap-3 md:grid-cols-2">
         <div className="rounded-lg border border-border bg-surface p-4">
-          <h2 className="text-base font-medium">财务快照</h2>
+          <h2 className="text-base font-medium">财务研究快照 · {UNIVERSE_AS_OF}</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
             <KV k="收入同比" v={fmtPct(s.revYoy)} />
             <KV k="净利同比" v={fmtPct(s.npYoy)} />

@@ -1,8 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { INDICES, UNIVERSE } from "./universe";
 import type { Bar, Quote } from "./types";
+import { z } from "zod";
+import { loadHistory } from "./history.server";
 
 function num(v: string | undefined) {
+  if (v == null || v.trim() === "") return NaN;
   const n = Number(v);
   return Number.isFinite(n) ? n : NaN;
 }
@@ -33,7 +36,7 @@ function parseQuotes(raw: string): Record<string, Quote> {
       circYi: num(f[44]),
       time: f[30] ?? "",
     };
-    if (Number.isFinite(q.price)) out[symbol] = q;
+    if (Number.isFinite(q.price) && q.price > 0 && Number.isFinite(q.pct)) out[symbol] = q;
   }
   return out;
 }
@@ -54,6 +57,7 @@ export const fetchQuotes = createServerFn({ method: "GET" }).handler(async () =>
   try {
     const raw = await fetchTencent(symbols);
     const quotes = parseQuotes(raw);
+    if (Object.keys(quotes).length === 0) throw new Error("行情接口未返回有效报价");
     return { ok: true as const, quotes, source: "tencent", asOf: new Date().toISOString() };
   } catch (e) {
     return {
@@ -67,33 +71,11 @@ export const fetchQuotes = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 export const fetchKlines = createServerFn({ method: "POST" })
-  .validator((input: { symbol: string }) => input)
+  .validator((input: unknown) => z.object({ symbol: z.string().refine((symbol) => [...INDICES, ...UNIVERSE].some((s) => s.symbol === symbol), "未知股票代码") }).parse(input))
   .handler(async ({ data }) => {
-    const symbol = data.symbol.replace(/[^a-z0-9]/gi, "").toLowerCase();
-    const isIndex = /^(sh000|sz399|bj899)/.test(symbol);
-    const isHk = symbol.startsWith("hk");
-    const param = isIndex ? `${symbol},day,,,120,` : `${symbol},day,,,120,qfq`;
-    const path = isHk ? "hkfqkline" : "fqkline";
-    const url = `https://web.ifzq.gtimg.cn/appstock/app/${path}/get?param=${param}`;
     try {
-      const res = await fetch(url, {
-        headers: { Referer: "https://finance.qq.com/" },
-        signal: AbortSignal.timeout(8000),
-      });
-      const json = (await res.json()) as {
-        data?: Record<string, { qfqday?: string[][]; day?: string[][] }>;
-      };
-      const node = json.data?.[symbol];
-      const rows = node?.qfqday ?? node?.day ?? [];
-      const bars: Bar[] = rows.map((r) => ({
-        date: r[0] ?? "",
-        open: Number(r[1]),
-        close: Number(r[2]),
-        high: Number(r[3]),
-        low: Number(r[4]),
-        volume: Number(r[5]),
-      }));
-      return { ok: true as const, bars };
+      const history = await loadHistory(data.symbol);
+      return { ok: true as const, bars: history.bars.slice(-120) };
     } catch (e) {
       return { ok: false as const, bars: [] as Bar[], error: e instanceof Error ? e.message : "kline fail" };
     }

@@ -3,12 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import test from "node:test";
+import test, { afterEach, beforeEach } from "node:test";
 import {
   appNameFromHost,
-  createHeadInjector,
+  createHeadInjector as createHeadInjectorRaw,
   grokXCreatorHeadTags,
-  injectGrokPwaHead,
+  injectGrokPwaHead as injectGrokPwaHeadRaw,
   isDocumentPath,
   isInstallQuery,
   publicAppHost,
@@ -20,6 +20,24 @@ import {
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// A real checkout may have its own site.json and generated card. Unit tests
+// must discover only their explicit fixtures, regardless of OS or launch cwd.
+const EMPTY_ROOT = mkdtempSync(join(tmpdir(), "grok-pwa-isolated-"));
+const testContext = (ctx = {}) => ({ cwd: EMPTY_ROOT, projectId: "", creator: "", creatorId: "", ...ctx });
+const injectGrokPwaHead = (html, ctx) => injectGrokPwaHeadRaw(html, testContext(ctx));
+const createHeadInjector = (ctx) => createHeadInjectorRaw(testContext(ctx));
+const envKeys = ["VITE_PUBLIC_HOSTNAME", "VITE_OG_SERVICE_URL"];
+let previousEnv;
+beforeEach(() => {
+  previousEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
+  for (const key of envKeys) delete process.env[key];
+});
+afterEach(() => {
+  for (const key of envKeys) {
+    if (previousEnv[key] === undefined) delete process.env[key];
+    else process.env[key] = previousEnv[key];
+  }
+});
 
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");

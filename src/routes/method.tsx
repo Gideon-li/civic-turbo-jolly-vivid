@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Disclaimer } from "@/components/disclaimer";
-import { MODEL_VERSION } from "@/lib/research/types";
+import { FORECAST_VERSION } from "@/lib/research/forecast";
+import { MODEL_VERSION, UNIVERSE_AS_OF } from "@/lib/research/types";
 
 export const Route = createFileRoute("/method")({ component: MethodPage });
 
@@ -8,47 +9,47 @@ function MethodPage() {
   return (
     <article className="grid max-w-3xl gap-6 text-sm leading-relaxed text-muted">
       <header className="grid gap-2 text-fg">
-        <h1 className="text-2xl font-medium tracking-tight">方法说明</h1>
-        <p className="text-muted">模型 {MODEL_VERSION}。同一版本 + 同一数据切片应得到同一观察池。</p>
+        <h1 className="text-2xl font-medium tracking-tight">方法与验证口径</h1>
+        <p className="text-muted">短期预测 {FORECAST_VERSION} · 研究排序 {MODEL_VERSION}。两个模块的数据、权重与验证口径分别展示。</p>
       </header>
+      <section className="grid gap-2 rounded-lg border border-border bg-bg-elevated p-5">
+        <h2 className="text-lg text-fg">1、3、5 个交易日预测</h2>
+        <p>输入为同一复权口径下的完整历史日 K。以最后完整交易日收盘价为起点，目标是未来第 1、3、5 个交易日的收盘收益。周末、休市和停牌不计为交易日；1 周表示 5 个交易日，并非固定 7 个自然日。</p>
+        <p>收益估计不等于可成交收益：模型计算时起点收盘价已知，但实际下单未必能以该价成交。结果未扣佣金、税费、滑点，也没有模拟涨跌停、停牌和港股交易费用。</p>
+        <Link to="/forecast" className="inline-flex min-h-11 w-fit items-center text-steel hover:underline">打开短期预测</Link>
+      </section>
+      <section className="grid gap-2">
+        <h2 className="text-lg text-fg">动态权重如何调整</h2>
+        <p>三个基础模型分别刻画趋势延续、短期反转和历史漂移。先用 60 个交易日计算历史收益与波动，再收集至少 100 个结果已到期的训练样本。每个周期独立维护最近至多 252 个已到期样本，根据波动标准化的预测误差调整组合权重，并向均匀权重收缩，避免少量样本或极端收益主导模型。</p>
+        <p>基础系数事先固定，当前版本没有在所展示的验证期上搜寻“最优参数”。可学习权重只由预测发出时已经揭晓的历史结果决定。该机制提供可检验的改进路径，不能据此宣称准确率必然提高。</p>
+      </section>
+      <section className="grid gap-2">
+        <h2 className="text-lg text-fg">时间顺序验证，防止未来数据泄漏</h2>
+        <p>每次先接收截至当日收盘已经完成的历史结果，再生成新的预测。3 日和 5 日预测尚未到期的标签不能进入训练。验证按相应周期选取不重叠的预测区间，并展示样本数、首个预测日期和最后结果日期。不同周期的样本数不同，不应直接比较准确率高低。</p>
+        <p>至少 165 根有效完整日线才能为全部周期完成初始校准；历史不足、价格无效或价格长期不变时显示不可用，绝不以研究快照或随机数据补齐。验证不足 60 个样本会提示准确率不稳定。</p>
+      </section>
+      <section className="grid gap-2">
+        <h2 className="text-lg text-fg">准确率、上涨概率与对照基线</h2>
+        <p>方向定义：实际收益大于 0 为上涨，等于或小于 0 为非上涨；预测上涨概率不低于 50% 时判为上涨。历史方向准确率是验证样本中方向判断正确的比例，并展示 95% Wilson 置信区间。即使验证区间不重叠，仍可能存在序列相关，因此区间只是近似参考。</p>
+        <p>上涨概率由历史预测残差估计并向 50% 收缩，表达本次预测的不确定性，不是历史准确率。收益点估计和方向分类分别计算，有时可能显示不同方向，应同时查看区间与概率。</p>
+        <p>“始终上涨”基线在全部验证日期预测上涨；“历史多数类”基线在每个时点仅根据此前已知的涨跌占比选择方向。高准确率可能来自市场本身的单边趋势，必须与同一验证日期的基线比较。页面还报告概率误差 Brier 分数，越低越好。</p>
+      </section>
+      <section className="grid gap-2">
+        <h2 className="text-lg text-fg">收益区间如何校准</h2>
+        <p>80% 区间使用此前预测的波动标准化残差的 10% 和 90% 分位数，结合当前波动生成。页面单独报告历史实际覆盖率与收益平均绝对误差。市场分布变化时，未来覆盖率可能偏离 80%；该区间不是盘中最高最低价，也不是风险上限。</p>
+        <p>日 K 复权历史可能被数据商修订，滚动验证是根据当前可获取的历史重建，尚未等同于持续留存、不可修改的实盘预测记录。当前研究宇宙为人工选择，不能推广为全市场表现。</p>
+      </section>
+      <section className="grid gap-2">
+        <h2 className="text-lg text-fg">五层研究评分与观察带</h2>
+        <p>L1 技术 T、L2 事件 N、L3 质量 F、L4 空间 S、L5 规划 P 用于研究排序。除行情快照外，财务、技术标注、新闻与行业假设仍来自 {UNIVERSE_AS_OF} 的静态研究快照，未做完整公告披露日对齐，不属于已经验证的预测特征。</p>
+        <p>日评分按市场状态预设权重，并在价格偏离规则观察带时调整；这属于启发式规则，不能称为基于真实预测误差的训练。月度和年度评分强调质量、空间与规划。规则观察带使用研究波动与漂移假设，尚未验证覆盖率。短期预测不使用这些静态评分或观察带。</p>
+      </section>
+      <section className="grid gap-2">
+        <h2 className="text-lg text-fg">组合业绩与数据可用性</h2>
+        <p>原月年净值图由模拟公式生成，无法支持真实回测、累计收益、超额收益或最大回撤结论，已停止展示。待历史因子、成分变更、调仓与交易成本可核验后，才能报告组合业绩。</p>
+        <p>行情与历史日 K 来自公开行情接口；页面显示来源、最后行情日期和获取时间。上游失败会显示错误并支持重试，较旧数据会标记日期。公开源可能延迟、中断或修订，数据截止日期以页面实际显示为准。</p>
+      </section>
       <Disclaimer />
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">五层结构</h2>
-        <p>L1 技术 T：均线、动量、ADX、RSI、换手拥挤、当日涨跌。L2 事件 N：公告优先于评论。L3 质量 F：收入/利润增速、ROE、现金流、成长阶段。L4 空间 S：行业天花板、弹性、兑现、估值。L5 规划 P：十五五（五年）与 2035（十年）行业方向，受益 / 中性 / 约束映射为 78 / 50 / 26。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">每日权重与偏离训练</h2>
-        <p>基准：趋势市提高 wT、wN；震荡与回撤提高 wF；规划 wP 常驻约 0.08。行情刷新时统计样本相对日预期上/下沿的偏离：超过约 22% 升破上沿则下调 wT、上调 wF 与 wP；跌破下沿则降低动量、提高质量。单票再做一次局部缩放。这是规则化在线调整，不是神经网络拟合。</p>
-        <p>日评分 Score_day = wT×T + wN×N + wF×F_short + wP×P_day。F_short 只用近季变化。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">预期高低价</h2>
-        <p>日区间：年化波动 / √252，叠加规划与质量漂移，并裁剪到涨跌停。月区间约 21 个交易日，年区间按对数波动。现价在带外会改当日权重，不自动改写年度空间假设。高低价是研究观察带，不是目标价。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">月度 / 年度</h2>
-        <p>月度：0.12×T20 + 0.12×N20 + 0.30×F + 0.28×S + 0.18×P₅。年度：0.08×趋势稳定性 + 0.32×F + 0.38×S + 0.22×P₁₀。规划十年偏约束的行业默认不进年度核心。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">成长阶段</h2>
-        <p>导入培育、加速成长、稳健成长、成熟现金、衰退出清。一年内不应频繁跳标签。成熟现金与衰退默认不作为成长空间推荐。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">回测假设</h2>
-        <p>样本为衡砚研究宇宙，非全市场。月度组合月频调仓，年度季频复核。成本按印花税、佣金与简化冲击近似扣除。财务按研究快照对齐，演示环境未做完整披露日对齐。过往回测不代表未来表现。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">中长期规划</h2>
-        <p>十五五与 2035 进入 P 因子：日评分用偏五年的 P_day，月度用 P₅，年度用 P₁₀。规划页是文字对照，评分层才改变排序。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">数据</h2>
-        <p>行情快照与日 K 来自腾讯财经公开接口，失败时回退到研究样本。财务、阶段、新闻事件为研究层标注，用于解释评分，不是交易所官方数据库。生产环境应换成授权数据源。</p>
-      </section>
-      <section className="grid gap-2">
-        <h2 className="text-lg text-fg">合规</h2>
-        <p>未取得证券投资咨询资质前，本台只提供数据、指标、回测与研究排序。禁止具体买卖价位、收益承诺、按荐股收费。个人备忘只存在你的浏览器里。</p>
-      </section>
     </article>
   );
 }
