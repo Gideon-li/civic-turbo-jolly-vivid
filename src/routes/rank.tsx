@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { StockTable } from "@/components/stock-table";
-import { countFilters, TagFilter } from "@/components/stock-tags";
+import { StockFilterEmpty, StockFilters } from "@/components/stock-tags";
 import { Disclaimer } from "@/components/disclaimer";
 import { useMarket } from "@/lib/market-store";
 import { MODEL_VERSION } from "@/lib/research/types";
 import { Badge } from "@/components/ui/badge";
-import { matchesFilter, type MarketFilter } from "@/lib/research/tags";
+import { matchesStockFilters, type MarketFilter } from "@/lib/research/tags";
 
 export const Route = createFileRoute("/rank")({ component: RankPage });
 
@@ -14,8 +14,9 @@ function RankPage() {
   const stocks = useMarket((s) => s.stocks);
   const state = useMarket((s) => s.state);
   const [tag, setTag] = useState<MarketFilter>("全部");
-  const counts = useMemo(() => countFilters(stocks), [stocks]);
-  const ranked = [...stocks].filter((s) => matchesFilter(s, tag)).sort((a, b) => b.scoreDay - a.scoreDay);
+  const [industry, setIndustry] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const ranked = stocks.filter((s) => matchesStockFilters(s, tag, industry, keyword)).sort((a, b) => b.scoreDay - a.scoreDay);
 
   return (
     <div className="grid gap-4">
@@ -31,8 +32,8 @@ function RankPage() {
           <Badge tone="warn">高波动噪声</Badge>
         </div>
       </header>
-      <TagFilter value={tag} onChange={setTag} counts={counts} />
-      <StockTable rows={ranked} scoreKey="scoreDay" />
+      <StockFilters rows={stocks} market={tag} onMarketChange={setTag} industry={industry} onIndustryChange={setIndustry} keyword={keyword} onKeywordChange={setKeyword} />
+      {ranked.length ? <StockTable rows={ranked} scoreKey="scoreDay" /> : <StockFilterEmpty />}
       <Disclaimer />
     </div>
   );

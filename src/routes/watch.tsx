@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Disclaimer } from "@/components/disclaimer";
 import { StockTable } from "@/components/stock-table";
+import { StockFilterEmpty, StockFilters } from "@/components/stock-tags";
 import { useMarket } from "@/lib/market-store";
 import { useWatchlist } from "@/lib/watchlist";
+import { matchesStockFilters, type MarketFilter } from "@/lib/research/tags";
 
 export const Route = createFileRoute("/watch")({ component: WatchPage });
 
@@ -11,7 +14,11 @@ function WatchPage() {
   const stocks = useMarket((s) => s.stocks);
   const month = useMarket((s) => s.month);
   const yearCore = useMarket((s) => s.yearCore);
+  const [market, setMarket] = useState<MarketFilter>("全部");
+  const [industry, setIndustry] = useState("");
+  const [keyword, setKeyword] = useState("");
   const rows = stocks.filter((s) => codes.includes(s.code));
+  const filteredRows = rows.filter((s) => matchesStockFilters(s, market, industry, keyword));
   const inMonth = rows.filter((s) => month.some((m) => m.code === s.code)).length;
   const inYear = rows.filter((s) => yearCore.some((m) => m.code === s.code)).length;
 
@@ -44,7 +51,10 @@ function WatchPage() {
           点星号加入。
         </p>
       ) : (
-        <StockTable rows={rows} />
+        <>
+          <StockFilters rows={rows} market={market} onMarketChange={setMarket} industry={industry} onIndustryChange={setIndustry} keyword={keyword} onKeywordChange={setKeyword} />
+          {filteredRows.length ? <StockTable rows={filteredRows} /> : <StockFilterEmpty />}
+        </>
       )}
       <Disclaimer compact />
     </div>

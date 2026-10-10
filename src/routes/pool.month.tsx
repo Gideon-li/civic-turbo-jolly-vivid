@@ -1,14 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { NavChart } from "@/components/charts/nav-chart";
 import { Disclaimer } from "@/components/disclaimer";
 import { StockTable } from "@/components/stock-table";
+import { StockFilterEmpty, StockFilters } from "@/components/stock-tags";
 import { useMarket } from "@/lib/market-store";
 import { MODEL_VERSION } from "@/lib/research/types";
+import { matchesStockFilters, type MarketFilter } from "@/lib/research/tags";
 
 export const Route = createFileRoute("/pool/month")({ component: MonthPool });
 
 function MonthPool() {
   const month = useMarket((s) => s.month);
+  const [market, setMarket] = useState<MarketFilter>("全部");
+  const [industry, setIndustry] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const rows = month.filter((s) => matchesStockFilters(s, market, industry, keyword));
   return (
     <div className="grid gap-5">
       <header className="grid gap-2">
@@ -25,7 +32,8 @@ function MonthPool() {
         </p>
       </header>
       <NavChart kind="month" />
-      <StockTable rows={month} scoreKey="scoreMonth" />
+      <StockFilters rows={month} market={market} onMarketChange={setMarket} industry={industry} onIndustryChange={setIndustry} keyword={keyword} onKeywordChange={setKeyword} />
+      {rows.length ? <StockTable rows={rows} scoreKey="scoreMonth" /> : <StockFilterEmpty />}
       <Disclaimer />
     </div>
   );
