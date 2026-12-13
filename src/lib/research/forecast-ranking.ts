@@ -4,7 +4,12 @@ import type { ForecastHorizon, ForecastMetrics, ForecastReport, ValidationPoint 
 export const RANKING_SAMPLE_COUNT = 60;
 export const RANKING_BATCH_SIZE = 6;
 
-export type ForecastRankingMetrics = ForecastMetrics & { accuracyLift: number | null };
+export type ForecastRankingMetrics = ForecastMetrics & {
+  accuracyLift: number | null;
+  bullishHits: number;
+  bullishCount: number;
+  bullishPrecision: number | null;
+};
 export type ForecastRankingHorizon = {
   horizon: ForecastHorizon;
   status: "ready" | "insufficient";
@@ -22,6 +27,7 @@ export type ForecastRankingSource = {
 };
 export type ForecastRankingSuccess = {
   ok: true;
+  archived?: boolean;
   symbol: string;
   version: string;
   asOf: string | null;
@@ -32,7 +38,7 @@ export type ForecastRankingSuccess = {
   horizons: ForecastRankingHorizon[];
 };
 export type ForecastRankingResult = ForecastRankingSuccess | { ok: false; symbol: string; error: string };
-export type ForecastRankingSort = "probability" | "conservative" | "accuracy" | "lift";
+export type ForecastRankingSort = "probability" | "precision" | "conservative" | "accuracy" | "lift";
 export type ForecastRankingExclusion = "failed" | "stale" | "different-date" | "insufficient";
 export type ForecastRankingRow = { entry: ForecastRankingSuccess; forecast: ForecastRankingHorizon };
 
@@ -45,10 +51,12 @@ function recentMetrics(history: ValidationPoint[]): ForecastRankingMetrics {
     sampleCount: 0, startDate: null, endDate: null, directionAccuracy: null,
     alwaysUpAccuracy: null, majorityBaselineAccuracy: null, brierScore: null,
     intervalCoverage: null, meanAbsoluteError: null, accuracyLow: null,
-    accuracyHigh: null, accuracyLift: null,
+    accuracyHigh: null, accuracyLift: null, bullishHits: 0, bullishCount: 0, bullishPrecision: null,
   };
   const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / n;
   const isUp = (point: ValidationPoint) => point.actualReturn > 0;
+  const bullish = points.filter((p) => p.upProbability >= 0.5);
+  const bullishHits = bullish.filter(isUp).length;
   const correct = points.filter((p) => (p.upProbability >= 0.5) === isUp(p)).length;
   const baselineCorrect = points.filter((p) => p.majorityUp === isUp(p)).length;
   const accuracy = correct / n;
@@ -62,6 +70,9 @@ function recentMetrics(history: ValidationPoint[]): ForecastRankingMetrics {
     startDate: points[0].originDate,
     endDate: points[n - 1].targetDate,
     directionAccuracy: accuracy,
+    bullishHits,
+    bullishCount: bullish.length,
+    bullishPrecision: bullish.length ? bullishHits / bullish.length : null,
     alwaysUpAccuracy: average(points.map((p) => Number(isUp(p)))),
     majorityBaselineAccuracy: baseline,
     brierScore: average(points.map((p) => (p.upProbability - Number(isUp(p))) ** 2)),
@@ -114,6 +125,7 @@ export function selectForecastRanking(results: ForecastRankingResult[], horizon:
     ranked.push({ entry, forecast });
   }
   const metric = (row: ForecastRankingRow) => sort === "probability" ? row.forecast.upProbability!
+    : sort === "precision" ? row.forecast.metrics.bullishPrecision ?? -1
     : sort === "accuracy" ? row.forecast.metrics.directionAccuracy!
     : sort === "lift" ? row.forecast.metrics.accuracyLift! : row.forecast.metrics.accuracyLow!;
   ranked.sort((a, b) => metric(b) - metric(a)

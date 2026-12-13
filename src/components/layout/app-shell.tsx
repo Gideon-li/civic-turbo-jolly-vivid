@@ -15,6 +15,7 @@ const NAV = [
   { to: "/quotes", label: "行情" },
   { to: "/forecast", label: "短期预测" },
   { to: "/forecast-ranking", label: "准确率排名" },
+  { to: "/forecast-review", label: "预测复盘" },
   { to: "/rank", label: "日评分" },
   { to: "/pool/month", label: "月度池" },
   { to: "/pool/year", label: "年度池" },

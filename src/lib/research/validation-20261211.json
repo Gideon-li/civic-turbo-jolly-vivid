@@ -1,0 +1,622 @@
+{
+  "mode": "offline",
+  "versions": {
+    "baseline": "WF-20261009-1",
+    "adaptive": "WF-20261213-2"
+  },
+  "method": "Pooled historical reconstruction. Windows require the full count per stock. Fractions, up if p>=0.5, flat counted as non-up. Events optional, disclosure coverage partial. Stocks can share dates.",
+  "coverage": {
+    "requested": 48,
+    "included": 48,
+    "latestAsOf": "2026-12-11",
+    "benchmark": {
+      "沪市": "sh000300",
+      "深市主板": "sh000300",
+      "创业板": "sz399006",
+      "科创板": "sh000688",
+      "港股": null
+    },
+    "otherDates": [],
+    "missingMarkets": [],
+    "missingAnnouncements": [],
+    "failures": [],
+    "announcementCount": 3876,
+    "firstEventDate": "2025-05-31"
+  },
+  "horizons": [
+    {
+      "days": 1,
+      "all": {
+        "stocks": 48,
+        "samples": 22992,
+        "insufficient": [],
+        "firstOrigin": "2024-12-05",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 2362,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 234,
+            "rises": 128,
+            "mean": 0.6188429794593792
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 1407,
+            "rises": 713,
+            "mean": 0.5680184338001599
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 5933,
+            "rises": 2897,
+            "mean": 0.5204714310196984
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 9695,
+            "rises": 4514,
+            "mean": 0.4742568148783191
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 5723,
+            "rises": 2593,
+            "mean": 0.422724504546394
+          }
+        ],
+        "majorityAccuracy": 0.5190501043841336,
+        "alwaysUpAccuracy": 0.4716858037578288,
+        "baseline": {
+          "directionAccuracy": 0.5227905358385525,
+          "brierScore": 0.2499032035610104,
+          "predictedUpCount": 7865,
+          "predictedUpPrecision": 0.4919262555626192
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.5240518441196939,
+          "brierScore": 0.24975186217595893,
+          "predictedUpCount": 7574,
+          "predictedUpPrecision": 0.49353049907578556
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5238778705636743,
+          "brierScore": 0.24977491222346304,
+          "predictedUpCount": 7568,
+          "predictedUpPrecision": 0.4932610993657505
+        }
+      },
+      "recent60": {
+        "stocks": 48,
+        "samples": 2880,
+        "insufficient": [],
+        "firstOrigin": "2026-09-10",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 828,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 1,
+            "rises": 1,
+            "mean": 0.6030534351145038
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 41,
+            "rises": 20,
+            "mean": 0.5663175521596515
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 468,
+            "rises": 210,
+            "mean": 0.5176685977213774
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 1305,
+            "rises": 588,
+            "mean": 0.47237080887709937
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 1065,
+            "rises": 482,
+            "mean": 0.4225260045697614
+          }
+        ],
+        "majorityAccuracy": 0.5364583333333334,
+        "alwaysUpAccuracy": 0.4517361111111111,
+        "baseline": {
+          "directionAccuracy": 0.5225694444444444,
+          "brierScore": 0.2497232450113014,
+          "predictedUpCount": 552,
+          "predictedUpPrecision": 0.4329710144927536
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.5315972222222223,
+          "brierScore": 0.24945712635116998,
+          "predictedUpCount": 510,
+          "predictedUpPrecision": 0.45294117647058824
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5309027777777777,
+          "brierScore": 0.24952580657233034,
+          "predictedUpCount": 512,
+          "predictedUpPrecision": 0.451171875
+        }
+      },
+      "recent20": {
+        "stocks": 48,
+        "samples": 960,
+        "insufficient": [],
+        "firstOrigin": "2026-11-13",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 267,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 0,
+            "rises": 0,
+            "mean": null
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 19,
+            "rises": 11,
+            "mean": 0.5694208951214539
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 140,
+            "rises": 62,
+            "mean": 0.5170817339048948
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 438,
+            "rises": 201,
+            "mean": 0.4714105542977183
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 363,
+            "rises": 160,
+            "mean": 0.4227687507029146
+          }
+        ],
+        "majorityAccuracy": 0.5479166666666667,
+        "alwaysUpAccuracy": 0.45208333333333334,
+        "baseline": {
+          "directionAccuracy": 0.5239583333333333,
+          "brierScore": 0.2478107306052483,
+          "predictedUpCount": 183,
+          "predictedUpPrecision": 0.4371584699453552
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.534375,
+          "brierScore": 0.24810010351473472,
+          "predictedUpCount": 159,
+          "predictedUpPrecision": 0.4591194968553459
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5354166666666667,
+          "brierScore": 0.2480655744949138,
+          "predictedUpCount": 156,
+          "predictedUpPrecision": 0.46153846153846156
+        }
+      }
+    },
+    {
+      "days": 3,
+      "all": {
+        "stocks": 48,
+        "samples": 7632,
+        "insufficient": [],
+        "firstOrigin": "2024-12-09",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 779,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 304,
+            "rises": 155,
+            "mean": 0.6333289812471223
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 880,
+            "rises": 426,
+            "mean": 0.5690934326964334
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 2223,
+            "rises": 1070,
+            "mean": 0.5226394578699105
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 2353,
+            "rises": 1100,
+            "mean": 0.47560498019743946
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 1872,
+            "rises": 874,
+            "mean": 0.4124792200288116
+          }
+        ],
+        "majorityAccuracy": 0.5055031446540881,
+        "alwaysUpAccuracy": 0.47497379454926625,
+        "baseline": {
+          "directionAccuracy": 0.5082547169811321,
+          "brierScore": 0.2528118757144667,
+          "predictedUpCount": 3424,
+          "predictedUpPrecision": 0.48130841121495327
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.5112683438155137,
+          "brierScore": 0.2522884131289283,
+          "predictedUpCount": 3407,
+          "predictedUpPrecision": 0.4845905488699736
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5102201257861635,
+          "brierScore": 0.2522893632180388,
+          "predictedUpCount": 3413,
+          "predictedUpPrecision": 0.4834456489891591
+        }
+      },
+      "recent60": {
+        "stocks": 48,
+        "samples": 2880,
+        "insufficient": [],
+        "firstOrigin": "2026-03-19",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 679,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 48,
+            "rises": 25,
+            "mean": 0.6239329170034895
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 192,
+            "rises": 88,
+            "mean": 0.5682284677143139
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 692,
+            "rises": 331,
+            "mean": 0.5216630009349256
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 976,
+            "rises": 424,
+            "mean": 0.4739868111123559
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 972,
+            "rises": 436,
+            "mean": 0.4103693234606219
+          }
+        ],
+        "majorityAccuracy": 0.5211805555555555,
+        "alwaysUpAccuracy": 0.4527777777777778,
+        "baseline": {
+          "directionAccuracy": 0.5236111111111111,
+          "brierScore": 0.25189252398850454,
+          "predictedUpCount": 944,
+          "predictedUpPrecision": 0.4639830508474576
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.5319444444444444,
+          "brierScore": 0.2509108233846195,
+          "predictedUpCount": 932,
+          "predictedUpPrecision": 0.47639484978540775
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5298611111111111,
+          "brierScore": 0.25094130016736754,
+          "predictedUpCount": 936,
+          "predictedUpPrecision": 0.4732905982905983
+        }
+      },
+      "recent20": {
+        "stocks": 48,
+        "samples": 960,
+        "insufficient": [],
+        "firstOrigin": "2026-09-10",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 269,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 3,
+            "rises": 0,
+            "mean": 0.6169310641488921
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 48,
+            "rises": 24,
+            "mean": 0.5655879226391946
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 189,
+            "rises": 89,
+            "mean": 0.5200592132097815
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 315,
+            "rises": 139,
+            "mean": 0.47274722000944647
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 405,
+            "rises": 176,
+            "mean": 0.4080073930434482
+          }
+        ],
+        "majorityAccuracy": 0.53125,
+        "alwaysUpAccuracy": 0.44583333333333336,
+        "baseline": {
+          "directionAccuracy": 0.521875,
+          "brierScore": 0.25090327146825186,
+          "predictedUpCount": 235,
+          "predictedUpPrecision": 0.4340425531914894
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.5395833333333333,
+          "brierScore": 0.2500403385083537,
+          "predictedUpCount": 240,
+          "predictedUpPrecision": 0.4708333333333333
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5375,
+          "brierScore": 0.2501121163660374,
+          "predictedUpCount": 242,
+          "predictedUpPrecision": 0.4669421487603306
+        }
+      }
+    },
+    {
+      "days": 5,
+      "all": {
+        "stocks": 48,
+        "samples": 4560,
+        "insufficient": [],
+        "firstOrigin": "2024-12-11",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 518,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 306,
+            "rises": 153,
+            "mean": 0.6434457085990136
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 599,
+            "rises": 293,
+            "mean": 0.5719284207585443
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 1148,
+            "rises": 568,
+            "mean": 0.5228627712766922
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 1250,
+            "rises": 564,
+            "mean": 0.4752731382863513
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 1257,
+            "rises": 601,
+            "mean": 0.4061765021471708
+          }
+        ],
+        "majorityAccuracy": 0.5098684210526315,
+        "alwaysUpAccuracy": 0.47785087719298247,
+        "baseline": {
+          "directionAccuracy": 0.5160087719298245,
+          "brierScore": 0.25459483038905173,
+          "predictedUpCount": 2052,
+          "predictedUpPrecision": 0.49317738791423
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.5166666666666667,
+          "brierScore": 0.25367798250348567,
+          "predictedUpCount": 2053,
+          "predictedUpPrecision": 0.4939113492450073
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5157894736842106,
+          "brierScore": 0.25369074294720806,
+          "predictedUpCount": 2055,
+          "predictedUpPrecision": 0.4929440389294404
+        }
+      },
+      "recent60": {
+        "stocks": 48,
+        "samples": 2880,
+        "insufficient": [],
+        "firstOrigin": "2025-09-12",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 515,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 130,
+            "rises": 60,
+            "mean": 0.6389286662430812
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 350,
+            "rises": 156,
+            "mean": 0.572173808858758
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 699,
+            "rises": 329,
+            "mean": 0.5220891756982048
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 841,
+            "rises": 349,
+            "mean": 0.47531758110315986
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 860,
+            "rises": 378,
+            "mean": 0.40776100901612267
+          }
+        ],
+        "majorityAccuracy": 0.5163194444444444,
+        "alwaysUpAccuracy": 0.44166666666666665,
+        "baseline": {
+          "directionAccuracy": 0.5239583333333333,
+          "brierScore": 0.25333072628343595,
+          "predictedUpCount": 1173,
+          "predictedUpPrecision": 0.4578005115089514
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.5274305555555555,
+          "brierScore": 0.2524352879421267,
+          "predictedUpCount": 1179,
+          "predictedUpPrecision": 0.46225614927905007
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5260416666666666,
+          "brierScore": 0.25245773479499056,
+          "predictedUpCount": 1181,
+          "predictedUpPrecision": 0.46062658763759523
+        }
+      },
+      "recent20": {
+        "stocks": 48,
+        "samples": 960,
+        "insufficient": [],
+        "firstOrigin": "2026-07-16",
+        "lastTarget": "2026-12-11",
+        "originsWithActiveEvents": 328,
+        "calibration": [
+          {
+            "lower": 0.6,
+            "upper": 1,
+            "total": 3,
+            "rises": 2,
+            "mean": 0.6166833066911228
+          },
+          {
+            "lower": 0.55,
+            "upper": 0.6,
+            "total": 72,
+            "rises": 37,
+            "mean": 0.5677460015921706
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.55,
+            "total": 194,
+            "rises": 81,
+            "mean": 0.5218141067954958
+          },
+          {
+            "lower": 0.45,
+            "upper": 0.5,
+            "total": 310,
+            "rises": 129,
+            "mean": 0.4736506937533982
+          },
+          {
+            "lower": 0,
+            "upper": 0.45,
+            "total": 381,
+            "rises": 181,
+            "mean": 0.40465898685016266
+          }
+        ],
+        "majorityAccuracy": 0.4979166666666667,
+        "alwaysUpAccuracy": 0.4479166666666667,
+        "baseline": {
+          "directionAccuracy": 0.5135416666666667,
+          "brierScore": 0.25525476856438045,
+          "predictedUpCount": 267,
+          "predictedUpPrecision": 0.4307116104868914
+        },
+        "adaptiveWithoutEvents": {
+          "directionAccuracy": 0.521875,
+          "brierScore": 0.25423158896394793,
+          "predictedUpCount": 269,
+          "predictedUpPrecision": 0.44609665427509293
+        },
+        "adaptiveWithEvents": {
+          "directionAccuracy": 0.5208333333333334,
+          "brierScore": 0.25430693613378674,
+          "predictedUpCount": 270,
+          "predictedUpPrecision": 0.4444444444444444
+        }
+      }
+    }
+  ]
+}

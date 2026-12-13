@@ -57,8 +57,11 @@ function ForecastRankingPage() {
   return (
     <div className="grid min-w-0 gap-5">
       <header className="grid gap-2">
-        <h1 className="text-2xl font-medium tracking-tight">短期预测准确率排名</h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted">默认按当前周期的上涨概率从高到低排序，同时展示最近 60 个不重叠样本的历史方向准确率。可切换历史准确率、95% 置信下界或基准差排序；上涨概率与历史准确率是不同指标。</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h1 className="text-2xl font-medium tracking-tight">短期预测准确率排名</h1>
+          <Link to="/forecast-review" className="inline-flex min-h-11 items-center text-sm text-steel hover:underline">预测复盘 →</Link>
+        </div>
+        <p className="max-w-3xl text-sm leading-relaxed text-muted">默认按当前上涨概率从高到低排序。历史指标取最近 60 个不重叠样本。看涨命中率是模型看涨（上涨概率 ≥ 50%）时，实际收涨的比例。看涨次数越少，结果越容易波动。</p>
         <p className="text-xs text-muted">范围为当前 {UNIVERSE.length} 只研究样本，非全市场。各股票验证起止日期可能不同，排名本身存在历史择优偏差。</p>
       </header>
       <section className="grid gap-4 rounded-lg border border-border bg-surface p-4">
@@ -73,6 +76,7 @@ function ForecastRankingPage() {
           <label className="grid gap-2 text-xs text-muted">排名依据
             <select aria-label="排名依据" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 rounded-sm border border-border bg-bg-elevated px-3 text-sm text-fg">
               <option value="probability">当前上涨概率 · 从高到低</option>
+              <option value="precision">看涨命中率</option>
               <option value="conservative">保守参考 · 95% 下界</option>
               <option value="accuracy">历史方向准确率</option>
               <option value="lift">超过多数类基准的幅度</option>
@@ -89,13 +93,14 @@ function ForecastRankingPage() {
         {!scope.length ? "没有符合条件的研究样本，请调整筛选。" : !started ? "选择范围后点击计算。一次计算同时得到 1、3、5 日结果，切换周期和排序无需重新获取。" :
           `${running ? "正在计算" : cancelled ? "已停止 · 部分结果" : "计算完成"} ${results.length} / ${scope.length} · 可排名 ${ranking.ranked.length} · 暂不排名 ${ranking.excluded.length}${ranking.asOf ? ` · 本榜行情截至 ${ranking.asOf}` : ""}`}
         {(running || cancelled) && <span className="block mt-1">当前仅为已完成标的的临时排名，不代表所选范围的完整结果。</span>}
+        {results.some((result) => result.ok && result.archived) && <span className="mt-1 block text-xs">本机已有预测记录，可在「预测复盘」查看到期结果。</span>}
       </div>
 
       {ranking.ranked.length > 0 && <>
         <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
           <table className="w-full min-w-max text-left text-sm" aria-label="准确率排名">
-            <thead className="bg-surface text-xs text-muted"><tr>{["排名 / 证券", "历史准确率", "95% 下界", "多数类基准差", "当前上涨概率", "验证日期 / 样本", "查看"].map((label, index) => {
-              const sorted = index === { probability: 4, accuracy: 1, conservative: 2, lift: 3 }[sort];
+            <thead className="bg-surface text-xs text-muted"><tr>{["排名 / 证券", "历史准确率", "95% 下界", "多数类基准差", "当前上涨概率", "看涨命中率", "验证日期 / 样本", "查看"].map((label, index) => {
+              const sorted = index === { probability: 4, precision: 5, accuracy: 1, conservative: 2, lift: 3 }[sort];
               return <th key={label} scope="col" aria-sort={sorted ? "descending" : undefined} className="px-4 py-3 font-medium">{label}{sorted ? " ↓" : ""}</th>;
             })}</tr></thead>
             <tbody>{ranking.ranked.map((row, index) => <RankingRow key={row.entry.symbol} row={row} index={index} />)}</tbody>
@@ -129,6 +134,9 @@ function RankingRow({ row, index }: { row: RankedRow; index: number }) {
     <td className="px-4 py-4 tabular">{pct(m.accuracyLow)}</td>
     <td className={cn("px-4 py-4 tabular", (m.accuracyLift ?? 0) > 0 ? "text-steel" : "text-warn")}>{pct(m.accuracyLift, true)}<span className="mt-1 block text-xs text-muted">基准 {pct(m.majorityBaselineAccuracy)}</span></td>
     <td className="px-4 py-4 tabular">{pct(row.forecast.upProbability)}</td>
+    <td className="px-4 py-4 tabular">{pct(m.bullishPrecision)}
+      <span className="mt-1 block text-xs text-muted">{m.bullishCount ? `${m.bullishHits} / ${m.bullishCount} 次` : "无看涨样本"}</span>
+    </td>
     <td className="px-4 py-4 text-xs text-muted"><div>{m.startDate} ～ {m.endDate}</div><span>{m.sampleCount} 个不重叠样本</span></td>
     <td className="px-4 py-4"><Link to="/forecast" search={{ symbol: row.entry.symbol }} className="inline-flex min-h-11 items-center text-steel hover:underline">预测详情</Link></td>
   </tr>;
@@ -138,7 +146,11 @@ function RankingCard({ row, index }: { row: RankedRow; index: number }) {
   const m = row.forecast.metrics;
   return <article className="grid gap-4 rounded-lg border border-border bg-bg-elevated p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><StockName row={row} index={index} /><Badge tone={(m.accuracyLift ?? 0) > 0 ? "steel" : "warn"}>{(m.accuracyLift ?? 0) > 0 ? "历史高于基准" : "未超过基准"}</Badge></div>
-    <dl className="grid grid-cols-2 gap-4">{[["历史准确率", pct(m.directionAccuracy)], ["95% 下界", pct(m.accuracyLow)], ["多数类基准差", pct(m.accuracyLift, true)], ["当前上涨概率", pct(row.forecast.upProbability)]].map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 tabular text-lg">{value}</dd></div>)}</dl>
+    <dl className="grid grid-cols-2 gap-4">{[
+      ["历史准确率", pct(m.directionAccuracy)], ["95% 下界", pct(m.accuracyLow)],
+      ["看涨命中率", pct(m.bullishPrecision)], ["命中 / 看涨次数", m.bullishCount ? `${m.bullishHits} / ${m.bullishCount}` : "无看涨样本"],
+      ["多数类基准差", pct(m.accuracyLift, true)], ["当前上涨概率", pct(row.forecast.upProbability)],
+    ].map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 tabular text-lg">{value}</dd></div>)}</dl>
     <p className="text-xs text-muted">{m.startDate} ～ {m.endDate}<br />{m.sampleCount} 个不重叠样本 · 基准 {pct(m.majorityBaselineAccuracy)}</p>
     <Link to="/forecast" search={{ symbol: row.entry.symbol }} className="inline-flex min-h-11 items-center text-sm text-steel hover:underline">查看预测详情</Link>
   </article>;

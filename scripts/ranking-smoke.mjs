@@ -6,7 +6,7 @@ import { checkedUrl } from "./browser-guard.mjs";
 const base = checkedUrl(process.argv[2] || "http://127.0.0.1:8081");
 const mode = new URL(base).port === "8080" ? "dev" : "production";
 mkdirSync("screenshots", { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, channel: process.env.QA_BROWSER_CHANNEL || undefined });
 const results = [];
 try {
   for (const [name, width, height] of [["desktop", 1360, 1000], ["mobile", 390, 844]]) {
@@ -35,7 +35,7 @@ try {
     assert.ok(await rows.count() > 0 && await rows.count() <= 3);
     assert.match(await rows.first().innerText(), /60 个不重叠样本/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-    await page.screenshot({ path: `screenshots/${mode}-ranking-${name}.png`, fullPage: true });
+    await page.screenshot({ path: `screenshots/${mode}-wf2-ranking-${name}.png`, fullPage: true });
     if (width >= 768) {
       // Changing the scope cancels acceptance of any outstanding old-scope batches.
       await page.getByRole("button", { name: "清除筛选", exact: true }).click();
@@ -67,7 +67,7 @@ try {
     results.push({ viewport: name, passed: errors.length === 0, errors, summary });
     await page.close();
   }
-  writeFileSync(`screenshots/${mode}-ranking-verdict.json`, JSON.stringify(results, null, 2));
+  writeFileSync(`screenshots/${mode}-wf2-ranking-verdict.json`, JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results.map(({ summary, ...result }) => result), null, 2));
   assert.ok(results.every((result) => result.passed));
 } finally { await browser.close(); }

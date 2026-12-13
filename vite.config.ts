@@ -150,6 +150,8 @@ export default defineConfig(({ command, isPreview }) => ({
     host: "0.0.0.0",
     port: 8080,
     strictPort: true,
+    // Keep the default Vite restrictions and protect the local forecast journal and control state.
+    fs: { deny: [".env", ".env.*", "*.{crt,pem,key,p12,pfx,cer,der}", ".npmrc", ".yarnrc.yml", "**/.git/**", "**/.local/**"] },
     // Concurrent production builds replace these files; Windows can reject
     // watches on their locked output files. They are never development input.
     watch: { ignored: ["**/.vercel/**", "**/.output/**", "**/.local/**", "**/dist/**", "**/screenshots/**"] },

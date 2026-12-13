@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fetchForecast } from "@/lib/research/forecast-api";
 import type { HorizonForecast } from "@/lib/research/forecast";
+import { INDICES } from "@/lib/research/universe";
+import { scorePredictions } from "@/lib/research/forecast-log";
 import { cn, fmtPx } from "@/lib/utils";
 
 function percent(value: number | null, signed = false) {
@@ -37,6 +39,9 @@ export function ForecastPanel({ symbol }: { symbol: string }) {
   const result = query.data;
   const report = result?.report;
   const selected = report?.horizons.find((item) => item.horizon === horizon);
+  const original = result?.comparison.find((item) => item.horizon === horizon);
+  const experimental = result?.experimental?.find((item) => item.horizon === horizon);
+  const benchmark = INDICES.find((item) => item.symbol === result?.marketSymbol);
   const warnings = [...new Set([...(result?.warnings ?? []), ...(report?.warnings ?? [])])];
 
   return (
@@ -91,6 +96,26 @@ export function ForecastPanel({ symbol }: { symbol: string }) {
             ))}
           </div>
 
+          {selected && original && <section className="grid gap-3 rounded-md border border-border bg-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-medium">同日模型对照 · {horizon} 日</h3>
+              <Link to="/forecast-review" className="inline-flex min-h-10 items-center gap-1 text-sm text-steel hover:underline">{result.archived ? "本机已存首次预测 · 查看复盘" : "查看复盘与历史对照"} <ArrowRight className="size-3" /></Link>
+            </div>
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="text-muted"><tr>{["模型", "上涨概率", "历史准确率", "概率误差"].map((label) => <th key={label} className="pb-2 font-normal">{label}</th>)}</tr></thead>
+              <tbody className="tabular">{[
+                { name: "当前", upProbability: selected.upProbability, accuracy: selected.metrics.directionAccuracy, brier: selected.metrics.brierScore },
+                { name: "原版", ...original },
+                ...(experimental ? [{ name: "公告实验", ...experimental }] : []),
+              ].map((m) => <tr key={m.name} className="border-t border-border"><td className="py-2">{m.name}</td><td>{percent(m.upProbability)}</td><td>{percent(m.accuracy)}</td><td>{m.brier?.toFixed(4) ?? "—"}</td></tr>)}</tbody>
+            </table>
+            <p className="text-xs leading-relaxed text-muted">当前方向模型占比 {percent(selected.directionMix ?? 0)}，其余沿用原版。{benchmark ? "基准为" + benchmark.name + "，按相同日期比较强弱。" : "本次仅用个股量价。"}历史准确率按相同的 {selected.metrics.sampleCount} 次验证计算，概率误差越低越好。</p>
+            {experimental ? <details className="text-xs leading-relaxed text-muted">
+              <summary className="cursor-pointer py-1 text-steel">公告实验 · 自 {result.eventStart} 起有 {result.eventCount} 条可用记录，本期窗口 {result.observed.length} 条</summary>
+              <p>按披露次日起 3 个自然日计入事件。公告覆盖部分历史，仅做对照，未参与默认排名。</p>
+              {result.observed.map((event, i) => <p className="pt-2" key={i}>{event.date} 起可用 · {event.title}</p>)}
+            </details> : <p className="text-xs text-muted">{symbol.startsWith("hk") ? "港股暂未接入公告和基准指数。" : "暂无可核验的公告，未运行公告实验。"}</p>}
+          </section>}
           {selected && <ValidationDetails item={selected} />}
 
           <div className="grid gap-2 border-t border-border pt-3 text-xs leading-relaxed text-muted">
@@ -132,6 +157,7 @@ function Metric({ label, value, note }: { label: string; value: string; note?: s
 
 function ValidationDetails({ item }: { item: HorizonForecast }) {
   const m = item.metrics;
+  const score = scorePredictions(item.history.map((p) => ({ probability: p.upProbability, actualReturn: p.actualReturn })));
   const lift = m.directionAccuracy !== null && m.majorityBaselineAccuracy !== null ? m.directionAccuracy - m.majorityBaselineAccuracy : null;
   return (
     <div className="grid gap-4 rounded-md border border-border bg-surface p-4">
@@ -141,6 +167,7 @@ function ValidationDetails({ item }: { item: HorizonForecast }) {
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
         <Metric label="方向准确率 / 95% 置信区间" value={percent(m.directionAccuracy)} note={`${percent(m.accuracyLow)} ～ ${percent(m.accuracyHigh)} · ${m.sampleCount} 个样本`} />
+        <Metric label="看涨命中率" value={percent(score.precision)} note={score.bullish ? "看涨 " + score.bullish + " 次，实际上涨 " + score.bullishHits + " 次" : "尚无看涨样本"} />
         <Metric label="相对多数类基线" value={lift === null ? "—" : `${lift > 0 ? "+" : ""}${(lift * 100).toFixed(1)} 个百分点`} note="每个时点仅用此前已知涨跌选择多数方向" />
         <Metric label="始终预测上涨的准确率" value={percent(m.alwaysUpAccuracy)} note="同一验证日期的简单基准" />
         <Metric label="80% 区间实际覆盖率" value={percent(m.intervalCoverage)} note="历史预测区间的校准检查" />
@@ -150,7 +177,7 @@ function ValidationDetails({ item }: { item: HorizonForecast }) {
       {lift !== null && <p className="border-t border-border pt-3 text-sm text-muted">{lift > 0 ? "本段验证期内高于多数类基线，但这不能证明未来仍有优势。" : "本段验证期内未超过多数类基线，尚未验证出方向预测优势。"}置信区间未消除市场序列相关性，短样本结果应保守解读。</p>}
       <div className="grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
         <div className="grid content-start gap-2 text-sm">
-          <h3 className="font-medium">本周期的动态权重</h3>
+          <h3 className="font-medium">本周期的收益模型权重</h3>
           <p className="text-xs leading-relaxed text-muted">根据已完成历史样本的误差调整，并向均匀权重收缩。当前训练样本 {item.trainingSamples} 个。</p>
           {item.weights.length ? item.weights.map((weight) => (
             <div key={weight.key}>

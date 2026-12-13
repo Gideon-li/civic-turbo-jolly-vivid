@@ -69,6 +69,27 @@ test("ranking recomputes every metric on the same last 60 non-overlapping points
   assert.ok(!("observations" in summary));
 });
 
+test("bullish precision counts only bullish forecasts, includes 50%, treats flat as a miss and sorts absent samples last", () => {
+  function withBullish(symbol: string, outcomes: number[]) {
+    const input = report(61);
+    for (const h of input.horizons) h.history.forEach((p, i) => {
+      // First observation falls outside the ranking window.
+      p.upProbability = i === 0 ? 0.9 : i <= outcomes.length ? 0.5 : 0.49;
+      p.actualReturn = i === 0 ? 0.03 : outcomes[i - 1] ?? -0.01;
+    });
+    return summarizeForecast(symbol, input, source);
+  }
+  const missing = withBullish("sh600001", []);
+  const zero = withBullish("sh600002", [0, -0.01]);
+  const mixed = withBullish("sh600003", [0, 0.01, -0.01]);
+  const { ranked, excluded } = selectForecastRanking([missing, zero, mixed], 3, "precision");
+  assert.deepEqual(excluded, []);
+  assert.deepEqual(ranked.map((r) => r.entry.symbol), [mixed.symbol, zero.symbol, missing.symbol]);
+  assert.deepEqual(ranked.map(({ forecast: { metrics: m } }) =>
+    [m.bullishHits, m.bullishCount, m.bullishPrecision]), [[1, 3, 1 / 3], [0, 2, 0], [0, 0, null]]);
+  assert.equal(entry("sh600004", 0).horizons[0].metrics.bullishPrecision, null);
+});
+
 test("outcomes outside the comparison window cannot change ranking metrics", () => {
   const original = report(100);
   const modified = structuredClone(original);

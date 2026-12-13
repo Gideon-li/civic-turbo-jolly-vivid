@@ -42,6 +42,8 @@ export type HorizonForecast = {
   lowerReturn: number | null;
   upperReturn: number | null;
   upProbability: number | null;
+  /** Share of the online direction classifier. This never changes the return experts. */
+  directionMix?: number;
   weights: ExpertWeight[];
   trainingSamples: number;
   metrics: ForecastMetrics;
@@ -57,6 +59,7 @@ export type ForecastReport = {
 };
 
 export const FORECAST_VERSION = "WF-20261009-1";
+export const ADAPTIVE_FORECAST_VERSION = "WF-20261213-2";
 const WARMUP = 60;
 const MIN_TRAIN = 100;
 const TRAIN_WINDOW = 252;
@@ -243,4 +246,144 @@ export function buildForecast(bars: Bar[]): ForecastReport {
   report.warnings.push("80% 区间由历史预测残差估计，实际覆盖率单列展示；不重叠验证仍可能存在序列相关，95% Wilson 区间仅供参考。");
   report.warnings.push("以最后完整收盘价为起点，未扣交易费用和滑点；复权历史可能修订，结果不是已留存的实盘预测记录。");
   return report;
+}
+
+/** date is the first eligible exchange-local calendar day, after publication. */
+export type DirectionEvent = { date: string; kind: "risk" | "support" | "other" };
+
+/** Three calendar days including the forecast date. A Saturday signal is thus
+ * available at Monday's close, but not on the previous Friday or on Tuesday. */
+export function activeEvents<T extends { date: string }>(events: readonly T[], date: string): T[] {
+  if (!events.length) return [];
+  const end = Date.parse(date);
+  if (!Number.isFinite(end) || new Date(end).toISOString().slice(0, 10) !== date) return [];
+  const start = new Date(end - 2 * 86400000).toISOString().slice(0, 10);
+  return events.filter((e) => e.date >= start && e.date <= date && Number.isFinite(Date.parse(e.date))
+    && new Date(e.date).toISOString().slice(0, 10) === e.date);
+}
+
+/** Ratios use only prices and volumes available at the stock's close. Market
+ * features need the very same endpoints; no interpolation across suspensions. */
+function directionFeatures(bars: Bar[], marketBars: Bar[], events: readonly DirectionEvent[]) {
+  const closes = new Map<string, number>();
+  for (const bar of marketBars) {
+    if (Number.isFinite(bar.close) && bar.close > 0) closes.set(bar.date, bar.close);
+  }
+  const bounded = (x: number) => Number.isFinite(x) ? clamp(x, -1, 1) : 0;
+  const rows: number[][] = [];
+  for (let t = WARMUP; t < bars.length; t++) {
+    const bar = bars[t];
+    const prev = bars[t - 1].close;
+    let volume = 0, shortSquares = 0, squares = 0;
+    for (let i = t - 19; i <= t; i++) {
+      const move = bars[i].close / bars[i - 1].close - 1;
+      squares += move * move;
+      if (i > t - 5) shortSquares += move * move;
+      volume += bars[i - 1].volume;
+    }
+    const risk = Math.max(0.001, Math.sqrt(squares / 20));
+    const scale = (days: number) => 2 * risk * Math.sqrt(days);
+    const change = (days: number) => bar.close / bars[t - days].close - 1;
+    const turnover = volume > 0 ? bounded(Math.log((1 + bar.volume) / (1 + volume / 20))) : 0;
+    const closePosition = bar.high === bar.low ? 0 : 2 * (bar.close - bar.low) / (bar.high - bar.low) - 1;
+    const indexNow = closes.get(bar.date);
+    const indexChange = (days: number) => {
+      const then = closes.get(bars[t - days].date);
+      return indexNow && then ? indexNow / then - 1 : undefined;
+    };
+    const indexWeek = indexChange(5);
+    // Binary indicators avoid amplifying duplicate announcements. All three
+    // coefficients start at zero, including the risk and support categories.
+    const kinds = new Set(activeEvents(events, bar.date).map((e) => e.kind));
+    rows[t] = [
+      1, (bar.open / prev - 1) / scale(1), (bar.close / bar.open - 1) / scale(1),
+      closePosition, turnover, turnover * closePosition,
+      change(5) / scale(5), change(20) / scale(20), Math.sqrt(shortSquares / 5) / risk - 1,
+      (indexChange(1) ?? 0) / scale(1), (indexWeek ?? 0) / scale(5),
+      indexWeek === undefined ? 0 : (change(5) - indexWeek) / scale(5),
+      Number(kinds.has("risk")), Number(kinds.has("support")), Number(kinds.has("other")),
+    ].map(bounded);
+  }
+  return rows;
+}
+
+const MIXES = [0, 0.25, 0.5] as const;
+const blend = (base: number, classifier: number, share: number) => base + share * (classifier - base);
+
+/** Prequential comparison on matched, non-overlapping, already resolved forecasts.
+ * Restrict the classifier to half the forecast and break ties toward the old model. */
+function directionShare(scores: { base: number; classifier: number; up: boolean }[]) {
+  if (scores.length < 20) return 0;
+  let best = 0, bestLoss = Infinity, requiredHits = 0;
+  for (const share of MIXES) {
+    let loss = 0, hits = 0;
+    for (const score of scores) {
+      const p = blend(score.base, score.classifier, share);
+      loss += (p - Number(score.up)) ** 2;
+      hits += Number((p >= 0.5) === score.up);
+    }
+    if (share === 0) requiredHits = hits;
+    if (hits >= requiredHits && loss < bestLoss - 1e-12) {
+      best = share;
+      bestLoss = loss;
+    }
+  }
+  return best;
+}
+
+function adaptiveDirection(base: HorizonForecast, bars: Bar[], rows: number[][]): HorizonForecast {
+  if (bars.length <= WARMUP) return { ...base, directionMix: 0 };
+  const h = base.horizon;
+  const coefficients = rows[WARMUP].map(() => 0);
+  const probability = (x: number[]) => {
+    const logit = x.reduce((sum, v, i) => sum + coefficients[i] * v, 0);
+    return 1 / (1 + Math.exp(-clamp(logit, -2, 2)));
+  };
+  const step = 0.03 / Math.sqrt(h);
+  const scores: { base: number; classifier: number; up: boolean }[] = [];
+  const history: ValidationPoint[] = [];
+  const issued = new Map<number, { probability: number; share: number }>();
+  let share = 0;
+  for (let t = WARMUP; t < bars.length; t++) {
+    const prior = issued.get(t - h);
+    if (prior) {
+      // A label first enters the gradient at its target close. The comparison
+      // uses the probability actually issued h sessions ago, never a refit.
+      const up = bars[t].close > bars[t - h].close;
+      const x = rows[t - h];
+      const error = Number(up) - probability(x);
+      for (let i = 0; i < coefficients.length; i++) {
+        coefficients[i] += step * (error * x[i] - 0.1 * coefficients[i]);
+      }
+      const point = base.history[history.length];
+      if (point?.targetIndex === t) {
+        const p = blend(point.upProbability, prior.probability, prior.share);
+        history.push({ ...point, upProbability: p });
+        scores.push({ base: point.upProbability, classifier: prior.probability, up });
+        if (scores.length > 60) scores.shift();
+        share = directionShare(scores);
+      }
+      issued.delete(t - h);
+    }
+    issued.set(t, { probability: probability(rows[t]), share });
+  }
+  const current = issued.get(bars.length - 1)!;
+  return { ...base, history, metrics: metricsOf(history), directionMix: base.upProbability === null ? 0 : share,
+    upProbability: base.upProbability === null ? null : blend(base.upProbability, current.probability, share) };
+}
+
+/** Compute the original and adaptive models on exactly the same dates, sharing
+ * the expensive return and interval calculation. Only direction probabilities change. */
+export function buildForecastPair(bars: Bar[], marketBars: Bar[] = [], events: readonly DirectionEvent[] = []) {
+  const baseline = buildForecast(bars);
+  const adaptive: ForecastReport = { ...baseline, version: ADAPTIVE_FORECAST_VERSION };
+  if (baseline.asOf) {
+    const rows = directionFeatures(bars, marketBars, events);
+    adaptive.horizons = baseline.horizons.map((h) => adaptiveDirection(h, bars, rows));
+  }
+  return { baseline, adaptive };
+}
+
+export function buildAdaptiveForecast(bars: Bar[], marketBars?: Bar[], events: readonly DirectionEvent[] = []): ForecastReport {
+  return buildForecastPair(bars, marketBars, events).adaptive;
 }

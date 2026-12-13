@@ -25,8 +25,9 @@ function ForecastPage() {
     <div className="grid min-w-0 gap-5">
       <header className="grid gap-2">
         <h1 className="text-2xl font-medium tracking-tight">短期预测与验证</h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted">把预测和历史检验放在一起看。趋势、均值回归和历史漂移按不同周期调整权重，用真实历史日 K 逐步验证方向、概率和收益区间。</p>
-        <Link to="/forecast-ranking" className="inline-flex min-h-11 w-fit items-center text-sm text-steel hover:underline">查看短期预测准确率排名 →</Link>
+        <p className="max-w-3xl text-sm leading-relaxed text-muted">按周期对比趋势、反转和历史漂移模型，查看量价与指数信号对上涨概率的影响。</p>
+        <div className="flex flex-wrap gap-x-6"><Link to="/forecast-review" className="inline-flex min-h-11 items-center text-sm text-steel hover:underline">预测复盘 →</Link>
+        <Link to="/forecast-ranking" className="inline-flex min-h-11 w-fit items-center text-sm text-steel hover:underline">查看短期预测准确率排名 →</Link></div>
       </header>
       <div className="rounded-lg border border-border bg-surface p-4"><StockFilters rows={UNIVERSE} market={market} onMarketChange={setMarket} industry={industry} onIndustryChange={setIndustry} keyword={keyword} onKeywordChange={setKeyword} /></div>
       {!stock ? <p className="rounded-lg border border-border p-5 text-sm text-muted">没有符合条件的研究标的，请调整筛选。</p> : <>

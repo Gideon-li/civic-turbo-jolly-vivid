@@ -6,7 +6,7 @@ import { checkedUrl } from "./browser-guard.mjs";
 const base = checkedUrl(process.argv[2] || "http://127.0.0.1:8081");
 const mode = new URL(base).port === "8080" ? "dev" : "production";
 mkdirSync("screenshots", { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, channel: process.env.QA_BROWSER_CHANNEL || undefined });
 const results = [];
 try {
   for (const [name, width, height] of [["desktop", 1360, 1000], ["mobile", 390, 844]]) {
@@ -20,11 +20,11 @@ try {
     await page.getByRole("button", { name: /3 个交易日.*收盘收益估计/ }).click();
     await page.getByRole("heading", { name: "3 个交易日 · 验证明细" }).waitFor();
     const defaultText = await page.locator("main").innerText();
-    assert.match(defaultText, /腾讯财经/);
+    assert.match(defaultText, /腾讯财经|东方财富/);
     assert.match(defaultText, /概率误差/);
     assert.match(defaultText, /个不重叠验证样本/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
-    await page.screenshot({ path: `screenshots/${mode}-forecast-${name}.png`, fullPage: true });
+    await page.screenshot({ path: `screenshots/${mode}-wf2-forecast-${name}.png`, fullPage: true });
     await page.getByLabel("选择研究标的").selectOption("hk00700");
     await page.getByRole("button", { name: /1 个交易日.*收盘收益估计/ }).waitFor({ timeout: 45_000 });
     assert.match(await page.locator("main").innerText(), /腾讯控股/);
@@ -35,7 +35,7 @@ try {
     results.push({ viewport: name, errors, passed: errors.length === 0, excerpt: defaultText });
     await page.close();
   }
-  writeFileSync(`screenshots/${mode}-forecast-verdict.json`, JSON.stringify(results, null, 2));
+  writeFileSync(`screenshots/${mode}-wf2-forecast-verdict.json`, JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results.map(({ excerpt, ...result }) => result), null, 2));
   assert.ok(results.every((r) => r.passed), "Browser errors found");
 } finally {

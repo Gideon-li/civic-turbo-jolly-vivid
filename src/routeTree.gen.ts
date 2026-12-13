@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ForecastRouteImport } from './routes/forecast'
 import { Route as ForecastRankingRouteImport } from './routes/forecast-ranking'
+import { Route as ForecastReviewRouteImport } from './routes/forecast-review'
 import { Route as MethodRouteImport } from './routes/method'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PlanRouteImport } from './routes/plan'
@@ -35,6 +36,11 @@ const ForecastRoute = ForecastRouteImport.update({
 const ForecastRankingRoute = ForecastRankingRouteImport.update({
   id: '/forecast-ranking',
   path: '/forecast-ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForecastReviewRoute = ForecastReviewRouteImport.update({
+  id: '/forecast-review',
+  path: '/forecast-review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MethodRoute = MethodRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
+  '/forecast-review': typeof ForecastReviewRoute
   '/method': typeof MethodRoute
   '/news': typeof NewsRoute
   '/plan': typeof PlanRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
+  '/forecast-review': typeof ForecastReviewRoute
   '/method': typeof MethodRoute
   '/news': typeof NewsRoute
   '/plan': typeof PlanRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
+  '/forecast-review': typeof ForecastReviewRoute
   '/method': typeof MethodRoute
   '/news': typeof NewsRoute
   '/plan': typeof PlanRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/forecast'
     | '/forecast-ranking'
+    | '/forecast-review'
     | '/method'
     | '/news'
     | '/plan'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/forecast'
     | '/forecast-ranking'
+    | '/forecast-review'
     | '/method'
     | '/news'
     | '/plan'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/forecast'
     | '/forecast-ranking'
+    | '/forecast-review'
     | '/method'
     | '/news'
     | '/plan'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ForecastRoute: typeof ForecastRoute
   ForecastRankingRoute: typeof ForecastRankingRoute
+  ForecastReviewRoute: typeof ForecastReviewRoute
   MethodRoute: typeof MethodRoute
   NewsRoute: typeof NewsRoute
   PlanRoute: typeof PlanRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/forecast-ranking'
       fullPath: '/forecast-ranking'
       preLoaderRoute: typeof ForecastRankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forecast-review': {
+      id: '/forecast-review'
+      path: '/forecast-review'
+      fullPath: '/forecast-review'
+      preLoaderRoute: typeof ForecastReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/method': {
@@ -279,6 +299,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ForecastRoute: ForecastRoute,
   ForecastRankingRoute: ForecastRankingRoute,
+  ForecastReviewRoute: ForecastReviewRoute,
   MethodRoute: MethodRoute,
   NewsRoute: NewsRoute,
   PlanRoute: PlanRoute,
