@@ -15,6 +15,7 @@ const NAV = [
   { to: "/quotes", label: "行情" },
   { to: "/forecast", label: "短期预测" },
   { to: "/forecast-ranking", label: "准确率排名" },
+  { to: "/market-study", label: "市场实验" },
   { to: "/forecast-review", label: "预测复盘" },
   { to: "/rank", label: "日评分" },
   { to: "/pool/month", label: "月度池" },
@@ -72,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={n.to}
                 to={n.to}
                 className={cn(
-                  "shrink-0 rounded-sm px-2.5 py-1.5 text-sm transition-colors duration-150",
+                  "shrink-0 rounded-sm px-1.5 py-1.5 text-sm transition-colors duration-150",
                   pathname === n.to ? "bg-surface-2 text-fg" : "text-muted hover:text-fg",
                 )}
               >

@@ -1,8 +1,13 @@
 import { fetchDailyHistory } from "./history-provider.ts";
 
 type History = Awaited<ReturnType<typeof fetchDailyHistory>> & { fetchedAt: string };
-const cache = new Map<string, { expires: number; value: History }>();
-const pending = new Map<string, Promise<History>>();
+// Startup and server functions may run in different bundles in the same process.
+type HistoryState = {
+  cache: Map<string, { expires: number; value: History }>;
+  pending: Map<string, Promise<History>>;
+};
+const host = globalThis as typeof globalThis & { stockHistoryCache?: HistoryState };
+const { cache, pending }: HistoryState = host.stockHistoryCache ??= { cache: new Map(), pending: new Map() };
 
 /** Only callers with an allow-listed symbol may reach the provider. Cache is bounded. */
 export async function loadHistory(symbol: string): Promise<History> {

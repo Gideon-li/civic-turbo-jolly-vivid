@@ -30,10 +30,10 @@ export type ForecastEntry = {
 
 type Close = Pick<Bar, "date" | "close">;
 
-export function reconcile(
-  previous: ForecastEntry[], additions: ForecastEntry[], bars: Close[], source: string, now: Date,
-): ForecastEntry[] {
-  const keys = new Map<string, ForecastEntry>();
+export function reconcile<T extends ForecastEntry = ForecastEntry>(
+  previous: T[], additions: T[], bars: Close[], source: string, now: Date,
+): T[] {
+  const keys = new Map<string, T>();
   for (const row of [...previous, ...additions]) {
     const key = [row.symbol, row.asOf, row.horizon, row.version].join("/");
     if (!keys.has(key)) keys.set(key, row);

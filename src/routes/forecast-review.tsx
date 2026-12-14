@@ -42,6 +42,7 @@ function Review() {
       <div className="grid gap-2">
         <h1 className="text-2xl font-medium tracking-tight">预测复盘</h1>
         <p className="text-sm text-muted">核对当时的上涨概率和到期收盘表现，比较不同模型的方向判断。</p>
+        <Link to="/market-study" search={{view:"journal"}} className="inline-flex min-h-9 items-center text-sm text-steel hover:underline">核对市场环境与树模型的留存预测 →</Link>
       </div>
       <Link to="/forecast-ranking" className="inline-flex min-h-11 items-center gap-1 text-sm text-steel hover:underline">查看预测排名 <ArrowUpRight className="size-4" /></Link>
     </header>

@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchMarketView } from "@/lib/research/market-view-api";
 import { RefreshCw, Square } from "lucide-react";
 import { StockFilters } from "@/components/stock-tags";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,11 @@ function ForecastRankingPage() {
   const [running, setRunning] = useState(false);
   const [started, setStarted] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const [screen, setScreen] = useState(false);
+  const study = useQuery({
+    queryKey: ["market-view"], queryFn: () => fetchMarketView(),
+    enabled: screen && started, staleTime: 60_000, retry: false,
+  });
   const run = useRef(0);
   const scope = useMemo(() => UNIVERSE.filter((s) => matchesStockFilters(s, market, industry, keyword)), [market, industry, keyword]);
   const scopeKey = scope.map((s) => s.symbol).join(",");
@@ -37,10 +44,14 @@ function ForecastRankingPage() {
     return () => { run.current += 1; };
   }, [scopeKey]);
   const ranking = useMemo(() => selectForecastRanking(results, horizon, sort), [results, horizon, sort]);
+  const available = study.data?.forecasts.filter(s => s.h === horizon && s.date === ranking.asOf) ?? [];
+  const experiment = (r: RankedRow) => available.find(s => s.symbol === r.entry.symbol && s.p === r.forecast.upProbability);
+  const displayed = screen ? ranking.ranked.filter(r => experiment(r)?.selected) : ranking.ranked;
 
   async function calculate() {
     const id = ++run.current;
     setRunning(true); setStarted(true); setCancelled(false); setResults([]);
+    if (screen && started) void study.refetch();
     // Small sequential batches limit the provider load; each server batch has at most three concurrent jobs.
     for (let i = 0; i < scope.length; i += 6) {
       if (id !== run.current) return;
@@ -66,6 +77,14 @@ function ForecastRankingPage() {
       </header>
       <section className="grid gap-4 rounded-lg border border-border bg-surface p-4">
         <StockFilters rows={UNIVERSE} market={market} onMarketChange={setMarket} industry={industry} onIndustryChange={setIndustry} keyword={keyword} onKeywordChange={setKeyword} />
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" className="size-4" checked={screen} onChange={e => setScreen(e.target.checked)}/>
+            仅看通过双条件筛选的 A 股
+          </label>
+          <Link to="/market-study" search={{view:"signals",days:horizon}} className="py-2 text-steel hover:underline">市场实验与各模型概率 →</Link>
+        </div>
+        {screen && <p className="text-xs leading-relaxed text-muted">现用模型 ≥ 55% 且市场环境候选 ≥ 50%。按同日同一现用概率匹配，港股和缺少对照的股票不参与筛选。筛选未证明能稳定提高命中率。</p>}
         <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-4">
           <div className="grid gap-2">
             <span className="text-xs text-muted">预测周期</span>
@@ -96,18 +115,22 @@ function ForecastRankingPage() {
         {results.some((result) => result.ok && result.archived) && <span className="mt-1 block text-xs">本机已有预测记录，可在「预测复盘」查看到期结果。</span>}
       </div>
 
-      {ranking.ranked.length > 0 && <>
+      {screen && started && <p className="text-sm text-muted" role="status">
+        {study.isFetching ? "正在核对市场环境和行业样本…" : study.isError ? "实验数据加载失败，请取消筛选查看正式排名。" :
+          "双条件入选 " + displayed.length + " 只 · 可匹配 " + ranking.ranked.filter(r => experiment(r)).length + " 只 · 未匹配 " + ranking.ranked.filter(r => !experiment(r)).length + " 只"}
+      </p>}
+      {displayed.length > 0 && <>
         <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
           <table className="w-full min-w-max text-left text-sm" aria-label="准确率排名">
             <thead className="bg-surface text-xs text-muted"><tr>{["排名 / 证券", "历史准确率", "95% 下界", "多数类基准差", "当前上涨概率", "看涨命中率", "验证日期 / 样本", "查看"].map((label, index) => {
               const sorted = index === { probability: 4, precision: 5, accuracy: 1, conservative: 2, lift: 3 }[sort];
               return <th key={label} scope="col" aria-sort={sorted ? "descending" : undefined} className="px-4 py-3 font-medium">{label}{sorted ? " ↓" : ""}</th>;
             })}</tr></thead>
-            <tbody>{ranking.ranked.map((row, index) => <RankingRow key={row.entry.symbol} row={row} index={index} />)}</tbody>
+            <tbody>{displayed.map((row, index) => <RankingRow key={row.entry.symbol} row={row} index={index} />)}</tbody>
           </table>
         </div>
         <div className="grid gap-3 md:hidden" aria-label="准确率排名移动版">
-          {ranking.ranked.map((row, index) => <RankingCard key={row.entry.symbol} row={row} index={index} />)}
+          {displayed.map((row, index) => <RankingCard key={row.entry.symbol} row={row} index={index} />)}
         </div>
         <p className="text-xs leading-relaxed text-muted">每条仅统计最近 60 个样本，可能与个股页的全历史准确率不同。95% 下界不是未来准确率下限；多次筛选、样本相关性和市场变化均可能削弱历史优势。上涨概率只描述本次方向估计。</p>
       </>}

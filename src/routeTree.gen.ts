@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ForecastRouteImport } from './routes/forecast'
 import { Route as ForecastRankingRouteImport } from './routes/forecast-ranking'
 import { Route as ForecastReviewRouteImport } from './routes/forecast-review'
+import { Route as MarketStudyRouteImport } from './routes/market-study'
 import { Route as MethodRouteImport } from './routes/method'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PlanRouteImport } from './routes/plan'
@@ -41,6 +42,11 @@ const ForecastRankingRoute = ForecastRankingRouteImport.update({
 const ForecastReviewRoute = ForecastReviewRouteImport.update({
   id: '/forecast-review',
   path: '/forecast-review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketStudyRoute = MarketStudyRouteImport.update({
+  id: '/market-study',
+  path: '/market-study',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MethodRoute = MethodRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
   '/forecast-review': typeof ForecastReviewRoute
+  '/market-study': typeof MarketStudyRoute
   '/method': typeof MethodRoute
   '/news': typeof NewsRoute
   '/plan': typeof PlanRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
   '/forecast-review': typeof ForecastReviewRoute
+  '/market-study': typeof MarketStudyRoute
   '/method': typeof MethodRoute
   '/news': typeof NewsRoute
   '/plan': typeof PlanRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
   '/forecast-review': typeof ForecastReviewRoute
+  '/market-study': typeof MarketStudyRoute
   '/method': typeof MethodRoute
   '/news': typeof NewsRoute
   '/plan': typeof PlanRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/forecast'
     | '/forecast-ranking'
     | '/forecast-review'
+    | '/market-study'
     | '/method'
     | '/news'
     | '/plan'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/forecast'
     | '/forecast-ranking'
     | '/forecast-review'
+    | '/market-study'
     | '/method'
     | '/news'
     | '/plan'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/forecast'
     | '/forecast-ranking'
     | '/forecast-review'
+    | '/market-study'
     | '/method'
     | '/news'
     | '/plan'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   ForecastRoute: typeof ForecastRoute
   ForecastRankingRoute: typeof ForecastRankingRoute
   ForecastReviewRoute: typeof ForecastReviewRoute
+  MarketStudyRoute: typeof MarketStudyRoute
   MethodRoute: typeof MethodRoute
   NewsRoute: typeof NewsRoute
   PlanRoute: typeof PlanRoute
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/forecast-review'
       fullPath: '/forecast-review'
       preLoaderRoute: typeof ForecastReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/market-study': {
+      id: '/market-study'
+      path: '/market-study'
+      fullPath: '/market-study'
+      preLoaderRoute: typeof MarketStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/method': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForecastRoute: ForecastRoute,
   ForecastRankingRoute: ForecastRankingRoute,
   ForecastReviewRoute: ForecastReviewRoute,
+  MarketStudyRoute: MarketStudyRoute,
   MethodRoute: MethodRoute,
   NewsRoute: NewsRoute,
   PlanRoute: PlanRoute,

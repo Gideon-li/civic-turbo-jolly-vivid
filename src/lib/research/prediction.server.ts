@@ -120,7 +120,7 @@ export function captureUniverse() {
   return runtime.capturing;
 }
 
-export function startCloseCapture() {
+export function startCloseCapture(after?: () => Promise<void>) {
   if (!hasLocalArchive()) return;
   let last = "";
   function tick() {
@@ -128,7 +128,10 @@ export function startCloseCapture() {
     const slot = minutes >= 17 * 60 + 30 ? "close" : "start";
     if (last && (slot === "start" || last === date + slot || [0,6].includes(new Date(date).getUTCDay()))) return;
     last = date + slot;
-    void captureUniverse().then((n) => console.log("[forecast] 本次完成存档检查 " + n + " / " + pool.size));
+    void captureUniverse().then(async (n) => {
+      console.log("[forecast] 本次完成存档检查 " + n + " / " + pool.size);
+      await after?.();
+    }).catch(() => console.warn("[forecast] 部分存档未完成，请在复盘页复核。"));
   }
   tick();
   setInterval(tick, 60_000).unref();

@@ -1,0 +1,447 @@
+{
+  "asOf": "2026-12-11",
+  "stocks": 41,
+  "horizons": [
+    {
+      "h": 1,
+      "from": "2024-12-05",
+      "cutoff": "2025-12-08",
+      "all": {
+        "n": 19599,
+        "dates": 489,
+        "nonUp": 0.5273738456043676,
+        "models": [
+          {
+            "accuracy": 0.523649165773764,
+            "brier": 0.24978951907924943,
+            "bullish": 6245,
+            "precision": 0.4941553242594075
+          },
+          {
+            "accuracy": 0.5239553038420327,
+            "brier": 0.24943107274125223,
+            "bullish": 4503,
+            "precision": 0.49256051521208083
+          },
+          {
+            "accuracy": 0.5251288331037298,
+            "brier": 0.24919834565528484,
+            "bullish": 5016,
+            "precision": 0.4956140350877193
+          },
+          {
+            "accuracy": 0.5265064544109394,
+            "brier": 0.24921663983298778,
+            "bullish": 5235,
+            "precision": 0.4983763132760267
+          },
+          {
+            "accuracy": 0.5257921322516454,
+            "brier": 0.24929795642241223,
+            "bullish": 5217,
+            "precision": 0.4970289438374545
+          }
+        ],
+        "count": 1153,
+        "hits": 578,
+        "signalDates": 385,
+        "nearDates": 390,
+        "lastOrigin": "2026-12-10",
+        "near": 1199,
+        "nearHits": 607,
+        "trades": {
+          "costBps": 15,
+          "all": {
+            "signals": 19599,
+            "skipped": 6,
+            "pending": 41,
+            "blocked": 0,
+            "delayed": 19,
+            "trades": 19552,
+            "wins": 9056,
+            "gross": 0.0013649817691031103,
+            "net": -0.0001350182308968897,
+            "winRate": 0.46317512274959083
+          },
+          "selected": {
+            "signals": 1153,
+            "skipped": 1,
+            "pending": 3,
+            "blocked": 0,
+            "delayed": 0,
+            "trades": 1149,
+            "wins": 542,
+            "gross": 0.0017457042808917374,
+            "net": 0.0002457042808917374,
+            "winRate": 0.47171453437771976
+          }
+        }
+      },
+      "recent": {
+        "n": 10045,
+        "dates": 245,
+        "nonUp": 0.5390741662518665,
+        "models": [
+          {
+            "accuracy": 0.5312095569935291,
+            "brier": 0.24930929810124425,
+            "bullish": 2817,
+            "precision": 0.48597799077032305
+          },
+          {
+            "accuracy": 0.5365853658536586,
+            "brier": 0.248853802468796,
+            "bullish": 1457,
+            "precision": 0.4914207275223061
+          },
+          {
+            "accuracy": 0.5347934295669488,
+            "brier": 0.24861501617670045,
+            "bullish": 1903,
+            "precision": 0.488702049395691
+          },
+          {
+            "accuracy": 0.5396714783474366,
+            "brier": 0.24856121484649463,
+            "bullish": 2002,
+            "precision": 0.5014985014985015
+          },
+          {
+            "accuracy": 0.5380786460925834,
+            "brier": 0.24866045848184445,
+            "bullish": 1928,
+            "precision": 0.4974066390041494
+          }
+        ],
+        "count": 501,
+        "hits": 243,
+        "signalDates": 192,
+        "nearDates": 197,
+        "lastOrigin": "2026-12-10",
+        "near": 546,
+        "nearHits": 271,
+        "trades": {
+          "costBps": 15,
+          "all": {
+            "signals": 10045,
+            "skipped": 2,
+            "pending": 41,
+            "blocked": 0,
+            "delayed": 6,
+            "trades": 10002,
+            "wins": 4539,
+            "gross": 0.00036053624207458223,
+            "net": -0.0011394637579254178,
+            "winRate": 0.4538092381523695
+          },
+          "selected": {
+            "signals": 501,
+            "skipped": 1,
+            "pending": 3,
+            "blocked": 0,
+            "delayed": 0,
+            "trades": 497,
+            "wins": 221,
+            "gross": -0.0018972754843671231,
+            "net": -0.003397275484367123,
+            "winRate": 0.44466800804828976
+          }
+        }
+      }
+    },
+    {
+      "h": 3,
+      "from": "2024-12-09",
+      "cutoff": "2025-08-11",
+      "all": {
+        "n": 6505,
+        "dates": 216,
+        "nonUp": 0.5231360491929286,
+        "models": [
+          {
+            "accuracy": 0.5086856264411991,
+            "brier": 0.2523067877776114,
+            "bullish": 2890,
+            "precision": 0.48373702422145326
+          },
+          {
+            "accuracy": 0.5060722521137586,
+            "brier": 0.25053262393203224,
+            "bullish": 2873,
+            "precision": 0.4806822137138879
+          },
+          {
+            "accuracy": 0.49930822444273637,
+            "brier": 0.25054788139516715,
+            "bullish": 3065,
+            "precision": 0.47471451876019577
+          },
+          {
+            "accuracy": 0.5000768639508071,
+            "brier": 0.2507607364972846,
+            "bullish": 3040,
+            "precision": 0.4753289473684211
+          },
+          {
+            "accuracy": 0.5000768639508071,
+            "brier": 0.2508328016049311,
+            "bullish": 3114,
+            "precision": 0.47591522157996147
+          }
+        ],
+        "count": 945,
+        "hits": 463,
+        "signalDates": 167,
+        "nearDates": 167,
+        "lastOrigin": "2026-12-08",
+        "near": 946,
+        "nearHits": 464,
+        "trades": {
+          "costBps": 15,
+          "all": {
+            "signals": 6505,
+            "skipped": 2,
+            "pending": 41,
+            "blocked": 0,
+            "delayed": 12,
+            "trades": 6462,
+            "wins": 3059,
+            "gross": 0.0020311336474942033,
+            "net": 0.0005311336474942033,
+            "winRate": 0.4733828536056948
+          },
+          "selected": {
+            "signals": 945,
+            "skipped": 1,
+            "pending": 3,
+            "blocked": 0,
+            "delayed": 4,
+            "trades": 941,
+            "wins": 458,
+            "gross": 0.004720042211352759,
+            "net": 0.003220042211352759,
+            "winRate": 0.4867162592986185
+          }
+        }
+      },
+      "recent": {
+        "n": 4411,
+        "dates": 108,
+        "nonUp": 0.5381999546588075,
+        "models": [
+          {
+            "accuracy": 0.512582180911358,
+            "brier": 0.2521639921696118,
+            "bullish": 1941,
+            "precision": 0.47089129314786193
+          },
+          {
+            "accuracy": 0.5107685332124234,
+            "brier": 0.25050404884730143,
+            "bullish": 1945,
+            "precision": 0.46889460154241647
+          },
+          {
+            "accuracy": 0.5023804126048516,
+            "brier": 0.2504808648729797,
+            "bullish": 2160,
+            "precision": 0.4634259259259259
+          },
+          {
+            "accuracy": 0.5044207662661528,
+            "brier": 0.250635174055485,
+            "bullish": 2135,
+            "precision": 0.46510538641686183
+          },
+          {
+            "accuracy": 0.5060077080027204,
+            "brier": 0.25065672221231844,
+            "bullish": 2192,
+            "precision": 0.4676094890510949
+          }
+        ],
+        "count": 623,
+        "hits": 299,
+        "signalDates": 107,
+        "nearDates": 107,
+        "lastOrigin": "2026-12-08",
+        "near": 624,
+        "nearHits": 300,
+        "trades": {
+          "costBps": 15,
+          "all": {
+            "signals": 4411,
+            "skipped": 1,
+            "pending": 41,
+            "blocked": 0,
+            "delayed": 3,
+            "trades": 4369,
+            "wins": 2038,
+            "gross": 0.001851566174190605,
+            "net": 0.00035156617419060507,
+            "winRate": 0.4664682993820096
+          },
+          "selected": {
+            "signals": 623,
+            "skipped": 1,
+            "pending": 3,
+            "blocked": 0,
+            "delayed": 3,
+            "trades": 619,
+            "wins": 290,
+            "gross": 0.0032146955503009104,
+            "net": 0.0017146955503009103,
+            "winRate": 0.46849757673667203
+          }
+        }
+      }
+    },
+    {
+      "h": 5,
+      "from": "2024-12-11",
+      "cutoff": "2025-07-10",
+      "all": {
+        "n": 3887,
+        "dates": 164,
+        "nonUp": 0.5204527913558014,
+        "models": [
+          {
+            "accuracy": 0.5099048109081554,
+            "brier": 0.25393869455125684,
+            "bullish": 1749,
+            "precision": 0.4882790165809034
+          },
+          {
+            "accuracy": 0.5034731155132492,
+            "brier": 0.2516303433903535,
+            "bullish": 1890,
+            "precision": 0.48253968253968255
+          },
+          {
+            "accuracy": 0.5009004373552869,
+            "brier": 0.25149423833032536,
+            "bullish": 1818,
+            "precision": 0.4790979097909791
+          },
+          {
+            "accuracy": 0.4970414201183432,
+            "brier": 0.251738994655554,
+            "bullish": 1859,
+            "precision": 0.4755244755244755
+          },
+          {
+            "accuracy": 0.4985850270131207,
+            "brier": 0.2520810431043327,
+            "bullish": 1963,
+            "precision": 0.478349465104432
+          }
+        ],
+        "count": 741,
+        "hits": 357,
+        "signalDates": 98,
+        "nearDates": 98,
+        "lastOrigin": "2026-12-04",
+        "near": 744,
+        "nearHits": 358,
+        "trades": {
+          "costBps": 15,
+          "all": {
+            "signals": 3887,
+            "skipped": 3,
+            "pending": 41,
+            "blocked": 0,
+            "delayed": 2,
+            "trades": 3843,
+            "wins": 1857,
+            "gross": 0.0016804493980150587,
+            "net": 0.0001804493980150587,
+            "winRate": 0.48321623731459795
+          },
+          "selected": {
+            "signals": 741,
+            "skipped": 1,
+            "pending": 1,
+            "blocked": 0,
+            "delayed": 1,
+            "trades": 739,
+            "wins": 356,
+            "gross": 0.0032830053370009656,
+            "net": 0.0017830053370009656,
+            "winRate": 0.4817320703653586
+          }
+        }
+      },
+      "recent": {
+        "n": 2819,
+        "dates": 82,
+        "nonUp": 0.535650940049663,
+        "models": [
+          {
+            "accuracy": 0.5133025895707698,
+            "brier": 0.253342747078027,
+            "bullish": 1303,
+            "precision": 0.4758250191864927
+          },
+          {
+            "accuracy": 0.502660517914154,
+            "brier": 0.2511941028122661,
+            "bullish": 1533,
+            "precision": 0.46966731898238745
+          },
+          {
+            "accuracy": 0.49769421780773326,
+            "brier": 0.2510563054586556,
+            "bullish": 1465,
+            "precision": 0.463481228668942
+          },
+          {
+            "accuracy": 0.4909542390918766,
+            "brier": 0.2513979853446578,
+            "bullish": 1492,
+            "precision": 0.45777479892761397
+          },
+          {
+            "accuracy": 0.4952110677545229,
+            "brier": 0.2515878565389617,
+            "bullish": 1598,
+            "precision": 0.4643304130162703
+          }
+        ],
+        "count": 572,
+        "hits": 264,
+        "signalDates": 70,
+        "nearDates": 70,
+        "lastOrigin": "2026-12-04",
+        "near": 572,
+        "nearHits": 264,
+        "trades": {
+          "costBps": 15,
+          "all": {
+            "signals": 2819,
+            "skipped": 3,
+            "pending": 41,
+            "blocked": 0,
+            "delayed": 1,
+            "trades": 2775,
+            "wins": 1331,
+            "gross": 0.0017175438451124195,
+            "net": 0.00021754384511241944,
+            "winRate": 0.4796396396396396
+          },
+          "selected": {
+            "signals": 572,
+            "skipped": 1,
+            "pending": 1,
+            "blocked": 0,
+            "delayed": 0,
+            "trades": 570,
+            "wins": 268,
+            "gross": 0.003327474544039949,
+            "net": 0.0018274745440399489,
+            "winRate": 0.47017543859649125
+          }
+        }
+      }
+    }
+  ]
+}

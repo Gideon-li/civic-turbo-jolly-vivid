@@ -94,6 +94,7 @@ let browser = null;
 try {
   browser = await chromium.launch({
     headless: true,
+    channel: process.env.QA_BROWSER_CHANNEL || undefined,
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
 
@@ -123,7 +124,7 @@ try {
       const el = document.documentElement;
       return el.scrollWidth > el.clientWidth + 1;
     });
-    await page.screenshot({ path: vp.screenshot, fullPage: false });
+    await page.screenshot({ path: vp.screenshot, fullPage: false, caret: "initial" });
     await page.close();
 
     viewports[vp.name] = {
