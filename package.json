@@ -18,6 +18,8 @@
     "local:status": "node scripts/local-server.mjs status",
     "test:forecast": "node --experimental-strip-types --test src/lib/research/*.test.ts",
     "compare:market": "node --experimental-strip-types scripts/market-study.mjs",
+    "compare:calibration": "node --experimental-strip-types scripts/compare-calibration.mjs",
+    "test:calibration-browser": "node scripts/calibration-smoke.mjs",
     "test:market-browser": "node scripts/market-smoke.mjs",
     "compare:forecast": "node --experimental-strip-types scripts/compare-forecasts.mjs",
     "test:ranking-browser": "node scripts/ranking-smoke.mjs",

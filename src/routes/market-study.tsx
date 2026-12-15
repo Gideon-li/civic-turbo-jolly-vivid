@@ -45,7 +45,10 @@ function MarketStudy() {
     <header className="grid gap-2">
       <div className={row}>
         <h1 className="text-2xl font-medium tracking-tight">A 股市场实验</h1>
-        <Link to="/forecast-ranking" className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">查看正式排名 →</Link>
+        <div className="flex flex-wrap gap-x-5">
+          <Link to="/calibration" search={{view:"history",days}} className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">概率校准与扩展验证 →</Link>
+          <Link to="/forecast-ranking" className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">查看正式排名 →</Link>
+        </div>
       </div>
       <p className="text-sm text-muted">观察市场环境和行业轮动，核对新模型有没有提高看涨命中率。实验结果独立记录，正式排名仍按现用模型计算。</p>
     </header>

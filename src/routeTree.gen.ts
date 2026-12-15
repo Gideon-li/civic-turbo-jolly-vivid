@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CalibrationRouteImport } from './routes/calibration'
 import { Route as ForecastRouteImport } from './routes/forecast'
 import { Route as ForecastRankingRouteImport } from './routes/forecast-ranking'
 import { Route as ForecastReviewRouteImport } from './routes/forecast-review'
@@ -27,6 +28,11 @@ import { Route as StockCodeRouteImport } from './routes/stock.$code'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalibrationRoute = CalibrationRouteImport.update({
+  id: '/calibration',
+  path: '/calibration',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForecastRoute = ForecastRouteImport.update({
@@ -97,6 +103,7 @@ const StockCodeRoute = StockCodeRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calibration': typeof CalibrationRoute
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
   '/forecast-review': typeof ForecastReviewRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calibration': typeof CalibrationRoute
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
   '/forecast-review': typeof ForecastReviewRoute
@@ -130,6 +138,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/calibration': typeof CalibrationRoute
   '/forecast': typeof ForecastRoute
   '/forecast-ranking': typeof ForecastRankingRoute
   '/forecast-review': typeof ForecastReviewRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/calibration'
     | '/forecast'
     | '/forecast-ranking'
     | '/forecast-review'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/calibration'
     | '/forecast'
     | '/forecast-ranking'
     | '/forecast-review'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/calibration'
     | '/forecast'
     | '/forecast-ranking'
     | '/forecast-review'
@@ -197,6 +209,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CalibrationRoute: typeof CalibrationRoute
   ForecastRoute: typeof ForecastRoute
   ForecastRankingRoute: typeof ForecastRankingRoute
   ForecastReviewRoute: typeof ForecastReviewRoute
@@ -219,6 +232,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calibration': {
+      id: '/calibration'
+      path: '/calibration'
+      fullPath: '/calibration'
+      preLoaderRoute: typeof CalibrationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forecast': {
@@ -317,6 +337,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CalibrationRoute: CalibrationRoute,
   ForecastRoute: ForecastRoute,
   ForecastRankingRoute: ForecastRankingRoute,
   ForecastReviewRoute: ForecastReviewRoute,

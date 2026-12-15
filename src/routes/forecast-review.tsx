@@ -20,7 +20,7 @@ const select = "h-11 rounded-md border border-border bg-bg-elevated px-3 text-sm
 const timestamp = (s: string) => new Date(s).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
 
 function Review() {
-  const [horizon, setHorizon] = useState(5);
+  const [horizon, setHorizon] = useState<1 | 3 | 5>(5);
   const [selected, choose] = useState<Tab>();
   const archive = useQuery({
     queryKey: ["forecast-archive"],
@@ -43,6 +43,7 @@ function Review() {
         <h1 className="text-2xl font-medium tracking-tight">预测复盘</h1>
         <p className="text-sm text-muted">核对当时的上涨概率和到期收盘表现，比较不同模型的方向判断。</p>
         <Link to="/market-study" search={{view:"journal"}} className="inline-flex min-h-9 items-center text-sm text-steel hover:underline">核对市场环境与树模型的留存预测 →</Link>
+        <Link to="/calibration" search={{view:"journal", days:horizon}} className="inline-flex min-h-9 items-center text-sm text-steel hover:underline">核对校准前后的留存预测 →</Link>
       </div>
       <Link to="/forecast-ranking" className="inline-flex min-h-11 items-center gap-1 text-sm text-steel hover:underline">查看预测排名 <ArrowUpRight className="size-4" /></Link>
     </header>
@@ -51,7 +52,7 @@ function Review() {
         {titles.map(t => <button key={t} aria-pressed={tab === t} className={cn("min-h-11 border-b-2 text-sm", tab === t ? "border-steel text-fg" : "border-transparent text-muted")} onClick={() => choose(t)}>{t}{t === "历史回测" ? "" : " · " + (t === "旧版快照" ? old.length : live.length)}</button>)}
       </div>
       <div className="mb-2 flex gap-1 rounded-md bg-surface p-1">
-        {[1,3,5].map(h => <Button key={h} variant={horizon === h ? "default" : "ghost"} aria-pressed={horizon === h} onClick={() => setHorizon(h)}>{h} 日</Button>)}
+        {([1,3,5] as const).map(h => <Button key={h} variant={horizon === h ? "default" : "ghost"} aria-pressed={horizon === h} onClick={() => setHorizon(h)}>{h} 日</Button>)}
       </div>
     </div>
     {archive.data?.capturing && <p role="status" className="text-sm text-muted">本机正在核对收盘数据，汇总会自动更新。</p>}

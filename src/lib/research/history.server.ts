@@ -17,7 +17,7 @@ export async function loadHistory(symbol: string): Promise<History> {
   if (active) return active;
   const request = (async () => {
     const value = { ...await fetchDailyHistory(symbol), fetchedAt: new Date().toISOString() };
-    if (cache.size >= 64) cache.delete(cache.keys().next().value!);
+    if (cache.size >= 160) cache.delete(cache.keys().next().value!);
     cache.set(symbol, { value, expires: Date.now() + 5 * 60_000 });
     return value;
   })();

@@ -1,0 +1,2898 @@
+{
+  "asOf": "2026-12-11",
+  "version": "WF2-CAL-20261215-1",
+  "rawFloor": 0.55,
+  "calibratedFloor": 0.52,
+  "sources": {
+    "东方财富 · 前复权日 K": 4,
+    "腾讯财经 · 前复权日 K": 116,
+    "腾讯财经 · 日 K": 3
+  },
+  "stocks": 120,
+  "added": 79,
+  "horizons": [
+    {
+      "h": 1,
+      "cutoff": "2026-01-08",
+      "fit": {
+        "intercept": -0.0728313,
+        "slope": 0.406550728,
+        "samples": 19598,
+        "dates": 488,
+        "through": "2026-12-10"
+      },
+      "all": {
+        "full": {
+          "n": 53711,
+          "dates": 448,
+          "from": "2025-02-11",
+          "until": "2026-12-10",
+          "baseRate": 0.470238871,
+          "precisionDelta": {
+            "low": -0.003248624,
+            "high": 0.015673159
+          },
+          "raw": {
+            "accuracy": 0.519521141,
+            "brier": 0.250098449,
+            "precision": 0.484253321,
+            "coverage": 0.325147549,
+            "mean": 0.480452345,
+            "bullish": 17464,
+            "ece": 0.024680564
+          },
+          "calibrated": {
+            "accuracy": 0.526298151,
+            "brier": 0.249324607,
+            "precision": 0.49033465,
+            "coverage": 0.179143937,
+            "mean": 0.479353919,
+            "bullish": 9622,
+            "ece": 0.012868082
+          },
+          "raw55": {
+            "count": 3041,
+            "hits": 1500,
+            "days": 426,
+            "precision": 0.493258796,
+            "coverage": 0.056617825,
+            "net15": 0.000453285,
+            "net30": -0.001046715,
+            "trades": 3026,
+            "winRate": 0.473231989,
+            "skipped": 6,
+            "pending": 9,
+            "quarters": 8,
+            "positiveQuarters": 4,
+            "breakdown": [
+              {
+                "quarter": "2025Q1",
+                "trades": 230,
+                "net15": -0.000428517
+              },
+              {
+                "quarter": "2025Q2",
+                "trades": 278,
+                "net15": 0.006706818
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 806,
+                "net15": 0.006046106
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 561,
+                "net15": 0.000065847
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 514,
+                "net15": -0.002700762
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 337,
+                "net15": -0.004299603
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 173,
+                "net15": -0.016426389
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 127,
+                "net15": 0.002949017
+              }
+            ]
+          },
+          "picks": {
+            "count": 1881,
+            "hits": 914,
+            "days": 317,
+            "precision": 0.485911749,
+            "coverage": 0.035020759,
+            "net15": 0.000823245,
+            "net30": -0.000676755,
+            "trades": 1874,
+            "winRate": 0.46905016,
+            "skipped": 5,
+            "pending": 2,
+            "quarters": 8,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q1",
+                "trades": 203,
+                "net15": -0.000468861
+              },
+              {
+                "quarter": "2025Q2",
+                "trades": 103,
+                "net15": 0.002610481
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 676,
+                "net15": 0.006608895
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 428,
+                "net15": 0.000323106
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 306,
+                "net15": -0.004040175
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 99,
+                "net15": -0.01050695
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 49,
+                "net15": -0.017835813
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 10,
+                "net15": -0.008640542
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 12537,
+              "raw": 0.423424987,
+              "calibrated": 0.450725633,
+              "actual": 0.454414932
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 23710,
+              "raw": 0.474813416,
+              "calibrated": 0.476551326,
+              "actual": 0.468283425
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 14423,
+              "raw": 0.520015228,
+              "calibrated": 0.499204776,
+              "actual": 0.482354573
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 2749,
+              "raw": 0.567014358,
+              "calibrated": 0.522616824,
+              "actual": 0.490360131
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 292,
+              "raw": 0.617700914,
+              "calibrated": 0.548270568,
+              "actual": 0.520547945
+            }
+          ]
+        },
+        "recent": {
+          "n": 26870,
+          "dates": 224,
+          "from": "2026-01-08",
+          "until": "2026-12-10",
+          "baseRate": 0.458652773,
+          "precisionDelta": {
+            "low": 0.002365477,
+            "high": 0.033981453
+          },
+          "raw": {
+            "accuracy": 0.523185709,
+            "brier": 0.249844912,
+            "precision": 0.467388399,
+            "coverage": 0.278451805,
+            "mean": 0.475009502,
+            "bullish": 7482,
+            "ece": 0.031837469
+          },
+          "calibrated": {
+            "accuracy": 0.53855601,
+            "brier": 0.248763455,
+            "precision": 0.48600224,
+            "coverage": 0.09970227,
+            "mean": 0.472834876,
+            "bullish": 2679,
+            "ece": 0.019632716
+          },
+          "raw55": {
+            "count": 1154,
+            "hits": 543,
+            "days": 206,
+            "precision": 0.470537262,
+            "coverage": 0.042947525,
+            "net15": -0.004659763,
+            "net30": -0.006159763,
+            "trades": 1139,
+            "winRate": 0.431079895,
+            "skipped": 6,
+            "pending": 9,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 502,
+                "net15": -0.002771442
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 337,
+                "net15": -0.004299603
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 173,
+                "net15": -0.016426389
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 127,
+                "net15": 0.002949017
+              }
+            ]
+          },
+          "picks": {
+            "count": 462,
+            "hits": 213,
+            "days": 124,
+            "precision": 0.461038961,
+            "coverage": 0.017193897,
+            "net15": -0.00700672,
+            "net30": -0.00850672,
+            "trades": 455,
+            "winRate": 0.402197802,
+            "skipped": 5,
+            "pending": 2,
+            "quarters": 4,
+            "positiveQuarters": 0,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 297,
+                "net15": -0.003998347
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 99,
+                "net15": -0.01050695
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 49,
+                "net15": -0.017835813
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 10,
+                "net15": -0.008640542
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 7232,
+              "raw": 0.421877249,
+              "calibrated": 0.44712968,
+              "actual": 0.450636062
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 12156,
+              "raw": 0.474391213,
+              "calibrated": 0.472493767,
+              "actual": 0.45804541
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 6328,
+              "raw": 0.51953292,
+              "calibrated": 0.494261974,
+              "actual": 0.466814159
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 1073,
+              "raw": 0.566633338,
+              "calibrated": 0.517982227,
+              "actual": 0.465051258
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 81,
+              "raw": 0.619599903,
+              "calibrated": 0.547065851,
+              "actual": 0.543209877
+            }
+          ]
+        }
+      },
+      "original": {
+        "full": {
+          "n": 18338,
+          "dates": 448,
+          "from": "2025-02-11",
+          "until": "2026-12-10",
+          "baseRate": 0.473115934,
+          "precisionDelta": {
+            "low": -0.002384097,
+            "high": 0.021543274
+          },
+          "raw": {
+            "accuracy": 0.522630603,
+            "brier": 0.249895072,
+            "precision": 0.493429919,
+            "coverage": 0.323699422,
+            "mean": 0.479672303,
+            "bullish": 5936,
+            "ece": 0.024789685
+          },
+          "calibrated": {
+            "accuracy": 0.527538445,
+            "brier": 0.249306208,
+            "precision": 0.501780415,
+            "coverage": 0.183771404,
+            "mean": 0.478966852,
+            "bullish": 3370,
+            "ece": 0.010909277
+          },
+          "raw55": {
+            "count": 1150,
+            "hits": 589,
+            "days": 364,
+            "precision": 0.512173913,
+            "coverage": 0.06271131,
+            "net15": 0.00048543,
+            "net30": -0.00101457,
+            "trades": 1146,
+            "winRate": 0.47469459,
+            "skipped": 1,
+            "pending": 3,
+            "quarters": 8,
+            "positiveQuarters": 4,
+            "breakdown": [
+              {
+                "quarter": "2025Q1",
+                "trades": 67,
+                "net15": -0.002845894
+              },
+              {
+                "quarter": "2025Q2",
+                "trades": 72,
+                "net15": 0.008058245
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 300,
+                "net15": 0.007450851
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 222,
+                "net15": 0.0004953
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 169,
+                "net15": -0.003680541
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 180,
+                "net15": -0.002633615
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 101,
+                "net15": -0.010989609
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 35,
+                "net15": 0.000788139
+              }
+            ]
+          },
+          "picks": {
+            "count": 722,
+            "hits": 368,
+            "days": 261,
+            "precision": 0.509695291,
+            "coverage": 0.039371796,
+            "net15": 0.001284884,
+            "net30": -0.000215116,
+            "trades": 721,
+            "winRate": 0.46740638,
+            "skipped": 0,
+            "pending": 1,
+            "quarters": 8,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q1",
+                "trades": 55,
+                "net15": -0.003391223
+              },
+              {
+                "quarter": "2025Q2",
+                "trades": 30,
+                "net15": 0.003537671
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 256,
+                "net15": 0.00834798
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 173,
+                "net15": 0.001373981
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 108,
+                "net15": -0.004957209
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 62,
+                "net15": -0.010258319
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 32,
+                "net15": -0.005308619
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 5,
+                "net15": -0.005344531
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 4566,
+              "raw": 0.422649742,
+              "calibrated": 0.450096898,
+              "actual": 0.459264126
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 7836,
+              "raw": 0.474543,
+              "calibrated": 0.476552394,
+              "actual": 0.465798877
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 4786,
+              "raw": 0.520146476,
+              "calibrated": 0.49939699,
+              "actual": 0.488926034
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 1029,
+              "raw": 0.567359171,
+              "calibrated": 0.522392253,
+              "actual": 0.505344995
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 121,
+              "raw": 0.617019853,
+              "calibrated": 0.547367878,
+              "actual": 0.570247934
+            }
+          ]
+        },
+        "recent": {
+          "n": 9184,
+          "dates": 224,
+          "from": "2026-01-08",
+          "until": "2026-12-10",
+          "baseRate": 0.459930314,
+          "precisionDelta": {
+            "low": -0.00110055,
+            "high": 0.048366926
+          },
+          "raw": {
+            "accuracy": 0.529181185,
+            "brier": 0.249536226,
+            "precision": 0.480221519,
+            "coverage": 0.275261324,
+            "mean": 0.474062517,
+            "bullish": 2528,
+            "ece": 0.031998671
+          },
+          "calibrated": {
+            "accuracy": 0.540614111,
+            "brier": 0.248674383,
+            "precision": 0.502527806,
+            "coverage": 0.107687282,
+            "mean": 0.472424427,
+            "bullish": 989,
+            "ece": 0.020844141
+          },
+          "raw55": {
+            "count": 485,
+            "hits": 238,
+            "days": 176,
+            "precision": 0.490721649,
+            "coverage": 0.052809233,
+            "net15": -0.004570759,
+            "net30": -0.006070759,
+            "trades": 481,
+            "winRate": 0.440748441,
+            "skipped": 1,
+            "pending": 3,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 165,
+                "net15": -0.003891628
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 180,
+                "net15": -0.002633615
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 101,
+                "net15": -0.010989609
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 35,
+                "net15": 0.000788139
+              }
+            ]
+          },
+          "picks": {
+            "count": 205,
+            "hits": 97,
+            "days": 103,
+            "precision": 0.473170732,
+            "coverage": 0.022321429,
+            "net15": -0.006701354,
+            "net30": -0.008201354,
+            "trades": 204,
+            "winRate": 0.411764706,
+            "skipped": 0,
+            "pending": 1,
+            "quarters": 4,
+            "positiveQuarters": 0,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 105,
+                "net15": -0.005090114
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 62,
+                "net15": -0.010258319
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 32,
+                "net15": -0.005308619
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 5,
+                "net15": -0.005344531
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 2681,
+              "raw": 0.42146855,
+              "calibrated": 0.447041454,
+              "actual": 0.452070123
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 3975,
+              "raw": 0.474025473,
+              "calibrated": 0.472373,
+              "actual": 0.452327044
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 2043,
+              "raw": 0.520002551,
+              "calibrated": 0.494402444,
+              "actual": 0.47772883
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 447,
+              "raw": 0.567664043,
+              "calibrated": 0.518283997,
+              "actual": 0.485458613
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 38,
+              "raw": 0.617649444,
+              "calibrated": 0.547578593,
+              "actual": 0.552631579
+            }
+          ]
+        }
+      },
+      "added": {
+        "full": {
+          "n": 35373,
+          "dates": 448,
+          "from": "2025-02-11",
+          "until": "2026-12-10",
+          "baseRate": 0.46874735,
+          "precisionDelta": {
+            "low": -0.006509711,
+            "high": 0.01530677
+          },
+          "raw": {
+            "accuracy": 0.51790914,
+            "brier": 0.250203884,
+            "precision": 0.479528105,
+            "coverage": 0.325898284,
+            "mean": 0.480856733,
+            "bullish": 11528,
+            "ece": 0.024623994
+          },
+          "calibrated": {
+            "accuracy": 0.525655161,
+            "brier": 0.249334146,
+            "precision": 0.484165067,
+            "coverage": 0.176744975,
+            "mean": 0.479554581,
+            "bullish": 6252,
+            "ece": 0.014015526
+          },
+          "raw55": {
+            "count": 1891,
+            "hits": 911,
+            "days": 399,
+            "precision": 0.481755685,
+            "coverage": 0.053458853,
+            "net15": 0.00043369,
+            "net30": -0.00106631,
+            "trades": 1880,
+            "winRate": 0.472340426,
+            "skipped": 5,
+            "pending": 6,
+            "quarters": 8,
+            "positiveQuarters": 4,
+            "breakdown": [
+              {
+                "quarter": "2025Q1",
+                "trades": 163,
+                "net15": 0.000565128
+              },
+              {
+                "quarter": "2025Q2",
+                "trades": 206,
+                "net15": 0.006234474
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 506,
+                "net15": 0.005213253
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 339,
+                "net15": -0.000215388
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 345,
+                "net15": -0.002220813
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 157,
+                "net15": -0.006209653
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 72,
+                "net15": -0.024052982
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 92,
+                "net15": 0.00377109
+              }
+            ]
+          },
+          "picks": {
+            "count": 1159,
+            "hits": 546,
+            "days": 275,
+            "precision": 0.471095772,
+            "coverage": 0.032765103,
+            "net15": 0.000534571,
+            "net30": -0.000965429,
+            "trades": 1153,
+            "winRate": 0.470078057,
+            "skipped": 5,
+            "pending": 1,
+            "quarters": 8,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q1",
+                "trades": 148,
+                "net15": 0.000617153
+              },
+              {
+                "quarter": "2025Q2",
+                "trades": 73,
+                "net15": 0.002229443
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 420,
+                "net15": 0.005548882
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 255,
+                "net15": -0.000389841
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 198,
+                "net15": -0.003539975
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 37,
+                "net15": -0.010923574
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 17,
+                "net15": -0.041416412
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 5,
+                "net15": -0.011936552
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 7971,
+              "raw": 0.423869068,
+              "calibrated": 0.451085789,
+              "actual": 0.451637185
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 15874,
+              "raw": 0.474946903,
+              "calibrated": 0.476550798,
+              "actual": 0.46950989
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 9637,
+              "raw": 0.519950046,
+              "calibrated": 0.499109317,
+              "actual": 0.479091003
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 1720,
+              "raw": 0.566808072,
+              "calibrated": 0.522751174,
+              "actual": 0.481395349
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 171,
+              "raw": 0.618182834,
+              "calibrated": 0.548909313,
+              "actual": 0.485380117
+            }
+          ]
+        },
+        "recent": {
+          "n": 17686,
+          "dates": 224,
+          "from": "2026-01-08",
+          "until": "2026-12-10",
+          "baseRate": 0.45798937,
+          "precisionDelta": {
+            "low": -0.009780494,
+            "high": 0.034902037
+          },
+          "raw": {
+            "accuracy": 0.520072374,
+            "brier": 0.250005206,
+            "precision": 0.460839725,
+            "coverage": 0.28010856,
+            "mean": 0.475501254,
+            "bullish": 4954,
+            "ece": 0.031753761
+          },
+          "calibrated": {
+            "accuracy": 0.537487278,
+            "brier": 0.248809708,
+            "precision": 0.476331361,
+            "coverage": 0.095555807,
+            "mean": 0.473048014,
+            "bullish": 1690,
+            "ece": 0.019034042
+          },
+          "raw55": {
+            "count": 669,
+            "hits": 305,
+            "days": 182,
+            "precision": 0.455904335,
+            "coverage": 0.037826529,
+            "net15": -0.004724826,
+            "net30": -0.006224826,
+            "trades": 658,
+            "winRate": 0.424012158,
+            "skipped": 5,
+            "pending": 6,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 337,
+                "net15": -0.002222983
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 157,
+                "net15": -0.006209653
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 72,
+                "net15": -0.024052982
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 92,
+                "net15": 0.00377109
+              }
+            ]
+          },
+          "picks": {
+            "count": 257,
+            "hits": 116,
+            "days": 91,
+            "precision": 0.451361868,
+            "coverage": 0.014531268,
+            "net15": -0.007254905,
+            "net30": -0.008754905,
+            "trades": 251,
+            "winRate": 0.394422311,
+            "skipped": 5,
+            "pending": 1,
+            "quarters": 4,
+            "positiveQuarters": 0,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 192,
+                "net15": -0.003401288
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 37,
+                "net15": -0.010923574
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 17,
+                "net15": -0.041416412
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 5,
+                "net15": -0.011936552
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 4551,
+              "raw": 0.422118014,
+              "calibrated": 0.447181654,
+              "actual": 0.449791255
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 8181,
+              "raw": 0.474568919,
+              "calibrated": 0.472552445,
+              "actual": 0.46082386
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 4285,
+              "raw": 0.51930901,
+              "calibrated": 0.494195001,
+              "actual": 0.461610268
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 626,
+              "raw": 0.565897355,
+              "calibrated": 0.517766747,
+              "actual": 0.450479233
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 43,
+              "raw": 0.621323564,
+              "calibrated": 0.546612731,
+              "actual": 0.534883721
+            }
+          ]
+        }
+      }
+    },
+    {
+      "h": 3,
+      "cutoff": "2026-02-03",
+      "fit": {
+        "intercept": -0.077228712,
+        "slope": 0.210730522,
+        "samples": 6478,
+        "dates": 214,
+        "through": "2026-12-08"
+      },
+      "all": {
+        "full": {
+          "n": 15945,
+          "dates": 390,
+          "from": "2025-04-18",
+          "until": "2026-12-08",
+          "baseRate": 0.475070555,
+          "precisionDelta": {
+            "low": -0.016105372,
+            "high": 0.024053946
+          },
+          "raw": {
+            "accuracy": 0.505048605,
+            "brier": 0.252717766,
+            "precision": 0.476598258,
+            "coverage": 0.424772656,
+            "mean": 0.489010514,
+            "bullish": 6773,
+            "ece": 0.042582056
+          },
+          "calibrated": {
+            "accuracy": 0.511382879,
+            "brier": 0.250109059,
+            "precision": 0.480029586,
+            "coverage": 0.339165883,
+            "mean": 0.493146532,
+            "bullish": 5408,
+            "ece": 0.020734617
+          },
+          "raw55": {
+            "count": 2061,
+            "hits": 972,
+            "days": 165,
+            "precision": 0.471615721,
+            "coverage": 0.12925682,
+            "net15": 0.0020009,
+            "net30": 0.0005009,
+            "trades": 2048,
+            "winRate": 0.479003906,
+            "skipped": 5,
+            "pending": 8,
+            "quarters": 7,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q2",
+                "trades": 188,
+                "net15": 0.004577001
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 544,
+                "net15": 0.015311621
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 430,
+                "net15": -0.010080662
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 345,
+                "net15": -0.005188329
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 263,
+                "net15": 0.014958966
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 146,
+                "net15": -0.018700002
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 132,
+                "net15": -0.001299275
+              }
+            ]
+          },
+          "picks": {
+            "count": 1175,
+            "hits": 579,
+            "days": 104,
+            "precision": 0.492765957,
+            "coverage": 0.073690812,
+            "net15": 0.003881737,
+            "net30": 0.002381737,
+            "trades": 1170,
+            "winRate": 0.481196581,
+            "skipped": 5,
+            "pending": 0,
+            "quarters": 7,
+            "positiveQuarters": 4,
+            "breakdown": [
+              {
+                "quarter": "2025Q2",
+                "trades": 123,
+                "net15": 0.007087278
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 544,
+                "net15": 0.015311621
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 374,
+                "net15": -0.012938844
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 105,
+                "net15": 0.002783876
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 13,
+                "net15": 0.036040458
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 10,
+                "net15": -0.056028481
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 1,
+                "net15": -0.021045566
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 3774,
+              "raw": 0.416476062,
+              "calibrated": 0.467612829,
+              "actual": 0.476947536
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 5398,
+              "raw": 0.475061104,
+              "calibrated": 0.487715291,
+              "actual": 0.471841423
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 4712,
+              "raw": 0.522185487,
+              "calibrated": 0.504479575,
+              "actual": 0.478777589
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 1609,
+              "raw": 0.569308698,
+              "calibrated": 0.522319645,
+              "actual": 0.464263518
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 452,
+              "raw": 0.629549657,
+              "calibrated": 0.549211121,
+              "actual": 0.497787611
+            }
+          ]
+        },
+        "recent": {
+          "n": 8157,
+          "dates": 195,
+          "from": "2026-02-03",
+          "until": "2026-12-08",
+          "baseRate": 0.451023661,
+          "precisionDelta": {
+            "low": -0.077626519,
+            "high": 0.019186856
+          },
+          "raw": {
+            "accuracy": 0.511462548,
+            "brier": 0.25174151,
+            "precision": 0.445898161,
+            "coverage": 0.346696089,
+            "mean": 0.47758262,
+            "bullish": 2828,
+            "ece": 0.048092581
+          },
+          "calibrated": {
+            "accuracy": 0.533284296,
+            "brier": 0.249122059,
+            "precision": 0.405882353,
+            "coverage": 0.083363982,
+            "mean": 0.48051218,
+            "bullish": 680,
+            "ece": 0.032232139
+          },
+          "raw55": {
+            "count": 742,
+            "hits": 325,
+            "days": 74,
+            "precision": 0.438005391,
+            "coverage": 0.090964815,
+            "net15": -0.000546092,
+            "net30": -0.002046092,
+            "trades": 731,
+            "winRate": 0.470588235,
+            "skipped": 3,
+            "pending": 8,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 190,
+                "net15": -0.007535245
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 263,
+                "net15": 0.014958966
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 146,
+                "net15": -0.018700002
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 132,
+                "net15": -0.001299275
+              }
+            ]
+          },
+          "picks": {
+            "count": 37,
+            "hits": 16,
+            "days": 19,
+            "precision": 0.432432432,
+            "coverage": 0.004535981,
+            "net15": -0.008133034,
+            "net30": -0.009633034,
+            "trades": 34,
+            "winRate": 0.382352941,
+            "skipped": 3,
+            "pending": 0,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 10,
+                "net15": -0.016371874
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 13,
+                "net15": 0.036040458
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 10,
+                "net15": -0.056028481
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 1,
+                "net15": -0.021045566
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 2474,
+              "raw": 0.413796433,
+              "calibrated": 0.464890331,
+              "actual": 0.449070331
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 2855,
+              "raw": 0.474649626,
+              "calibrated": 0.480120184,
+              "actual": 0.457793345
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 2086,
+              "raw": 0.521294628,
+              "calibrated": 0.49083213,
+              "actual": 0.448705657
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 602,
+              "raw": 0.568294989,
+              "calibrated": 0.502523829,
+              "actual": 0.433554817
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 140,
+              "raw": 0.623215705,
+              "calibrated": 0.516149152,
+              "actual": 0.457142857
+            }
+          ]
+        }
+      },
+      "original": {
+        "full": {
+          "n": 5444,
+          "dates": 159,
+          "from": "2025-04-21",
+          "until": "2026-12-08",
+          "baseRate": 0.475936811,
+          "precisionDelta": {
+            "low": -0.034493374,
+            "high": 0.020086707
+          },
+          "raw": {
+            "accuracy": 0.510653931,
+            "brier": 0.252181969,
+            "precision": 0.485059353,
+            "coverage": 0.448750918,
+            "mean": 0.491518309,
+            "bullish": 2443,
+            "ece": 0.045466326
+          },
+          "calibrated": {
+            "accuracy": 0.5095518,
+            "brier": 0.249999733,
+            "precision": 0.479373368,
+            "coverage": 0.351763409,
+            "mean": 0.494075718,
+            "bullish": 1915,
+            "ece": 0.022887127
+          },
+          "raw55": {
+            "count": 788,
+            "hits": 386,
+            "days": 134,
+            "precision": 0.489847716,
+            "coverage": 0.14474651,
+            "net15": 0.00297231,
+            "net30": 0.00147231,
+            "trades": 784,
+            "winRate": 0.479591837,
+            "skipped": 1,
+            "pending": 3,
+            "quarters": 7,
+            "positiveQuarters": 4,
+            "breakdown": [
+              {
+                "quarter": "2025Q2",
+                "trades": 79,
+                "net15": 0.007967476
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 225,
+                "net15": 0.013743065
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 156,
+                "net15": -0.011019716
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 102,
+                "net15": -0.010746093
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 102,
+                "net15": 0.018721453
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 79,
+                "net15": -0.006901857
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 41,
+                "net15": 0.001451377
+              }
+            ]
+          },
+          "picks": {
+            "count": 460,
+            "hits": 236,
+            "days": 71,
+            "precision": 0.513043478,
+            "coverage": 0.084496694,
+            "net15": 0.002916777,
+            "net30": 0.001416777,
+            "trades": 459,
+            "winRate": 0.468409586,
+            "skipped": 1,
+            "pending": 0,
+            "quarters": 6,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q2",
+                "trades": 51,
+                "net15": 0.009495778
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 225,
+                "net15": 0.013743065
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 140,
+                "net15": -0.012929886
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 32,
+                "net15": -0.007573625
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 7,
+                "net15": 0.005121321
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 4,
+                "net15": -0.055245679
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 1244,
+              "raw": 0.414174961,
+              "calibrated": 0.466526984,
+              "actual": 0.479099678
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 1757,
+              "raw": 0.475694205,
+              "calibrated": 0.487815627,
+              "actual": 0.46101309
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 1655,
+              "raw": 0.522626949,
+              "calibrated": 0.50462153,
+              "actual": 0.482779456
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 591,
+              "raw": 0.569008466,
+              "calibrated": 0.522335975,
+              "actual": 0.470389171
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 197,
+              "raw": 0.627237075,
+              "calibrated": 0.550494366,
+              "actual": 0.54822335
+            }
+          ]
+        },
+        "recent": {
+          "n": 2788,
+          "dates": 68,
+          "from": "2026-02-05",
+          "until": "2026-12-08",
+          "baseRate": 0.451936872,
+          "precisionDelta": {
+            "low": -0.128649764,
+            "high": -0.018268116
+          },
+          "raw": {
+            "accuracy": 0.522596844,
+            "brier": 0.251358314,
+            "precision": 0.464746773,
+            "coverage": 0.361190818,
+            "mean": 0.478525548,
+            "bullish": 1007,
+            "ece": 0.049038339
+          },
+          "calibrated": {
+            "accuracy": 0.530487805,
+            "brier": 0.249099006,
+            "precision": 0.400809717,
+            "coverage": 0.088593974,
+            "mean": 0.480795453,
+            "bullish": 247,
+            "ece": 0.036340276
+          },
+          "raw55": {
+            "count": 284,
+            "hits": 129,
+            "days": 67,
+            "precision": 0.454225352,
+            "coverage": 0.101865136,
+            "net15": 0.002754074,
+            "net30": 0.001254074,
+            "trades": 281,
+            "winRate": 0.494661922,
+            "skipped": 0,
+            "pending": 3,
+            "quarters": 4,
+            "positiveQuarters": 2,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 59,
+                "net15": -0.011016156
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 102,
+                "net15": 0.018721453
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 79,
+                "net15": -0.006901857
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 41,
+                "net15": 0.001451377
+              }
+            ]
+          },
+          "picks": {
+            "count": 13,
+            "hits": 5,
+            "days": 10,
+            "precision": 0.384615385,
+            "coverage": 0.004662841,
+            "net15": -0.017622721,
+            "net30": -0.019122721,
+            "trades": 13,
+            "winRate": 0.461538462,
+            "skipped": 0,
+            "pending": 0,
+            "quarters": 3,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 2,
+                "net15": -0.021980951
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 7,
+                "net15": 0.005121321
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 4,
+                "net15": -0.055245679
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 842,
+              "raw": 0.411763859,
+              "calibrated": 0.46466725,
+              "actual": 0.448931116
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 939,
+              "raw": 0.47489335,
+              "calibrated": 0.480277706,
+              "actual": 0.440894569
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 723,
+              "raw": 0.52175659,
+              "calibrated": 0.490794714,
+              "actual": 0.468879668
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 231,
+              "raw": 0.568156157,
+              "calibrated": 0.502248332,
+              "actual": 0.445887446
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 53,
+              "raw": 0.623115394,
+              "calibrated": 0.51628662,
+              "actual": 0.490566038
+            }
+          ]
+        }
+      },
+      "added": {
+        "full": {
+          "n": 10501,
+          "dates": 390,
+          "from": "2025-04-18",
+          "until": "2026-12-08",
+          "baseRate": 0.474621465,
+          "precisionDelta": {
+            "low": -0.012196694,
+            "high": 0.031761777
+          },
+          "raw": {
+            "accuracy": 0.502142653,
+            "brier": 0.252995538,
+            "precision": 0.47182448,
+            "coverage": 0.412341682,
+            "mean": 0.487710406,
+            "bullish": 4330,
+            "ece": 0.042799949
+          },
+          "calibrated": {
+            "accuracy": 0.512332159,
+            "brier": 0.250165736,
+            "precision": 0.48038935,
+            "coverage": 0.332634987,
+            "mean": 0.492664817,
+            "bullish": 3493,
+            "ece": 0.020040569
+          },
+          "raw55": {
+            "count": 1273,
+            "hits": 586,
+            "days": 162,
+            "precision": 0.460329929,
+            "coverage": 0.12122655,
+            "net15": 0.00139838,
+            "net30": -0.00010162,
+            "trades": 1264,
+            "winRate": 0.478639241,
+            "skipped": 4,
+            "pending": 5,
+            "quarters": 7,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q2",
+                "trades": 109,
+                "net15": 0.002119684
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 319,
+                "net15": 0.01641797
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 274,
+                "net15": -0.009546018
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 243,
+                "net15": -0.002855441
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 161,
+                "net15": 0.012575278
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 67,
+                "net15": -0.032611247
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 91,
+                "net15": -0.00253858
+              }
+            ]
+          },
+          "picks": {
+            "count": 715,
+            "hits": 343,
+            "days": 97,
+            "precision": 0.47972028,
+            "coverage": 0.068088753,
+            "net15": 0.004504685,
+            "net30": 0.003004685,
+            "trades": 711,
+            "winRate": 0.489451477,
+            "skipped": 4,
+            "pending": 0,
+            "quarters": 7,
+            "positiveQuarters": 4,
+            "breakdown": [
+              {
+                "quarter": "2025Q2",
+                "trades": 72,
+                "net15": 0.005381257
+              },
+              {
+                "quarter": "2025Q3",
+                "trades": 319,
+                "net15": 0.01641797
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 234,
+                "net15": -0.012944204
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 73,
+                "net15": 0.007324151
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 6,
+                "net15": 0.072112784
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 6,
+                "net15": -0.056550349
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 1,
+                "net15": -0.021045566
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 2530,
+              "raw": 0.417607512,
+              "calibrated": 0.468146738,
+              "actual": 0.475889328
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 3641,
+              "raw": 0.474755594,
+              "calibrated": 0.487666873,
+              "actual": 0.47706674
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 3057,
+              "raw": 0.521946488,
+              "calibrated": 0.504402723,
+              "actual": 0.476611057
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 1018,
+              "raw": 0.569482998,
+              "calibrated": 0.522310165,
+              "actual": 0.460707269
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 255,
+              "raw": 0.63133624,
+              "calibrated": 0.548219752,
+              "actual": 0.458823529
+            }
+          ]
+        },
+        "recent": {
+          "n": 5369,
+          "dates": 195,
+          "from": "2026-02-03",
+          "until": "2026-12-08",
+          "baseRate": 0.450549451,
+          "precisionDelta": {
+            "low": -0.088054861,
+            "high": 0.05762934
+          },
+          "raw": {
+            "accuracy": 0.50568076,
+            "brier": 0.251940495,
+            "precision": 0.435475014,
+            "coverage": 0.339169305,
+            "mean": 0.47709298,
+            "bullish": 1821,
+            "ece": 0.047601471
+          },
+          "calibrated": {
+            "accuracy": 0.53473645,
+            "brier": 0.24913403,
+            "precision": 0.408775982,
+            "coverage": 0.080648165,
+            "mean": 0.480365083,
+            "bullish": 433,
+            "ece": 0.030098877
+          },
+          "raw55": {
+            "count": 458,
+            "hits": 196,
+            "days": 74,
+            "precision": 0.427947598,
+            "coverage": 0.085304526,
+            "net15": -0.002606862,
+            "net30": -0.004106862,
+            "trades": 450,
+            "winRate": 0.455555556,
+            "skipped": 3,
+            "pending": 5,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 131,
+                "net15": -0.005967507
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 161,
+                "net15": 0.012575278
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 67,
+                "net15": -0.032611247
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 91,
+                "net15": -0.00253858
+              }
+            ]
+          },
+          "picks": {
+            "count": 24,
+            "hits": 11,
+            "days": 15,
+            "precision": 0.458333333,
+            "coverage": 0.004470106,
+            "net15": -0.002258466,
+            "net30": -0.003758466,
+            "trades": 21,
+            "winRate": 0.333333333,
+            "skipped": 3,
+            "pending": 0,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 8,
+                "net15": -0.014969605
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 6,
+                "net15": 0.072112784
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 6,
+                "net15": -0.056550349
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 1,
+                "net15": -0.021045566
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 1632,
+              "raw": 0.414845102,
+              "calibrated": 0.465005425,
+              "actual": 0.449142157
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 1916,
+              "raw": 0.474530182,
+              "calibrated": 0.480042985,
+              "actual": 0.466075157
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 1363,
+              "raw": 0.521049581,
+              "calibrated": 0.490851978,
+              "actual": 0.438004402
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 371,
+              "raw": 0.568381432,
+              "calibrated": 0.502695365,
+              "actual": 0.425876011
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 87,
+              "raw": 0.623276814,
+              "calibrated": 0.516065407,
+              "actual": 0.436781609
+            }
+          ]
+        }
+      }
+    },
+    {
+      "h": 5,
+      "cutoff": "2026-03-12",
+      "fit": {
+        "intercept": -0.071684281,
+        "slope": 0.186599708,
+        "samples": 3854,
+        "dates": 161,
+        "through": "2026-12-04"
+      },
+      "all": {
+        "full": {
+          "n": 8274,
+          "dates": 146,
+          "from": "2025-07-07",
+          "until": "2026-12-04",
+          "baseRate": 0.4678511,
+          "precisionDelta": {
+            "low": -0.025338727,
+            "high": 0.041989689
+          },
+          "raw": {
+            "accuracy": 0.504713561,
+            "brier": 0.253947742,
+            "precision": 0.469579201,
+            "coverage": 0.450930626,
+            "mean": 0.493233408,
+            "bullish": 3731,
+            "ece": 0.052316221
+          },
+          "calibrated": {
+            "accuracy": 0.508822818,
+            "brier": 0.250530378,
+            "precision": 0.476072403,
+            "coverage": 0.487430505,
+            "mean": 0.501105473,
+            "bullish": 4033,
+            "ece": 0.03517345
+          },
+          "raw55": {
+            "count": 1545,
+            "hits": 711,
+            "days": 86,
+            "precision": 0.460194175,
+            "coverage": 0.186729514,
+            "net15": 0.003494651,
+            "net30": 0.001994651,
+            "trades": 1538,
+            "winRate": 0.470741222,
+            "skipped": 1,
+            "pending": 6,
+            "quarters": 6,
+            "positiveQuarters": 2,
+            "breakdown": [
+              {
+                "quarter": "2025Q3",
+                "trades": 449,
+                "net15": 0.023833915
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 364,
+                "net15": -0.002146515
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 290,
+                "net15": -0.00597699
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 236,
+                "net15": -0.003113133
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 120,
+                "net15": -0.02034777
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 79,
+                "net15": 0.004613106
+              }
+            ]
+          },
+          "picks": {
+            "count": 867,
+            "hits": 413,
+            "days": 54,
+            "precision": 0.476355248,
+            "coverage": 0.104786077,
+            "net15": 0.009840909,
+            "net30": 0.008340909,
+            "trades": 866,
+            "winRate": 0.495381062,
+            "skipped": 1,
+            "pending": 0,
+            "quarters": 5,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q3",
+                "trades": 449,
+                "net15": 0.023833915
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 295,
+                "net15": -0.00719078
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 107,
+                "net15": 0.002850956
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 11,
+                "net15": 0.00979378
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 4,
+                "net15": -0.117676198
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 2056,
+              "raw": 0.410298835,
+              "calibrated": 0.478918836,
+              "actual": 0.464494163
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 2487,
+              "raw": 0.475369037,
+              "calibrated": 0.496675915,
+              "actual": 0.468033776
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 2186,
+              "raw": 0.522791893,
+              "calibrated": 0.509246559,
+              "actual": 0.47621226
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 1086,
+              "raw": 0.571129865,
+              "calibrated": 0.520824079,
+              "actual": 0.453959484
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 459,
+              "raw": 0.636439891,
+              "calibrated": 0.539060193,
+              "actual": 0.474945534
+            }
+          ]
+        },
+        "recent": {
+          "n": 4435,
+          "dates": 73,
+          "from": "2026-03-12",
+          "until": "2026-12-04",
+          "baseRate": 0.448252537,
+          "precisionDelta": {
+            "low": -0.07481783,
+            "high": 0.004387596
+          },
+          "raw": {
+            "accuracy": 0.514317926,
+            "brier": 0.252521549,
+            "precision": 0.446520619,
+            "coverage": 0.34994363,
+            "mean": 0.475704404,
+            "bullish": 1552,
+            "ece": 0.051590063
+          },
+          "calibrated": {
+            "accuracy": 0.53167982,
+            "brier": 0.249620762,
+            "precision": 0.398633257,
+            "coverage": 0.098985344,
+            "mean": 0.482546585,
+            "bullish": 439,
+            "ece": 0.037874305
+          },
+          "raw55": {
+            "count": 501,
+            "hits": 219,
+            "days": 40,
+            "precision": 0.437125749,
+            "coverage": 0.112965051,
+            "net15": -0.008783329,
+            "net30": -0.010283329,
+            "trades": 495,
+            "winRate": 0.438383838,
+            "skipped": 0,
+            "pending": 6,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 60,
+                "net15": -0.025595859
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 236,
+                "net15": -0.003113133
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 120,
+                "net15": -0.02034777
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 79,
+                "net15": 0.004613106
+              }
+            ]
+          },
+          "picks": {
+            "count": 17,
+            "hits": 6,
+            "days": 10,
+            "precision": 0.352941176,
+            "coverage": 0.003833145,
+            "net15": -0.028194506,
+            "net30": -0.029694506,
+            "trades": 17,
+            "winRate": 0.294117647,
+            "skipped": 0,
+            "pending": 0,
+            "quarters": 3,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 2,
+                "net15": -0.058166689
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 11,
+                "net15": 0.00979378
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 4,
+                "net15": -0.117676198
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 1464,
+              "raw": 0.406744229,
+              "calibrated": 0.468048113,
+              "actual": 0.443306011
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 1419,
+              "raw": 0.474464977,
+              "calibrated": 0.482469529,
+              "actual": 0.455250176
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 1051,
+              "raw": 0.522079128,
+              "calibrated": 0.492459563,
+              "actual": 0.450999049
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 391,
+              "raw": 0.569620328,
+              "calibrated": 0.50194378,
+              "actual": 0.439897698
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 110,
+              "raw": 0.632572428,
+              "calibrated": 0.512839872,
+              "actual": 0.427272727
+            }
+          ]
+        }
+      },
+      "original": {
+        "full": {
+          "n": 2826,
+          "dates": 83,
+          "from": "2025-07-07",
+          "until": "2026-12-04",
+          "baseRate": 0.46532201,
+          "precisionDelta": {
+            "low": -0.044467328,
+            "high": 0.060762001
+          },
+          "raw": {
+            "accuracy": 0.513446568,
+            "brier": 0.253339897,
+            "precision": 0.47706422,
+            "coverage": 0.462845011,
+            "mean": 0.494147961,
+            "bullish": 1308,
+            "ece": 0.053069253
+          },
+          "calibrated": {
+            "accuracy": 0.507430998,
+            "brier": 0.250643737,
+            "precision": 0.472401434,
+            "coverage": 0.493630573,
+            "mean": 0.501290004,
+            "bullish": 1395,
+            "ece": 0.038498947
+          },
+          "raw55": {
+            "count": 573,
+            "hits": 265,
+            "days": 70,
+            "precision": 0.462478185,
+            "coverage": 0.202760085,
+            "net15": 0.001916653,
+            "net30": 0.000416653,
+            "trades": 571,
+            "winRate": 0.471103327,
+            "skipped": 1,
+            "pending": 1,
+            "quarters": 6,
+            "positiveQuarters": 2,
+            "breakdown": [
+              {
+                "quarter": "2025Q3",
+                "trades": 181,
+                "net15": 0.025288401
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 128,
+                "net15": -0.005110795
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 80,
+                "net15": -0.022350998
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 92,
+                "net15": -0.001829674
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 59,
+                "net15": -0.019253634
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 31,
+                "net15": 0.00850853
+              }
+            ]
+          },
+          "picks": {
+            "count": 330,
+            "hits": 150,
+            "days": 38,
+            "precision": 0.454545455,
+            "coverage": 0.116772824,
+            "net15": 0.009014438,
+            "net30": 0.007514438,
+            "trades": 329,
+            "winRate": 0.483282675,
+            "skipped": 1,
+            "pending": 0,
+            "quarters": 5,
+            "positiveQuarters": 2,
+            "breakdown": [
+              {
+                "quarter": "2025Q3",
+                "trades": 181,
+                "net15": 0.025288401
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 110,
+                "net15": -0.007991429
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 30,
+                "net15": -0.021772406
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 7,
+                "net15": 0.009374221
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 1,
+                "net15": -0.144840858
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 722,
+              "raw": 0.408232985,
+              "calibrated": 0.476872434,
+              "actual": 0.45567867
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 796,
+              "raw": 0.475676907,
+              "calibrated": 0.497689675,
+              "actual": 0.454773869
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 735,
+              "raw": 0.522325853,
+              "calibrated": 0.508992793,
+              "actual": 0.488435374
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 411,
+              "raw": 0.571651464,
+              "calibrated": 0.520462075,
+              "actual": 0.445255474
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 162,
+              "raw": 0.643338586,
+              "calibrated": 0.544216397,
+              "actual": 0.50617284
+            }
+          ]
+        },
+        "recent": {
+          "n": 1517,
+          "dates": 37,
+          "from": "2026-03-12",
+          "until": "2026-12-04",
+          "baseRate": 0.452867502,
+          "precisionDelta": null,
+          "raw": {
+            "accuracy": 0.529993408,
+            "brier": 0.250810195,
+            "precision": 0.476363636,
+            "coverage": 0.36255768,
+            "mean": 0.474784673,
+            "bullish": 550,
+            "ece": 0.045767158
+          },
+          "calibrated": {
+            "accuracy": 0.539881345,
+            "brier": 0.249337441,
+            "precision": 0.467836257,
+            "coverage": 0.112722479,
+            "mean": 0.482446958,
+            "bullish": 171,
+            "ece": 0.034294337
+          },
+          "raw55": {
+            "count": 201,
+            "hits": 98,
+            "days": 37,
+            "precision": 0.487562189,
+            "coverage": 0.132498352,
+            "net15": -0.008694629,
+            "net30": -0.010194629,
+            "trades": 200,
+            "winRate": 0.455,
+            "skipped": 0,
+            "pending": 1,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 18,
+                "net15": -0.038799768
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 92,
+                "net15": -0.001829674
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 59,
+                "net15": -0.019253634
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 31,
+                "net15": 0.00850853
+              }
+            ]
+          },
+          "picks": {
+            "count": 8,
+            "hits": 4,
+            "days": 8,
+            "precision": 0.5,
+            "coverage": 0.005273566,
+            "net15": -0.009902664,
+            "net30": -0.011402664,
+            "trades": 8,
+            "winRate": 0.375,
+            "skipped": 0,
+            "pending": 0,
+            "quarters": 2,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q2",
+                "trades": 7,
+                "net15": 0.009374221
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 1,
+                "net15": -0.144840858
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 534,
+              "raw": 0.403739172,
+              "calibrated": 0.467178014,
+              "actual": 0.434456929
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 433,
+              "raw": 0.474237937,
+              "calibrated": 0.482834913,
+              "actual": 0.445727483
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 349,
+              "raw": 0.522665371,
+              "calibrated": 0.492738336,
+              "actual": 0.46991404
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 171,
+              "raw": 0.570192795,
+              "calibrated": 0.502196566,
+              "actual": 0.473684211
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 30,
+              "raw": 0.646447389,
+              "calibrated": 0.516338881,
+              "actual": 0.566666667
+            }
+          ]
+        }
+      },
+      "added": {
+        "full": {
+          "n": 5448,
+          "dates": 138,
+          "from": "2025-07-07",
+          "until": "2026-12-04",
+          "baseRate": 0.469162996,
+          "precisionDelta": {
+            "low": -0.024012708,
+            "high": 0.042315192
+          },
+          "raw": {
+            "accuracy": 0.500183554,
+            "brier": 0.254263045,
+            "precision": 0.465538589,
+            "coverage": 0.444750367,
+            "mean": 0.492759009,
+            "bullish": 2423,
+            "ece": 0.051925607
+          },
+          "calibrated": {
+            "accuracy": 0.509544787,
+            "brier": 0.250471576,
+            "precision": 0.478013647,
+            "coverage": 0.484214391,
+            "mean": 0.501009753,
+            "bullish": 2638,
+            "ece": 0.03344844
+          },
+          "raw55": {
+            "count": 972,
+            "hits": 446,
+            "days": 86,
+            "precision": 0.458847737,
+            "coverage": 0.178414097,
+            "net15": 0.004426436,
+            "net30": 0.002926436,
+            "trades": 967,
+            "winRate": 0.470527404,
+            "skipped": 0,
+            "pending": 5,
+            "quarters": 6,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q3",
+                "trades": 268,
+                "net15": 0.022851594
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 236,
+                "net15": -0.00053877
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 210,
+                "net15": 0.000260728
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 144,
+                "net15": -0.00393312
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 61,
+                "net15": -0.021406033
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 48,
+                "net15": 0.002097311
+              }
+            ]
+          },
+          "picks": {
+            "count": 537,
+            "hits": 263,
+            "days": 50,
+            "precision": 0.489757914,
+            "coverage": 0.098568282,
+            "net15": 0.010347257,
+            "net30": 0.008847257,
+            "trades": 537,
+            "winRate": 0.502793296,
+            "skipped": 0,
+            "pending": 0,
+            "quarters": 5,
+            "positiveQuarters": 3,
+            "breakdown": [
+              {
+                "quarter": "2025Q3",
+                "trades": 268,
+                "net15": 0.022851594
+              },
+              {
+                "quarter": "2025Q4",
+                "trades": 185,
+                "net15": -0.006714718
+              },
+              {
+                "quarter": "2026Q1",
+                "trades": 77,
+                "net15": 0.012444474
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 4,
+                "net15": 0.010528007
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 3,
+                "net15": -0.108621311
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 1334,
+              "raw": 0.411416933,
+              "calibrated": 0.48002641,
+              "actual": 0.469265367
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 1691,
+              "raw": 0.475224114,
+              "calibrated": 0.49619871,
+              "actual": 0.474275577
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 1451,
+              "raw": 0.523027964,
+              "calibrated": 0.509375104,
+              "actual": 0.470020675
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 675,
+              "raw": 0.570812269,
+              "calibrated": 0.521044499,
+              "actual": 0.459259259
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 297,
+              "raw": 0.632676966,
+              "calibrated": 0.536247719,
+              "actual": 0.457912458
+            }
+          ]
+        },
+        "recent": {
+          "n": 2918,
+          "dates": 73,
+          "from": "2026-03-12",
+          "until": "2026-12-04",
+          "baseRate": 0.445853324,
+          "precisionDelta": {
+            "low": -0.096107078,
+            "high": -0.027680934
+          },
+          "raw": {
+            "accuracy": 0.506168609,
+            "brier": 0.253411242,
+            "precision": 0.430139721,
+            "coverage": 0.343385881,
+            "mean": 0.476182551,
+            "bullish": 1002,
+            "ece": 0.055773481
+          },
+          "calibrated": {
+            "accuracy": 0.527416038,
+            "brier": 0.249768053,
+            "precision": 0.354477612,
+            "coverage": 0.091843729,
+            "mean": 0.482598379,
+            "bullish": 268,
+            "ece": 0.039735447
+          },
+          "raw55": {
+            "count": 300,
+            "hits": 121,
+            "days": 40,
+            "precision": 0.403333333,
+            "coverage": 0.102810144,
+            "net15": -0.008843464,
+            "net30": -0.010343464,
+            "trades": 295,
+            "winRate": 0.427118644,
+            "skipped": 0,
+            "pending": 5,
+            "quarters": 4,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 42,
+                "net15": -0.01993704
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 144,
+                "net15": -0.00393312
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 61,
+                "net15": -0.021406033
+              },
+              {
+                "quarter": "2026Q4",
+                "trades": 48,
+                "net15": 0.002097311
+              }
+            ]
+          },
+          "picks": {
+            "count": 9,
+            "hits": 2,
+            "days": 7,
+            "precision": 0.222222222,
+            "coverage": 0.003084304,
+            "net15": -0.04445392,
+            "net30": -0.04595392,
+            "trades": 9,
+            "winRate": 0.222222222,
+            "skipped": 0,
+            "pending": 0,
+            "quarters": 3,
+            "positiveQuarters": 1,
+            "breakdown": [
+              {
+                "quarter": "2026Q1",
+                "trades": 2,
+                "net15": -0.058166689
+              },
+              {
+                "quarter": "2026Q2",
+                "trades": 4,
+                "net15": 0.010528007
+              },
+              {
+                "quarter": "2026Q3",
+                "trades": 3,
+                "net15": -0.108621311
+              }
+            ]
+          },
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.45,
+              "n": 930,
+              "raw": 0.408469713,
+              "calibrated": 0.468547718,
+              "actual": 0.448387097
+            },
+            {
+              "lower": 0.45,
+              "upper": 0.5,
+              "n": 986,
+              "raw": 0.474564681,
+              "calibrated": 0.482309072,
+              "actual": 0.459432049
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.55,
+              "n": 702,
+              "raw": 0.521787676,
+              "calibrated": 0.492320971,
+              "actual": 0.441595442
+            },
+            {
+              "lower": 0.55,
+              "upper": 0.6,
+              "n": 220,
+              "raw": 0.569175365,
+              "calibrated": 0.501747296,
+              "actual": 0.413636364
+            },
+            {
+              "lower": 0.6,
+              "upper": 1,
+              "n": 80,
+              "raw": 0.627369318,
+              "calibrated": 0.511527744,
+              "actual": 0.375
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
