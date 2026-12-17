@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { marketClock, parseHistory } from "./history-data.ts";
+import { closeWindow, marketClock, parseHistory } from "./history-data.ts";
+
+test("a market cache window changes at 17:15 Shanghai, not at midnight", () => {
+  const start = closeWindow(new Date("2026-12-15T17:15:00+08:00"));
+  assert.equal(closeWindow(new Date("2026-12-16T17:14:59.999+08:00")),start);
+  assert.equal(closeWindow(new Date("2026-12-16T17:15:00+08:00")),start+1);
+});
 
 const row = (date: string) => [date, "10", "11", "12", "9", "100"];
 test("uses UTC+8 and excludes unfinished bars until 17:15 local", () => {

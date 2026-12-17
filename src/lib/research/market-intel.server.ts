@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { hasLocalArchive } from "./forecast-archive.server.ts";
 import { loadFunding } from "./funding.server.ts";
 import { loadHistory } from "./history.server.ts";
+import { closeWindow } from "./history-data.ts";
 import { loadLimitStats, savedLimits, type LimitStats } from "./limit-stats.server.ts";
 import { loadPolicyFeed } from "./policy-feed.server.ts";
 
@@ -45,14 +46,14 @@ async function collect(local: boolean) {
 type Snapshot = Awaited<ReturnType<typeof collect>>;
 // The server plugin and server functions are separate bundles in production.
 const scope = globalThis as typeof globalThis & {
-  stockIntelCache?: { expires: number; local: boolean; job: Promise<Snapshot> };
+  stockIntelCache?: { window: number; expires: number; local: boolean; job: Promise<Snapshot> };
 };
 
 export async function loadMarketIntel(): Promise<Snapshot> {
   const local = hasLocalArchive();
   const cached = scope.stockIntelCache;
-  if (cached && cached.local === local && cached.expires > Date.now()) return cached.job;
-  const entry = { local, expires: Date.now() + 60_000, job: collect(local) };
+  if (cached && cached.window === closeWindow() && cached.local === local && cached.expires > Date.now()) return cached.job;
+  const entry = { window:closeWindow(), local, expires: Date.now() + 60_000, job: collect(local) };
   scope.stockIntelCache = entry;
   try {
     return await entry.job;

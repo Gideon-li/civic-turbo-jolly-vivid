@@ -16,7 +16,7 @@ const step = (a: number, b: number) => a / b - 1;
 
 // A common mainland calendar. A missing or suspended day cannot be used as a
 // one-day return. Endpoint checks also keep weekly comparisons synchronized.
-export function marketSessions(index: Bar[], stocks: Input[], expected: number) {
+export function marketSessions(index: Bar[], stocks: Pick<Input, "symbol" | "industry" | "bars">[], expected: number) {
   const available = stocks.map(s => ({ ...s, at: new Map(s.bars.map((b,i) => [b.date,i])) }));
   const sessions = new Map<string, Session>();
   for (let i = 59; i < index.length; i++) {

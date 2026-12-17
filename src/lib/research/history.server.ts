@@ -1,4 +1,5 @@
 import { fetchDailyHistory } from "./history-provider.ts";
+import { closeWindow } from "./history-data.ts";
 
 type History = Awaited<ReturnType<typeof fetchDailyHistory>> & { fetchedAt: string };
 // Startup and server functions may run in different bundles in the same process.
@@ -11,16 +12,18 @@ const { cache, pending }: HistoryState = host.stockHistoryCache ??= { cache: new
 
 /** Only callers with an allow-listed symbol may reach the provider. Cache is bounded. */
 export async function loadHistory(symbol: string): Promise<History> {
-  const cached = cache.get(symbol);
+  const now = new Date();
+  const key = symbol + "/" + closeWindow(now);
+  const cached = cache.get(key);
   if (cached && cached.expires > Date.now()) return cached.value;
-  const active = pending.get(symbol);
+  const active = pending.get(key);
   if (active) return active;
   const request = (async () => {
-    const value = { ...await fetchDailyHistory(symbol), fetchedAt: new Date().toISOString() };
+    const value = { ...await fetchDailyHistory(symbol,now), fetchedAt: new Date().toISOString() };
     if (cache.size >= 160) cache.delete(cache.keys().next().value!);
-    cache.set(symbol, { value, expires: Date.now() + 5 * 60_000 });
+    cache.set(key, { value, expires: Date.now() + 5 * 60_000 });
     return value;
   })();
-  pending.set(symbol, request);
-  try { return await request; } finally { pending.delete(symbol); }
+  pending.set(key, request);
+  try { return await request; } finally { pending.delete(key); }
 }

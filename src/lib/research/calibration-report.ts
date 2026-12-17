@@ -42,7 +42,9 @@ function metrics(rows: CalibrationSample[], key: "raw" | "calibrated") {
   };
 }
 
-function screen(rows: CalibrationSample[], bars: Map<string, Bar[]>, total: number) {
+type LabeledForecast = Pick<CalibrationSample, "symbol" | "date" | "t" | "h" | "raw" | "up">;
+
+export function screen(rows: LabeledForecast[], bars: Map<string, Bar[]>, total: number) {
   const trades: TradeSignal[] = [];
   const grouped = new Map<string, TradeSignal[]>();
   let hits = 0;
@@ -93,29 +95,31 @@ function pairedBins(rows: CalibrationSample[]) {
 
 /** One horizon and one origin-date window. All labels must already be resolved.
  * A resolved label does not guarantee that a later simulated exit was possible. */
-export function evaluateCalibration(rows: CalibrationSample[], bars: Map<string, Bar[]>) {
+export function forecastWindow<T extends LabeledForecast>(
+  rows: T[], bars: Map<string, Bar[]>, valid: (row: T) => boolean,
+) {
   const seen = new Set<string>();
   const datesChecked = new Set<string>();
   for (const row of rows) {
-    const { symbol, date, t, h, raw, calibrated, up } = row;
+    const { symbol, date, t, h, raw, up } = row;
     const series = bars.get(symbol), id = symbol + "/" + date;
     const origin = series?.[t], target = series?.[t + h];
     if (seen.has(id) || ![1, 3, 5].includes(h) || h !== rows[0].h || !Number.isInteger(t) || t < 0 ||
-        !fraction(raw) || !fraction(calibrated) || typeof row.selected !== "boolean" || typeof row.added !== "boolean" ||
+        !fraction(raw) || !valid(row) ||
         !series || !origin || origin.date !== date || !target ||
         up !== (target.close > origin.close)) {
-      throw Error("校准样本重复、概率无效或与到期行情不一致 " + id);
+      throw Error("预测样本重复、字段无效或与到期行情不一致 " + id);
     }
     // Every step to the label must be a distinct trading session. Later
     // simulated fills can still be missing and are handled by tradeStudy.
     for (let i = t; i <= t + h; i++) {
       const day = series[i];
       if (!day || !Number.isFinite(day.close) || day.close <= 0 || !Number.isFinite(day.volume) || day.volume <= 0 ||
-          (i > t && day.date <= series[i - 1].date)) throw Error("校准样本日线异常 " + id);
+          (i > t && day.date <= series[i - 1].date)) throw Error("预测样本日线异常 " + id);
       if (!datesChecked.has(day.date)) {
         if (typeof day.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day.date) ||
             !Number.isFinite(Date.parse(day.date)) || new Date(day.date).toISOString().slice(0, 10) !== day.date) {
-          throw Error("校准样本日期异常 " + id);
+          throw Error("预测样本日期异常 " + id);
         }
         datesChecked.add(day.date);
       }
@@ -126,6 +130,14 @@ export function evaluateCalibration(rows: CalibrationSample[], bars: Map<string,
   return {
     n: rows.length, dates: dates.length, from: dates[0] ?? null, until: dates.at(-1) ?? null,
     baseRate: ratio(rows.filter(r => r.up).length, rows.length),
+  };
+}
+
+export function evaluateCalibration(rows: CalibrationSample[], bars: Map<string, Bar[]>) {
+  const window = forecastWindow(rows, bars, row =>
+    fraction(row.calibrated) && typeof row.selected === "boolean" && typeof row.added === "boolean");
+  return {
+    ...window,
     precisionDelta: precisionInterval(rows),
     raw: metrics(rows, "raw"), calibrated: metrics(rows, "calibrated"),
     raw55: screen(rows.filter(r => r.raw >= 0.55), bars, rows.length),

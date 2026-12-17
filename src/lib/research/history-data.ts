@@ -6,6 +6,12 @@ export function marketClock(now = new Date()) {
   return { date: local.toISOString().slice(0, 10), minutes: local.getUTCHours() * 60 + local.getUTCMinutes() };
 }
 
+/** Invalidate close-dependent caches at 17:15 Shanghai time, including
+ * requests that started just before the cutoff and finished afterwards. */
+export function closeWindow(now = new Date()) {
+  return Math.floor((now.getTime() - (9 * 60 + 15) * 60_000) / 86_400_000);
+}
+
 export function parseHistory(rows: unknown, now = new Date()) {
   if (!Array.isArray(rows) || rows.length === 0) throw new Error("数据源未返回日 K 线，请稍后重试。");
   const clock = marketClock(now);

@@ -44,7 +44,10 @@ function CalibrationPage() {
     <header className="grid gap-2">
       <div className={row}>
         <h1 className="text-2xl font-medium tracking-tight">沪深股上涨概率校准</h1>
-        <Link to="/forecast-ranking" className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">查看正式排名 →</Link>
+        <div className="flex flex-wrap gap-x-5">
+          <Link to="/timing" search={{view:"history",days}} className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">查看择时回测 →</Link>
+          <Link to="/forecast-ranking" className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">查看正式排名 →</Link>
+        </div>
       </div>
       <p className="text-sm leading-relaxed text-muted">对照预测概率与实际上涨比例。用原名单的到期结果校准，在新增股票上检验效果。正式排名沿用原模型。</p>
     </header>

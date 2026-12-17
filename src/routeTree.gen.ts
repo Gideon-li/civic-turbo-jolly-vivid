@@ -20,6 +20,7 @@ import { Route as NewsRouteImport } from './routes/news'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as QuotesRouteImport } from './routes/quotes'
 import { Route as RankRouteImport } from './routes/rank'
+import { Route as TimingRouteImport } from './routes/timing'
 import { Route as WatchRouteImport } from './routes/watch'
 import { Route as PoolMonthRouteImport } from './routes/pool.month'
 import { Route as PoolYearRouteImport } from './routes/pool.year'
@@ -80,6 +81,11 @@ const RankRoute = RankRouteImport.update({
   path: '/rank',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TimingRoute = TimingRouteImport.update({
+  id: '/timing',
+  path: '/timing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchRoute = WatchRouteImport.update({
   id: '/watch',
   path: '/watch',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/plan': typeof PlanRoute
   '/quotes': typeof QuotesRoute
   '/rank': typeof RankRoute
+  '/timing': typeof TimingRoute
   '/watch': typeof WatchRoute
   '/pool/month': typeof PoolMonthRoute
   '/pool/year': typeof PoolYearRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/plan': typeof PlanRoute
   '/quotes': typeof QuotesRoute
   '/rank': typeof RankRoute
+  '/timing': typeof TimingRoute
   '/watch': typeof WatchRoute
   '/pool/month': typeof PoolMonthRoute
   '/pool/year': typeof PoolYearRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/plan': typeof PlanRoute
   '/quotes': typeof QuotesRoute
   '/rank': typeof RankRoute
+  '/timing': typeof TimingRoute
   '/watch': typeof WatchRoute
   '/pool/month': typeof PoolMonthRoute
   '/pool/year': typeof PoolYearRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/quotes'
     | '/rank'
+    | '/timing'
     | '/watch'
     | '/pool/month'
     | '/pool/year'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/quotes'
     | '/rank'
+    | '/timing'
     | '/watch'
     | '/pool/month'
     | '/pool/year'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/quotes'
     | '/rank'
+    | '/timing'
     | '/watch'
     | '/pool/month'
     | '/pool/year'
@@ -219,6 +231,7 @@ export interface RootRouteChildren {
   PlanRoute: typeof PlanRoute
   QuotesRoute: typeof QuotesRoute
   RankRoute: typeof RankRoute
+  TimingRoute: typeof TimingRoute
   WatchRoute: typeof WatchRoute
   PoolMonthRoute: typeof PoolMonthRoute
   PoolYearRoute: typeof PoolYearRoute
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RankRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/timing': {
+      id: '/timing'
+      path: '/timing'
+      fullPath: '/timing'
+      preLoaderRoute: typeof TimingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watch': {
       id: '/watch'
       path: '/watch'
@@ -347,6 +367,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanRoute: PlanRoute,
   QuotesRoute: QuotesRoute,
   RankRoute: RankRoute,
+  TimingRoute: TimingRoute,
   WatchRoute: WatchRoute,
   PoolMonthRoute: PoolMonthRoute,
   PoolYearRoute: PoolYearRoute,

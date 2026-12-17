@@ -4,6 +4,7 @@ import { buildAdaptiveForecast, type ForecastReport } from "./forecast.ts";
 import { scorePredictions } from "./forecast-log.ts";
 import { hasLocalArchive } from "./forecast-archive.server.ts";
 import { loadHistory } from "./history.server.ts";
+import { closeWindow } from "./history-data.ts";
 import { benchmark } from "./prediction.server.ts";
 import { calibrate, calibratedProbability, observations, selectedSignal, CALIBRATION_VERSION } from "./probability-calibration.ts";
 
@@ -90,12 +91,15 @@ async function analyze(progress: () => void) {
       catch { errors.push(symbol); }
     }
   }
-  return { ...result, asOf, errors, total: stocks.length, computed: now.toISOString() };
+  // Retain the exact input candles in the server cache for the timing study.
+  // Only the public summary crosses the server-function boundary.
+  return { view: { ...result, asOf, errors, total: stocks.length, computed: now.toISOString() },
+    histories, index: indices.get("sh000300")?.bars ?? [] };
 }
 
 type View = Awaited<ReturnType<typeof analyze>>;
 type Scan = {
-  local: boolean; expires: number; checked: number; value: Promise<View>; done: boolean;
+  window: number; local: boolean; expires: number; checked: number; value: Promise<View>; done: boolean;
 };
 const host = globalThis as typeof globalThis & { calibrationScan?: Scan };
 
@@ -104,31 +108,32 @@ const host = globalThis as typeof globalThis & { calibrationScan?: Scan };
 function scan() {
   const local = hasLocalArchive();
   const cached = host.calibrationScan;
-  if (cached?.local === local && cached.expires > Date.now()) return cached;
+  if (cached?.local === local && cached.window === closeWindow() && cached.expires > Date.now()) return cached;
   const state: Scan = {
-    local, checked: 0, done: false, expires: Infinity,
+    window: closeWindow(), local, checked: 0, done: false, expires: Infinity,
     value: analyze(() => state.checked++),
   };
   host.calibrationScan = state;
-  void state.value.then(data => {
+  void state.value.then(({view:data}) => {
     state.done = true;
     state.expires = Date.now() + (data.count < stocks.length || data.errors.length ? 60_000 : 300_000);
   }, () => { state.done = true; state.expires = Date.now()+15_000; });
   return state;
 }
 
-export const loadCalibration = () => scan().value;
+export const calibrationInputs = () => scan().value;
+export const loadCalibration = async () => (await calibrationInputs()).view;
 
 export async function calibrationStatus() {
   const state = scan();
-  const data = state.local && !state.done ? null : await state.value;
+  const data = state.local && !state.done ? null : (await state.value).view;
   return { data, checked: state.checked, total: stocks.length };
 }
 
 export async function calibrationJournal() {
   if (!hasLocalArchive()) return { local: false, pending: false, rows: [], failed: false };
   const state = scan();
-  const result = state.done ? await state.value.catch(() => null) : null;
+  const result = state.done ? await state.value.then(r => r.view).catch(() => null) : null;
   return { local: true, pending: !state.done, rows: readCalibrated(),
     failed: state.done && (!result?.asOf || !!result.errors.length || result.count < stocks.length) };
 }

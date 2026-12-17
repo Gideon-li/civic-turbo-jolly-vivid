@@ -46,6 +46,7 @@ function MarketStudy() {
       <div className={row}>
         <h1 className="text-2xl font-medium tracking-tight">A 股市场实验</h1>
         <div className="flex flex-wrap gap-x-5">
+          <Link to="/timing" search={{view:"history",days}} className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">择时回测 →</Link>
           <Link to="/calibration" search={{view:"history",days}} className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">概率校准与扩展验证 →</Link>
           <Link to="/forecast-ranking" className="inline-flex min-h-10 items-center text-sm text-steel hover:underline">查看正式排名 →</Link>
         </div>

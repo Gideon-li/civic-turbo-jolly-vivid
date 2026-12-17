@@ -1,0 +1,2479 @@
+{
+  "asOf": "2026-12-11",
+  "version": "WF2-TIME-20261216-1",
+  "stocks": 120,
+  "flows": 120,
+  "sources": {
+    "东方财富 · 前复权日 K": 4,
+    "腾讯财经 · 前复权日 K": 116,
+    "腾讯财经 · 日 K": 3
+  },
+  "horizons": [
+    {
+      "h": 1,
+      "omitted": 60,
+      "price": {
+        "full": {
+          "n": 57417,
+          "dates": 489,
+          "from": "2024-12-05",
+          "until": "2026-12-10",
+          "baseRate": 0.469982758,
+          "baseline": {
+            "count": 18491,
+            "hits": 8962,
+            "days": 489,
+            "precision": 0.484668217,
+            "coverage": 0.322047477,
+            "net15": 0.000532437,
+            "net30": -0.000967563,
+            "trades": 18451,
+            "winRate": 0.473090889,
+            "skipped": 7,
+            "pending": 33,
+            "quarters": 9,
+            "positiveQuarters": 4
+          },
+          "market": {
+            "count": 11866,
+            "hits": 5678,
+            "days": 305,
+            "precision": 0.478510029,
+            "coverage": 0.206663532,
+            "net15": -0.000035551,
+            "net30": -0.001535551,
+            "trades": 11826,
+            "winRate": 0.458481312,
+            "skipped": 7,
+            "pending": 33,
+            "quarters": 9,
+            "positiveQuarters": 3
+          },
+          "sector": {
+            "count": 6900,
+            "hits": 3306,
+            "days": 301,
+            "precision": 0.479130435,
+            "coverage": 0.120173468,
+            "net15": 0.000060515,
+            "net30": -0.001439485,
+            "trades": 6866,
+            "winRate": 0.461549665,
+            "skipped": 4,
+            "pending": 30,
+            "quarters": 9,
+            "positiveQuarters": 3
+          },
+          "rejected": {
+            "count": 11591,
+            "hits": 5656,
+            "days": 485,
+            "precision": 0.4879648,
+            "coverage": 0.201874009,
+            "net15": 0.000812127,
+            "net30": -0.000687873,
+            "trades": 11585,
+            "winRate": 0.479930945,
+            "skipped": 3,
+            "pending": 3,
+            "quarters": 9,
+            "positiveQuarters": 4
+          },
+          "interval": {
+            "low": -0.02408714,
+            "high": 0.01078197
+          },
+          "breakdown": [
+            {
+              "quarter": "2024Q4",
+              "baseline": -0.00308939,
+              "sector": -0.001509657,
+              "trades": 181
+            },
+            {
+              "quarter": "2025Q1",
+              "baseline": 0.000062517,
+              "sector": 0.000224825,
+              "trades": 692
+            },
+            {
+              "quarter": "2025Q2",
+              "baseline": 0.00171703,
+              "sector": -0.00035539,
+              "trades": 777
+            },
+            {
+              "quarter": "2025Q3",
+              "baseline": 0.005926646,
+              "sector": 0.006781863,
+              "trades": 1650
+            },
+            {
+              "quarter": "2025Q4",
+              "baseline": -0.000119218,
+              "sector": -0.002760843,
+              "trades": 1120
+            },
+            {
+              "quarter": "2026Q1",
+              "baseline": -0.002535858,
+              "sector": -0.002428882,
+              "trades": 1100
+            },
+            {
+              "quarter": "2026Q2",
+              "baseline": -0.000410561,
+              "sector": 0.000167703,
+              "trades": 851
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.005031526,
+              "sector": -0.009281143,
+              "trades": 379
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": 0.002899423,
+              "sector": -0.010707046,
+              "trades": 116
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 1616,
+              "count": 3275,
+              "days": 110,
+              "precision": 0.493435115,
+              "net15": 0.000785832,
+              "trades": 3275
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 2143,
+              "count": 4337,
+              "days": 103,
+              "precision": 0.49412036,
+              "net15": 0.001794447,
+              "trades": 4337
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 60,
+              "count": 76,
+              "days": 1,
+              "precision": 0.789473684,
+              "net15": 0.018736309,
+              "trades": 76
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 2372,
+              "count": 4966,
+              "days": 301,
+              "precision": 0.477648006,
+              "net15": -0.000168532,
+              "trades": 4960
+            }
+          ]
+        },
+        "recent": {
+          "n": 29361,
+          "dates": 245,
+          "from": "2025-12-08",
+          "until": "2026-12-10",
+          "baseRate": 0.460815367,
+          "baseline": {
+            "count": 8318,
+            "hits": 3914,
+            "days": 245,
+            "precision": 0.470545804,
+            "coverage": 0.283300977,
+            "net15": -0.001111506,
+            "net30": -0.002611506,
+            "trades": 8279,
+            "winRate": 0.456818456,
+            "skipped": 6,
+            "pending": 33,
+            "quarters": 5,
+            "positiveQuarters": 2
+          },
+          "market": {
+            "count": 4878,
+            "hits": 2199,
+            "days": 136,
+            "precision": 0.450799508,
+            "coverage": 0.166138755,
+            "net15": -0.002258824,
+            "net30": -0.003758824,
+            "trades": 4839,
+            "winRate": 0.434800579,
+            "skipped": 6,
+            "pending": 33,
+            "quarters": 5,
+            "positiveQuarters": 1
+          },
+          "sector": {
+            "count": 2805,
+            "hits": 1285,
+            "days": 136,
+            "precision": 0.458110517,
+            "coverage": 0.095534893,
+            "net15": -0.001928311,
+            "net30": -0.003428311,
+            "trades": 2772,
+            "winRate": 0.443001443,
+            "skipped": 3,
+            "pending": 30,
+            "quarters": 5,
+            "positiveQuarters": 2
+          },
+          "rejected": {
+            "count": 5513,
+            "hits": 2629,
+            "days": 245,
+            "precision": 0.476872846,
+            "coverage": 0.187766084,
+            "net15": -0.000700359,
+            "net30": -0.002200359,
+            "trades": 5507,
+            "winRate": 0.463773379,
+            "skipped": 3,
+            "pending": 3,
+            "quarters": 5,
+            "positiveQuarters": 2
+          },
+          "interval": {
+            "low": -0.045816529,
+            "high": 0.012533102
+          },
+          "breakdown": [
+            {
+              "quarter": "2025Q4",
+              "baseline": 0.005011334,
+              "sector": 0.005961187,
+              "trades": 326
+            },
+            {
+              "quarter": "2026Q1",
+              "baseline": -0.002535858,
+              "sector": -0.002428882,
+              "trades": 1100
+            },
+            {
+              "quarter": "2026Q2",
+              "baseline": -0.000410561,
+              "sector": 0.000167703,
+              "trades": 851
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.005031526,
+              "sector": -0.009281143,
+              "trades": 379
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": 0.002899423,
+              "sector": -0.010707046,
+              "trades": 116
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 1215,
+              "count": 2463,
+              "days": 83,
+              "precision": 0.493300853,
+              "net15": 0.000018462,
+              "trades": 2463
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 883,
+              "count": 1758,
+              "days": 49,
+              "precision": 0.502275313,
+              "net15": 0.000460956,
+              "trades": 1758
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 914,
+              "count": 2073,
+              "days": 136,
+              "precision": 0.440906898,
+              "net15": -0.002702065,
+              "trades": 2067
+            }
+          ]
+        }
+      },
+      "matched": {
+        "full": {
+          "n": 13420,
+          "dates": 112,
+          "from": "2026-06-30",
+          "until": "2026-12-10",
+          "baseRate": 0.476751118,
+          "baseline": {
+            "count": 3015,
+            "hits": 1418,
+            "days": 112,
+            "precision": 0.470315091,
+            "coverage": 0.22466468,
+            "net15": -0.002316179,
+            "net30": -0.003816179,
+            "trades": 2982,
+            "winRate": 0.479208585,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 3,
+            "positiveQuarters": 1
+          },
+          "market": {
+            "count": 897,
+            "hits": 420,
+            "days": 35,
+            "precision": 0.468227425,
+            "coverage": 0.066840537,
+            "net15": -0.008865915,
+            "net30": -0.010365915,
+            "trades": 864,
+            "winRate": 0.449074074,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 3,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 537,
+            "hits": 252,
+            "days": 35,
+            "precision": 0.469273743,
+            "coverage": 0.040014903,
+            "net15": -0.010710002,
+            "net30": -0.012210002,
+            "trades": 507,
+            "winRate": 0.435897436,
+            "skipped": 0,
+            "pending": 30,
+            "quarters": 3,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 2478,
+            "hits": 1166,
+            "days": 112,
+            "precision": 0.470540759,
+            "coverage": 0.184649776,
+            "net15": -0.000596717,
+            "net30": -0.002096717,
+            "trades": 2475,
+            "winRate": 0.488080808,
+            "skipped": 0,
+            "pending": 3,
+            "quarters": 3,
+            "positiveQuarters": 1
+          },
+          "interval": {
+            "low": -0.060580578,
+            "high": 0.068241688
+          },
+          "breakdown": [
+            {
+              "quarter": "2026Q2",
+              "baseline": -0.051047701,
+              "sector": -0.05586672,
+              "trades": 12
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.005031526,
+              "sector": -0.009281143,
+              "trades": 379
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": 0.002899423,
+              "sector": -0.010707046,
+              "trades": 116
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 911,
+              "count": 1918,
+              "days": 70,
+              "precision": 0.474973931,
+              "net15": 0.00023609,
+              "trades": 1918
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 317,
+              "count": 709,
+              "days": 24,
+              "precision": 0.447108604,
+              "net15": -0.000534022,
+              "trades": 709
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 168,
+              "count": 360,
+              "days": 35,
+              "precision": 0.466666667,
+              "net15": -0.006247001,
+              "trades": 357
+            }
+          ]
+        },
+        "recent": {
+          "n": 6700,
+          "dates": 56,
+          "from": "2026-09-16",
+          "until": "2026-12-10",
+          "baseRate": 0.470149254,
+          "baseline": {
+            "count": 1430,
+            "hits": 678,
+            "days": 56,
+            "precision": 0.474125874,
+            "coverage": 0.213432836,
+            "net15": 0.001371752,
+            "net30": -0.000128248,
+            "trades": 1397,
+            "winRate": 0.519685039,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "market": {
+            "count": 297,
+            "hits": 144,
+            "days": 12,
+            "precision": 0.484848485,
+            "coverage": 0.044328358,
+            "net15": -0.003965747,
+            "net30": -0.005465747,
+            "trades": 264,
+            "winRate": 0.462121212,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 158,
+            "hits": 84,
+            "days": 12,
+            "precision": 0.53164557,
+            "coverage": 0.02358209,
+            "net15": -0.01227621,
+            "net30": -0.01377621,
+            "trades": 128,
+            "winRate": 0.375,
+            "skipped": 0,
+            "pending": 30,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 1272,
+            "hits": 594,
+            "days": 56,
+            "precision": 0.466981132,
+            "coverage": 0.189850746,
+            "net15": 0.002748379,
+            "net30": 0.001248379,
+            "trades": 1269,
+            "winRate": 0.53427896,
+            "skipped": 0,
+            "pending": 3,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.005308871,
+              "sector": -0.027444792,
+              "trades": 12
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": 0.002899423,
+              "sector": -0.010707046,
+              "trades": 116
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 520,
+              "count": 1088,
+              "days": 42,
+              "precision": 0.477941176,
+              "net15": 0.003203989,
+              "trades": 1088
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 133,
+              "count": 302,
+              "days": 11,
+              "precision": 0.440397351,
+              "net15": 0.002471471,
+              "trades": 302
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 60,
+              "count": 139,
+              "days": 12,
+              "precision": 0.431654676,
+              "net15": 0.003855865,
+              "trades": 136
+            }
+          ]
+        }
+      },
+      "funds": {
+        "full": {
+          "n": 13420,
+          "dates": 112,
+          "from": "2026-06-30",
+          "until": "2026-12-10",
+          "baseRate": 0.476751118,
+          "baseline": {
+            "count": 3015,
+            "hits": 1418,
+            "days": 112,
+            "precision": 0.470315091,
+            "coverage": 0.22466468,
+            "net15": -0.002316179,
+            "net30": -0.003816179,
+            "trades": 2982,
+            "winRate": 0.479208585,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 3,
+            "positiveQuarters": 1
+          },
+          "market": {
+            "count": 897,
+            "hits": 420,
+            "days": 35,
+            "precision": 0.468227425,
+            "coverage": 0.066840537,
+            "net15": -0.008865915,
+            "net30": -0.010365915,
+            "trades": 864,
+            "winRate": 0.449074074,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 3,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 156,
+            "hits": 66,
+            "days": 34,
+            "precision": 0.423076923,
+            "coverage": 0.011624441,
+            "net15": -0.010969504,
+            "net30": -0.012469504,
+            "trades": 152,
+            "winRate": 0.421052632,
+            "skipped": 0,
+            "pending": 4,
+            "quarters": 3,
+            "positiveQuarters": 1
+          },
+          "rejected": {
+            "count": 2859,
+            "hits": 1352,
+            "days": 112,
+            "precision": 0.47289262,
+            "coverage": 0.213040238,
+            "net15": -0.001851406,
+            "net30": -0.003351406,
+            "trades": 2830,
+            "winRate": 0.482332155,
+            "skipped": 0,
+            "pending": 29,
+            "quarters": 3,
+            "positiveQuarters": 1
+          },
+          "interval": {
+            "low": -0.144782526,
+            "high": 0.063074789
+          },
+          "breakdown": [
+            {
+              "quarter": "2026Q2",
+              "baseline": -0.051047701,
+              "sector": -0.043481012,
+              "trades": 5
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.005031526,
+              "sector": -0.011938096,
+              "trades": 130
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": 0.002899423,
+              "sector": 0.005999586,
+              "trades": 17
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 911,
+              "count": 1918,
+              "days": 70,
+              "precision": 0.474973931,
+              "net15": 0.00023609,
+              "trades": 1918
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 317,
+              "count": 709,
+              "days": 24,
+              "precision": 0.447108604,
+              "net15": -0.000534022,
+              "trades": 709
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 168,
+              "count": 360,
+              "days": 35,
+              "precision": 0.466666667,
+              "net15": -0.006247001,
+              "trades": 357
+            },
+            {
+              "reason": "资金未确认",
+              "hits": 186,
+              "count": 381,
+              "days": 34,
+              "precision": 0.488188976,
+              "net15": -0.010598892,
+              "trades": 355
+            }
+          ]
+        },
+        "recent": {
+          "n": 6700,
+          "dates": 56,
+          "from": "2026-09-16",
+          "until": "2026-12-10",
+          "baseRate": 0.470149254,
+          "baseline": {
+            "count": 1430,
+            "hits": 678,
+            "days": 56,
+            "precision": 0.474125874,
+            "coverage": 0.213432836,
+            "net15": 0.001371752,
+            "net30": -0.000128248,
+            "trades": 1397,
+            "winRate": 0.519685039,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "market": {
+            "count": 297,
+            "hits": 144,
+            "days": 12,
+            "precision": 0.484848485,
+            "coverage": 0.044328358,
+            "net15": -0.003965747,
+            "net30": -0.005465747,
+            "trades": 264,
+            "winRate": 0.462121212,
+            "skipped": 0,
+            "pending": 33,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 30,
+            "hits": 15,
+            "days": 12,
+            "precision": 0.5,
+            "coverage": 0.004477612,
+            "net15": -0.005516065,
+            "net30": -0.007016065,
+            "trades": 26,
+            "winRate": 0.307692308,
+            "skipped": 0,
+            "pending": 4,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "rejected": {
+            "count": 1400,
+            "hits": 663,
+            "days": 56,
+            "precision": 0.473571429,
+            "coverage": 0.208955224,
+            "net15": 0.001502375,
+            "net30": 0.000002375,
+            "trades": 1371,
+            "winRate": 0.523705325,
+            "skipped": 0,
+            "pending": 29,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.005308871,
+              "sector": -0.027267851,
+              "trades": 9
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": 0.002899423,
+              "sector": 0.005999586,
+              "trades": 17
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 520,
+              "count": 1088,
+              "days": 42,
+              "precision": 0.477941176,
+              "net15": 0.003203989,
+              "trades": 1088
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 133,
+              "count": 302,
+              "days": 11,
+              "precision": 0.440397351,
+              "net15": 0.002471471,
+              "trades": 302
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 60,
+              "count": 139,
+              "days": 12,
+              "precision": 0.431654676,
+              "net15": 0.003855865,
+              "trades": 136
+            },
+            {
+              "reason": "资金未确认",
+              "hits": 69,
+              "count": 128,
+              "days": 11,
+              "precision": 0.5390625,
+              "net15": -0.013999384,
+              "trades": 102
+            }
+          ]
+        }
+      }
+    },
+    {
+      "h": 3,
+      "omitted": 20,
+      "price": {
+        "full": {
+          "n": 19057,
+          "dates": 473,
+          "from": "2024-12-09",
+          "until": "2026-12-08",
+          "baseRate": 0.47620297,
+          "baseline": {
+            "count": 7969,
+            "hits": 3814,
+            "days": 345,
+            "precision": 0.478604593,
+            "coverage": 0.418166553,
+            "net15": 0.000420828,
+            "net30": -0.001079172,
+            "trades": 7935,
+            "winRate": 0.472715816,
+            "skipped": 6,
+            "pending": 28,
+            "quarters": 9,
+            "positiveQuarters": 3
+          },
+          "market": {
+            "count": 5233,
+            "hits": 2445,
+            "days": 219,
+            "precision": 0.467227212,
+            "coverage": 0.274597261,
+            "net15": 0.000875987,
+            "net30": -0.000624013,
+            "trades": 5200,
+            "winRate": 0.470576923,
+            "skipped": 5,
+            "pending": 28,
+            "quarters": 9,
+            "positiveQuarters": 4
+          },
+          "sector": {
+            "count": 3247,
+            "hits": 1506,
+            "days": 184,
+            "precision": 0.46381275,
+            "coverage": 0.170383586,
+            "net15": -0.000199463,
+            "net30": -0.001699463,
+            "trades": 3222,
+            "winRate": 0.463997517,
+            "skipped": 4,
+            "pending": 21,
+            "quarters": 9,
+            "positiveQuarters": 4
+          },
+          "rejected": {
+            "count": 4722,
+            "hits": 2308,
+            "days": 277,
+            "precision": 0.488775942,
+            "coverage": 0.247782967,
+            "net15": 0.000844884,
+            "net30": -0.000655116,
+            "trades": 4713,
+            "winRate": 0.478676003,
+            "skipped": 2,
+            "pending": 7,
+            "quarters": 9,
+            "positiveQuarters": 3
+          },
+          "interval": {
+            "low": -0.044944155,
+            "high": 0.011798803
+          },
+          "breakdown": [
+            {
+              "quarter": "2024Q4",
+              "baseline": -0.016265188,
+              "sector": 0.007075622,
+              "trades": 51
+            },
+            {
+              "quarter": "2025Q1",
+              "baseline": -0.002937078,
+              "sector": -0.007984377,
+              "trades": 262
+            },
+            {
+              "quarter": "2025Q2",
+              "baseline": 0.003963248,
+              "sector": 0.002582951,
+              "trades": 474
+            },
+            {
+              "quarter": "2025Q3",
+              "baseline": 0.012392676,
+              "sector": 0.013292066,
+              "trades": 759
+            },
+            {
+              "quarter": "2025Q4",
+              "baseline": -0.004876143,
+              "sector": -0.00836557,
+              "trades": 596
+            },
+            {
+              "quarter": "2026Q1",
+              "baseline": -0.004983026,
+              "sector": -0.004737069,
+              "trades": 471
+            },
+            {
+              "quarter": "2026Q2",
+              "baseline": 0.004773065,
+              "sector": 0.004411214,
+              "trades": 352
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.006637349,
+              "sector": -0.017325205,
+              "trades": 227
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.002377211,
+              "sector": -0.020916751,
+              "trades": 30
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 685,
+              "count": 1405,
+              "days": 64,
+              "precision": 0.487544484,
+              "net15": -0.001041542,
+              "trades": 1405
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 864,
+              "count": 1788,
+              "days": 81,
+              "precision": 0.483221477,
+              "net15": -0.000374981,
+              "trades": 1787
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 2,
+              "count": 2,
+              "days": 1,
+              "precision": 1,
+              "net15": 0.10441504,
+              "trades": 2
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 939,
+              "count": 1986,
+              "days": 151,
+              "precision": 0.472809668,
+              "net15": 0.002627807,
+              "trades": 1978
+            }
+          ]
+        },
+        "recent": {
+          "n": 9828,
+          "dates": 237,
+          "from": "2025-12-03",
+          "until": "2026-12-08",
+          "baseRate": 0.455433455,
+          "baseline": {
+            "count": 3643,
+            "hits": 1644,
+            "days": 150,
+            "precision": 0.451276421,
+            "coverage": 0.370675621,
+            "net15": -0.001816267,
+            "net30": -0.003316267,
+            "trades": 3612,
+            "winRate": 0.459302326,
+            "skipped": 3,
+            "pending": 28,
+            "quarters": 5,
+            "positiveQuarters": 2
+          },
+          "market": {
+            "count": 2095,
+            "hits": 918,
+            "days": 87,
+            "precision": 0.438186158,
+            "coverage": 0.213166463,
+            "net15": -0.001580534,
+            "net30": -0.003080534,
+            "trades": 2064,
+            "winRate": 0.45494186,
+            "skipped": 3,
+            "pending": 28,
+            "quarters": 5,
+            "positiveQuarters": 1
+          },
+          "sector": {
+            "count": 1304,
+            "hits": 548,
+            "days": 73,
+            "precision": 0.420245399,
+            "coverage": 0.132682133,
+            "net15": -0.00463732,
+            "net30": -0.00613732,
+            "trades": 1281,
+            "winRate": 0.43637783,
+            "skipped": 2,
+            "pending": 21,
+            "quarters": 5,
+            "positiveQuarters": 1
+          },
+          "rejected": {
+            "count": 2339,
+            "hits": 1096,
+            "days": 124,
+            "precision": 0.468576315,
+            "coverage": 0.237993488,
+            "net15": -0.000265959,
+            "net30": -0.001765959,
+            "trades": 2331,
+            "winRate": 0.471900472,
+            "skipped": 1,
+            "pending": 7,
+            "quarters": 5,
+            "positiveQuarters": 2
+          },
+          "interval": {
+            "low": -0.082720686,
+            "high": 0.010847064
+          },
+          "breakdown": [
+            {
+              "quarter": "2025Q4",
+              "baseline": 0.002000736,
+              "sector": -0.0034909,
+              "trades": 201
+            },
+            {
+              "quarter": "2026Q1",
+              "baseline": -0.004983026,
+              "sector": -0.004737069,
+              "trades": 471
+            },
+            {
+              "quarter": "2026Q2",
+              "baseline": 0.004773065,
+              "sector": 0.004411214,
+              "trades": 352
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.006637349,
+              "sector": -0.017325205,
+              "trades": 227
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.002377211,
+              "sector": -0.020916751,
+              "trades": 30
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 509,
+              "count": 1074,
+              "days": 44,
+              "precision": 0.473929236,
+              "net15": -0.00080374,
+              "trades": 1074
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 353,
+              "count": 851,
+              "days": 34,
+              "precision": 0.41480611,
+              "net15": -0.003490851,
+              "trades": 851
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 370,
+              "count": 791,
+              "days": 61,
+              "precision": 0.467762326,
+              "net15": 0.003420417,
+              "trades": 783
+            }
+          ]
+        }
+      },
+      "matched": {
+        "full": {
+          "n": 4431,
+          "dates": 101,
+          "from": "2026-06-30",
+          "until": "2026-12-08",
+          "baseRate": 0.476641842,
+          "baseline": {
+            "count": 1334,
+            "hits": 614,
+            "days": 60,
+            "precision": 0.460269865,
+            "coverage": 0.301060709,
+            "net15": -0.005081387,
+            "net30": -0.006581387,
+            "trades": 1306,
+            "winRate": 0.484686064,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 413,
+            "hits": 186,
+            "days": 22,
+            "precision": 0.450363196,
+            "coverage": 0.093206951,
+            "net15": -0.011388577,
+            "net30": -0.012888577,
+            "trades": 385,
+            "winRate": 0.464935065,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 278,
+            "hits": 121,
+            "days": 19,
+            "precision": 0.435251799,
+            "coverage": 0.062739788,
+            "net15": -0.017744451,
+            "net30": -0.019244451,
+            "trades": 257,
+            "winRate": 0.435797665,
+            "skipped": 0,
+            "pending": 21,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 1056,
+            "hits": 493,
+            "days": 53,
+            "precision": 0.466856061,
+            "coverage": 0.238320921,
+            "net15": -0.001978997,
+            "net30": -0.003478997,
+            "trades": 1049,
+            "winRate": 0.496663489,
+            "skipped": 0,
+            "pending": 7,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.006637349,
+              "sector": -0.017325205,
+              "trades": 227
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.002377211,
+              "sector": -0.020916751,
+              "trades": 30
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 415,
+              "count": 883,
+              "days": 34,
+              "precision": 0.469988675,
+              "net15": -0.001507456,
+              "trades": 883
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 136,
+              "count": 354,
+              "days": 14,
+              "precision": 0.384180791,
+              "net15": -0.002604068,
+              "trades": 354
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 65,
+              "count": 135,
+              "days": 15,
+              "precision": 0.481481481,
+              "net15": 0.001372826,
+              "trades": 128
+            }
+          ]
+        },
+        "recent": {
+          "n": 2394,
+          "dates": 51,
+          "from": "2026-09-08",
+          "until": "2026-12-08",
+          "baseRate": 0.459899749,
+          "baseline": {
+            "count": 680,
+            "hits": 306,
+            "days": 26,
+            "precision": 0.45,
+            "coverage": 0.284043442,
+            "net15": -0.003529768,
+            "net30": -0.005029768,
+            "trades": 652,
+            "winRate": 0.483128834,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 85,
+            "hits": 39,
+            "days": 3,
+            "precision": 0.458823529,
+            "coverage": 0.03550543,
+            "net15": -0.00807775,
+            "net30": -0.00957775,
+            "trades": 57,
+            "winRate": 0.473684211,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 1,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 51,
+            "hits": 23,
+            "days": 3,
+            "precision": 0.450980392,
+            "coverage": 0.021303258,
+            "net15": -0.020916751,
+            "net30": -0.022416751,
+            "trades": 30,
+            "winRate": 0.4,
+            "skipped": 0,
+            "pending": 21,
+            "quarters": 1,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 629,
+            "hits": 283,
+            "days": 26,
+            "precision": 0.449920509,
+            "coverage": 0.262740184,
+            "net15": -0.002691168,
+            "net30": -0.004191168,
+            "trades": 622,
+            "winRate": 0.487138264,
+            "skipped": 0,
+            "pending": 7,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.006671311,
+              "sector": null,
+              "trades": 0
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.002377211,
+              "sector": -0.020916751,
+              "trades": 30
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 256,
+              "count": 562,
+              "days": 22,
+              "precision": 0.455516014,
+              "net15": -0.001892994,
+              "trades": 562
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 83,
+              "count": 219,
+              "days": 8,
+              "precision": 0.378995434,
+              "net15": -0.001794172,
+              "trades": 219
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 16,
+              "count": 34,
+              "days": 3,
+              "precision": 0.470588235,
+              "net15": 0.006187807,
+              "trades": 27
+            }
+          ]
+        }
+      },
+      "funds": {
+        "full": {
+          "n": 4431,
+          "dates": 101,
+          "from": "2026-06-30",
+          "until": "2026-12-08",
+          "baseRate": 0.476641842,
+          "baseline": {
+            "count": 1334,
+            "hits": 614,
+            "days": 60,
+            "precision": 0.460269865,
+            "coverage": 0.301060709,
+            "net15": -0.005081387,
+            "net30": -0.006581387,
+            "trades": 1306,
+            "winRate": 0.484686064,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 413,
+            "hits": 186,
+            "days": 22,
+            "precision": 0.450363196,
+            "coverage": 0.093206951,
+            "net15": -0.011388577,
+            "net30": -0.012888577,
+            "trades": 385,
+            "winRate": 0.464935065,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 94,
+            "hits": 33,
+            "days": 13,
+            "precision": 0.35106383,
+            "coverage": 0.021214173,
+            "net15": -0.033185421,
+            "net30": -0.034685421,
+            "trades": 90,
+            "winRate": 0.344444444,
+            "skipped": 0,
+            "pending": 4,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "rejected": {
+            "count": 1240,
+            "hits": 581,
+            "days": 59,
+            "precision": 0.468548387,
+            "coverage": 0.279846536,
+            "net15": -0.003001319,
+            "net30": -0.004501319,
+            "trades": 1216,
+            "winRate": 0.495065789,
+            "skipped": 0,
+            "pending": 24,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.006637349,
+              "sector": -0.034929812,
+              "trades": 87
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.002377211,
+              "sector": 0.017401932,
+              "trades": 3
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 415,
+              "count": 883,
+              "days": 34,
+              "precision": 0.469988675,
+              "net15": -0.001507456,
+              "trades": 883
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 136,
+              "count": 354,
+              "days": 14,
+              "precision": 0.384180791,
+              "net15": -0.002604068,
+              "trades": 354
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 65,
+              "count": 135,
+              "days": 15,
+              "precision": 0.481481481,
+              "net15": 0.001372826,
+              "trades": 128
+            },
+            {
+              "reason": "资金未确认",
+              "hits": 88,
+              "count": 184,
+              "days": 18,
+              "precision": 0.47826087,
+              "net15": -0.009422971,
+              "trades": 167
+            }
+          ]
+        },
+        "recent": {
+          "n": 2394,
+          "dates": 51,
+          "from": "2026-09-08",
+          "until": "2026-12-08",
+          "baseRate": 0.459899749,
+          "baseline": {
+            "count": 680,
+            "hits": 306,
+            "days": 26,
+            "precision": 0.45,
+            "coverage": 0.284043442,
+            "net15": -0.003529768,
+            "net30": -0.005029768,
+            "trades": 652,
+            "winRate": 0.483128834,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 85,
+            "hits": 39,
+            "days": 3,
+            "precision": 0.458823529,
+            "coverage": 0.03550543,
+            "net15": -0.00807775,
+            "net30": -0.00957775,
+            "trades": 57,
+            "winRate": 0.473684211,
+            "skipped": 0,
+            "pending": 28,
+            "quarters": 1,
+            "positiveQuarters": 0
+          },
+          "sector": {
+            "count": 7,
+            "hits": 5,
+            "days": 3,
+            "precision": 0.714285714,
+            "coverage": 0.002923977,
+            "net15": 0.017401932,
+            "net30": 0.015901932,
+            "trades": 3,
+            "winRate": 1,
+            "skipped": 0,
+            "pending": 4,
+            "quarters": 1,
+            "positiveQuarters": 1
+          },
+          "rejected": {
+            "count": 673,
+            "hits": 301,
+            "days": 26,
+            "precision": 0.447251114,
+            "coverage": 0.281119465,
+            "net15": -0.003626525,
+            "net30": -0.005126525,
+            "trades": 649,
+            "winRate": 0.480739599,
+            "skipped": 0,
+            "pending": 24,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.006671311,
+              "sector": null,
+              "trades": 0
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.002377211,
+              "sector": 0.017401932,
+              "trades": 3
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 256,
+              "count": 562,
+              "days": 22,
+              "precision": 0.455516014,
+              "net15": -0.001892994,
+              "trades": 562
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 83,
+              "count": 219,
+              "days": 8,
+              "precision": 0.378995434,
+              "net15": -0.001794172,
+              "trades": 219
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 16,
+              "count": 34,
+              "days": 3,
+              "precision": 0.470588235,
+              "net15": 0.006187807,
+              "trades": 27
+            },
+            {
+              "reason": "资金未确认",
+              "hits": 18,
+              "count": 44,
+              "days": 3,
+              "precision": 0.409090909,
+              "net15": -0.025174382,
+              "trades": 27
+            }
+          ]
+        }
+      }
+    },
+    {
+      "h": 5,
+      "omitted": 12,
+      "price": {
+        "full": {
+          "n": 11385,
+          "dates": 228,
+          "from": "2024-12-11",
+          "until": "2026-12-04",
+          "baseRate": 0.477646025,
+          "baseline": {
+            "count": 4915,
+            "hits": 2349,
+            "days": 160,
+            "precision": 0.47792472,
+            "coverage": 0.431708388,
+            "net15": 0.000301762,
+            "net30": -0.001198238,
+            "trades": 4876,
+            "winRate": 0.476825267,
+            "skipped": 1,
+            "pending": 38,
+            "quarters": 9,
+            "positiveQuarters": 2
+          },
+          "market": {
+            "count": 3206,
+            "hits": 1534,
+            "days": 100,
+            "precision": 0.478477854,
+            "coverage": 0.281598595,
+            "net15": 0.000734432,
+            "net30": -0.000765568,
+            "trades": 3167,
+            "winRate": 0.473634354,
+            "skipped": 1,
+            "pending": 38,
+            "quarters": 9,
+            "positiveQuarters": 3
+          },
+          "sector": {
+            "count": 2050,
+            "hits": 968,
+            "days": 90,
+            "precision": 0.472195122,
+            "coverage": 0.180061484,
+            "net15": -0.00031974,
+            "net30": -0.00181974,
+            "trades": 2018,
+            "winRate": 0.470763132,
+            "skipped": 1,
+            "pending": 31,
+            "quarters": 9,
+            "positiveQuarters": 3
+          },
+          "rejected": {
+            "count": 2865,
+            "hits": 1381,
+            "days": 137,
+            "precision": 0.482024433,
+            "coverage": 0.251646904,
+            "net15": 0.000740597,
+            "net30": -0.000759403,
+            "trades": 2858,
+            "winRate": 0.481105668,
+            "skipped": 0,
+            "pending": 7,
+            "quarters": 9,
+            "positiveQuarters": 3
+          },
+          "interval": {
+            "low": -0.050213115,
+            "high": 0.028672605
+          },
+          "breakdown": [
+            {
+              "quarter": "2024Q4",
+              "baseline": -0.057511484,
+              "sector": -0.063937348,
+              "trades": 41
+            },
+            {
+              "quarter": "2025Q1",
+              "baseline": -0.009219029,
+              "sector": -0.02373519,
+              "trades": 144
+            },
+            {
+              "quarter": "2025Q2",
+              "baseline": 0.007713808,
+              "sector": 0.003814105,
+              "trades": 184
+            },
+            {
+              "quarter": "2025Q3",
+              "baseline": 0.019529962,
+              "sector": 0.018815558,
+              "trades": 487
+            },
+            {
+              "quarter": "2025Q4",
+              "baseline": -0.003232246,
+              "sector": -0.000520252,
+              "trades": 424
+            },
+            {
+              "quarter": "2026Q1",
+              "baseline": -0.003566583,
+              "sector": -0.001582277,
+              "trades": 320
+            },
+            {
+              "quarter": "2026Q2",
+              "baseline": -0.003486548,
+              "sector": 0.001904246,
+              "trades": 304
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.012807973,
+              "sector": -0.037352368,
+              "trades": 108
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.001044023,
+              "sector": -0.048138166,
+              "trades": 6
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 426,
+              "count": 884,
+              "days": 29,
+              "precision": 0.481900452,
+              "net15": 0.000751633,
+              "trades": 884
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 514,
+              "count": 1118,
+              "days": 41,
+              "precision": 0.459749553,
+              "net15": -0.002448642,
+              "trades": 1118
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 42,
+              "count": 46,
+              "days": 1,
+              "precision": 0.913043478,
+              "net15": 0.04518377,
+              "trades": 46
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 566,
+              "count": 1156,
+              "days": 77,
+              "precision": 0.489619377,
+              "net15": 0.002585884,
+              "trades": 1149
+            }
+          ]
+        },
+        "recent": {
+          "n": 6833,
+          "dates": 114,
+          "from": "2025-09-29",
+          "until": "2026-12-04",
+          "baseRate": 0.450753695,
+          "baseline": {
+            "count": 2803,
+            "hits": 1268,
+            "days": 83,
+            "precision": 0.452372458,
+            "coverage": 0.410215132,
+            "net15": -0.005085977,
+            "net30": -0.006585977,
+            "trades": 2765,
+            "winRate": 0.449909584,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 6,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 1865,
+            "hits": 876,
+            "days": 48,
+            "precision": 0.469705094,
+            "coverage": 0.272940143,
+            "net15": -0.004354403,
+            "net30": -0.005854403,
+            "trades": 1827,
+            "winRate": 0.450465244,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 6,
+            "positiveQuarters": 1
+          },
+          "sector": {
+            "count": 1194,
+            "hits": 588,
+            "days": 43,
+            "precision": 0.492462312,
+            "coverage": 0.174740231,
+            "net15": -0.003925393,
+            "net30": -0.005425393,
+            "trades": 1163,
+            "winRate": 0.47033534,
+            "skipped": 0,
+            "pending": 31,
+            "quarters": 6,
+            "positiveQuarters": 1
+          },
+          "rejected": {
+            "count": 1609,
+            "hits": 680,
+            "days": 77,
+            "precision": 0.422622747,
+            "coverage": 0.235474901,
+            "net15": -0.005928523,
+            "net30": -0.007428523,
+            "trades": 1602,
+            "winRate": 0.435081149,
+            "skipped": 0,
+            "pending": 7,
+            "quarters": 6,
+            "positiveQuarters": 1
+          },
+          "interval": {
+            "low": 0.0105949,
+            "high": 0.058515708
+          },
+          "breakdown": [
+            {
+              "quarter": "2025Q3",
+              "baseline": -0.07488291,
+              "sector": -0.094322919,
+              "trades": 1
+            },
+            {
+              "quarter": "2025Q4",
+              "baseline": -0.003232246,
+              "sector": -0.000520252,
+              "trades": 424
+            },
+            {
+              "quarter": "2026Q1",
+              "baseline": -0.003566583,
+              "sector": -0.001582277,
+              "trades": 320
+            },
+            {
+              "quarter": "2026Q2",
+              "baseline": -0.003486548,
+              "sector": 0.001904246,
+              "trades": 304
+            },
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.012807973,
+              "sector": -0.037352368,
+              "trades": 108
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.001044023,
+              "sector": -0.048138166,
+              "trades": 6
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 311,
+              "count": 693,
+              "days": 21,
+              "precision": 0.448773449,
+              "net15": -0.00326729,
+              "trades": 693
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 194,
+              "count": 512,
+              "days": 22,
+              "precision": 0.37890625,
+              "net15": -0.009290794,
+              "trades": 512
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 288,
+              "count": 671,
+              "days": 42,
+              "precision": 0.429210134,
+              "net15": -0.005105817,
+              "trades": 664
+            }
+          ]
+        }
+      },
+      "matched": {
+        "full": {
+          "n": 2633,
+          "dates": 43,
+          "from": "2026-07-02",
+          "until": "2026-12-04",
+          "baseRate": 0.483099126,
+          "baseline": {
+            "count": 837,
+            "hits": 388,
+            "days": 26,
+            "precision": 0.463560335,
+            "coverage": 0.31788834,
+            "net15": -0.008935734,
+            "net30": -0.010435734,
+            "trades": 799,
+            "winRate": 0.489361702,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 221,
+            "hits": 109,
+            "days": 6,
+            "precision": 0.49321267,
+            "coverage": 0.083934675,
+            "net15": -0.022447761,
+            "net30": -0.023947761,
+            "trades": 183,
+            "winRate": 0.475409836,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "sector": {
+            "count": 145,
+            "hits": 67,
+            "days": 6,
+            "precision": 0.462068966,
+            "coverage": 0.055070262,
+            "net15": -0.037920042,
+            "net30": -0.039420042,
+            "trades": 114,
+            "winRate": 0.438596491,
+            "skipped": 0,
+            "pending": 31,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 692,
+            "hits": 321,
+            "days": 26,
+            "precision": 0.463872832,
+            "coverage": 0.262818078,
+            "net15": -0.004112069,
+            "net30": -0.005612069,
+            "trades": 685,
+            "winRate": 0.497810219,
+            "skipped": 0,
+            "pending": 7,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.012807973,
+              "sector": -0.037352368,
+              "trades": 108
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.001044023,
+              "sector": -0.048138166,
+              "trades": 6
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 257,
+              "count": 569,
+              "days": 18,
+              "precision": 0.451669596,
+              "net15": -0.004826248,
+              "trades": 569
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 81,
+              "count": 190,
+              "days": 7,
+              "precision": 0.426315789,
+              "net15": -0.0088493,
+              "trades": 190
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 42,
+              "count": 76,
+              "days": 6,
+              "precision": 0.552631579,
+              "net15": 0.003115137,
+              "trades": 69
+            }
+          ]
+        },
+        "recent": {
+          "n": 1316,
+          "dates": 22,
+          "from": "2026-09-11",
+          "until": "2026-12-04",
+          "baseRate": 0.500759878,
+          "baseline": {
+            "count": 371,
+            "hits": 169,
+            "days": 11,
+            "precision": 0.455525606,
+            "coverage": 0.281914894,
+            "net15": -0.00288874,
+            "net30": -0.00438874,
+            "trades": 333,
+            "winRate": 0.561561562,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 63,
+            "hits": 28,
+            "days": 2,
+            "precision": 0.444444444,
+            "coverage": 0.04787234,
+            "net15": 0.007421119,
+            "net30": 0.005921119,
+            "trades": 25,
+            "winRate": 0.64,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 1,
+            "positiveQuarters": 1
+          },
+          "sector": {
+            "count": 37,
+            "hits": 14,
+            "days": 2,
+            "precision": 0.378378378,
+            "coverage": 0.028115502,
+            "net15": -0.048138166,
+            "net30": -0.049638166,
+            "trades": 6,
+            "winRate": 0.166666667,
+            "skipped": 0,
+            "pending": 31,
+            "quarters": 1,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 334,
+            "hits": 155,
+            "days": 11,
+            "precision": 0.464071856,
+            "coverage": 0.253799392,
+            "net15": -0.002058476,
+            "net30": -0.003558476,
+            "trades": 327,
+            "winRate": 0.568807339,
+            "skipped": 0,
+            "pending": 7,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.009819605,
+              "sector": null,
+              "trades": 0
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.001044023,
+              "sector": -0.048138166,
+              "trades": 6
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 141,
+              "count": 308,
+              "days": 9,
+              "precision": 0.457792208,
+              "net15": -0.00372558,
+              "trades": 308
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 37,
+              "count": 70,
+              "days": 2,
+              "precision": 0.528571429,
+              "net15": -0.009819605,
+              "trades": 70
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 14,
+              "count": 26,
+              "days": 2,
+              "precision": 0.538461538,
+              "net15": 0.024966157,
+              "trades": 19
+            }
+          ]
+        }
+      },
+      "funds": {
+        "full": {
+          "n": 2633,
+          "dates": 43,
+          "from": "2026-07-02",
+          "until": "2026-12-04",
+          "baseRate": 0.483099126,
+          "baseline": {
+            "count": 837,
+            "hits": 388,
+            "days": 26,
+            "precision": 0.463560335,
+            "coverage": 0.31788834,
+            "net15": -0.008935734,
+            "net30": -0.010435734,
+            "trades": 799,
+            "winRate": 0.489361702,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 221,
+            "hits": 109,
+            "days": 6,
+            "precision": 0.49321267,
+            "coverage": 0.083934675,
+            "net15": -0.022447761,
+            "net30": -0.023947761,
+            "trades": 183,
+            "winRate": 0.475409836,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 2,
+            "positiveQuarters": 1
+          },
+          "sector": {
+            "count": 56,
+            "hits": 17,
+            "days": 6,
+            "precision": 0.303571429,
+            "coverage": 0.021268515,
+            "net15": -0.080639087,
+            "net30": -0.082139087,
+            "trades": 50,
+            "winRate": 0.26,
+            "skipped": 0,
+            "pending": 6,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 781,
+            "hits": 371,
+            "days": 26,
+            "precision": 0.47503201,
+            "coverage": 0.296619825,
+            "net15": -0.004149129,
+            "net30": -0.005649129,
+            "trades": 749,
+            "winRate": 0.504672897,
+            "skipped": 0,
+            "pending": 32,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.012807973,
+              "sector": -0.085357729,
+              "trades": 46
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.001044023,
+              "sector": -0.026374705,
+              "trades": 4
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 257,
+              "count": 569,
+              "days": 18,
+              "precision": 0.451669596,
+              "net15": -0.004826248,
+              "trades": 569
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 81,
+              "count": 190,
+              "days": 7,
+              "precision": 0.426315789,
+              "net15": -0.0088493,
+              "trades": 190
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 42,
+              "count": 76,
+              "days": 6,
+              "precision": 0.552631579,
+              "net15": 0.003115137,
+              "trades": 69
+            },
+            {
+              "reason": "资金未确认",
+              "hits": 50,
+              "count": 89,
+              "days": 6,
+              "precision": 0.561797753,
+              "net15": -0.004545788,
+              "trades": 64
+            }
+          ]
+        },
+        "recent": {
+          "n": 1316,
+          "dates": 22,
+          "from": "2026-09-11",
+          "until": "2026-12-04",
+          "baseRate": 0.500759878,
+          "baseline": {
+            "count": 371,
+            "hits": 169,
+            "days": 11,
+            "precision": 0.455525606,
+            "coverage": 0.281914894,
+            "net15": -0.00288874,
+            "net30": -0.00438874,
+            "trades": 333,
+            "winRate": 0.561561562,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "market": {
+            "count": 63,
+            "hits": 28,
+            "days": 2,
+            "precision": 0.444444444,
+            "coverage": 0.04787234,
+            "net15": 0.007421119,
+            "net30": 0.005921119,
+            "trades": 25,
+            "winRate": 0.64,
+            "skipped": 0,
+            "pending": 38,
+            "quarters": 1,
+            "positiveQuarters": 1
+          },
+          "sector": {
+            "count": 10,
+            "hits": 4,
+            "days": 2,
+            "precision": 0.4,
+            "coverage": 0.007598784,
+            "net15": -0.026374705,
+            "net30": -0.027874705,
+            "trades": 4,
+            "winRate": 0.25,
+            "skipped": 0,
+            "pending": 6,
+            "quarters": 1,
+            "positiveQuarters": 0
+          },
+          "rejected": {
+            "count": 361,
+            "hits": 165,
+            "days": 11,
+            "precision": 0.457063712,
+            "coverage": 0.274316109,
+            "net15": -0.002603197,
+            "net30": -0.004103197,
+            "trades": 329,
+            "winRate": 0.565349544,
+            "skipped": 0,
+            "pending": 32,
+            "quarters": 2,
+            "positiveQuarters": 0
+          },
+          "interval": null,
+          "breakdown": [
+            {
+              "quarter": "2026Q3",
+              "baseline": -0.009819605,
+              "sector": null,
+              "trades": 0
+            },
+            {
+              "quarter": "2026Q4",
+              "baseline": -0.001044023,
+              "sector": -0.026374705,
+              "trades": 4
+            }
+          ],
+          "exclusions": [
+            {
+              "reason": "沪深 300 趋势偏弱",
+              "hits": 141,
+              "count": 308,
+              "days": 9,
+              "precision": 0.457792208,
+              "net15": -0.00372558,
+              "trades": 308
+            },
+            {
+              "reason": "上涨和放量上涨的股票都偏少",
+              "hits": 37,
+              "count": 70,
+              "days": 2,
+              "precision": 0.528571429,
+              "net15": -0.009819605,
+              "trades": 70
+            },
+            {
+              "reason": "样本中接近跌停的股票偏多",
+              "hits": 0,
+              "count": 0,
+              "days": 0,
+              "precision": null,
+              "net15": null,
+              "trades": 0
+            },
+            {
+              "reason": "行业未通过",
+              "hits": 14,
+              "count": 26,
+              "days": 2,
+              "precision": 0.538461538,
+              "net15": 0.024966157,
+              "trades": 19
+            },
+            {
+              "reason": "资金未确认",
+              "hits": 10,
+              "count": 27,
+              "days": 2,
+              "precision": 0.37037037,
+              "net15": -0.091665088,
+              "trades": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

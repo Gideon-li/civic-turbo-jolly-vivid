@@ -83,6 +83,7 @@ function ForecastRankingPage() {
             仅看通过双条件筛选的 A 股
           </label>
           <Link to="/calibration" search={{view:"ranking",days:horizon}} className="py-2 text-steel hover:underline">120 只沪深股 · 校准排名 →</Link>
+          <Link to="/timing" search={{view:"signals",days:horizon}} className="py-2 text-steel hover:underline">市场择时与资金确认 →</Link>
           <Link to="/market-study" search={{view:"signals",days:horizon}} className="py-2 text-steel hover:underline">市场实验与各模型概率 →</Link>
         </div>
         {screen && <p className="text-xs leading-relaxed text-muted">现用模型 ≥ 55% 且市场环境候选 ≥ 50%。按同日同一现用概率匹配，港股和缺少对照的股票不参与筛选。筛选未证明能稳定提高命中率。</p>}
