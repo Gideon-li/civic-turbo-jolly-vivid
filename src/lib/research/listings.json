@@ -1,0 +1,722 @@
+{
+  "sh600009": {
+    "listingDate": "1998-02-18",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600011": {
+    "listingDate": "2001-12-06",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600019": {
+    "listingDate": "2000-12-12",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600025": {
+    "listingDate": "2017-12-15",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600028": {
+    "listingDate": "2001-08-08",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600029": {
+    "listingDate": "2003-07-25",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600030": {
+    "listingDate": "2003-01-06",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600031": {
+    "listingDate": "2003-07-03",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600036": {
+    "listingDate": "2002-04-09",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600048": {
+    "listingDate": "2006-07-31",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600104": {
+    "listingDate": "1997-11-25",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600150": {
+    "listingDate": "1998-05-20",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600188": {
+    "listingDate": "1998-07-01",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600276": {
+    "listingDate": "2000-10-18",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600309": {
+    "listingDate": "2001-01-05",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600362": {
+    "listingDate": "2002-01-11",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600383": {
+    "listingDate": "2001-04-12",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600406": {
+    "listingDate": "2003-10-16",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600519": {
+    "listingDate": "2001-08-27",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600570": {
+    "listingDate": "2003-12-16",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600585": {
+    "listingDate": "2002-02-07",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600600": {
+    "listingDate": "1993-08-27",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600690": {
+    "listingDate": "1993-11-19",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600809": {
+    "listingDate": "1994-01-06",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600887": {
+    "listingDate": "1996-03-12",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600900": {
+    "listingDate": "2003-11-18",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600938": {
+    "listingDate": "2022-04-21",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600941": {
+    "listingDate": "2022-01-05",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh600989": {
+    "listingDate": "2019-05-16",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601006": {
+    "listingDate": "2006-08-01",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601012": {
+    "listingDate": "2012-04-11",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601088": {
+    "listingDate": "2007-10-09",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601127": {
+    "listingDate": "2016-06-15",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601166": {
+    "listingDate": "2007-02-05",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601225": {
+    "listingDate": "2014-01-28",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601288": {
+    "listingDate": "2010-07-15",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601318": {
+    "listingDate": "2007-03-01",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601398": {
+    "listingDate": "2006-10-27",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601600": {
+    "listingDate": "2007-04-30",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601628": {
+    "listingDate": "2007-01-09",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601633": {
+    "listingDate": "2011-09-28",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601688": {
+    "listingDate": "2010-02-26",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601728": {
+    "listingDate": "2021-08-20",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601857": {
+    "listingDate": "2007-11-05",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601898": {
+    "listingDate": "2008-02-01",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601899": {
+    "listingDate": "2008-04-25",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601919": {
+    "listingDate": "2007-06-26",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601939": {
+    "listingDate": "2007-09-25",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh601985": {
+    "listingDate": "2015-06-10",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh603259": {
+    "listingDate": "2018-05-08",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh603288": {
+    "listingDate": "2014-02-11",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688008": {
+    "listingDate": "2019-07-22",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688012": {
+    "listingDate": "2019-07-22",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688017": {
+    "listingDate": "2020-08-28",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688041": {
+    "listingDate": "2022-08-12",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688099": {
+    "listingDate": "2019-08-08",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688111": {
+    "listingDate": "2019-11-18",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688169": {
+    "listingDate": "2020-02-21",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688180": {
+    "listingDate": "2020-07-15",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688235": {
+    "listingDate": "2021-12-15",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688256": {
+    "listingDate": "2020-07-20",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688271": {
+    "listingDate": "2022-08-22",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688396": {
+    "listingDate": "2020-02-27",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688561": {
+    "listingDate": "2020-07-22",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688599": {
+    "listingDate": "2020-06-10",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688696": {
+    "listingDate": "2021-03-03",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sh688981": {
+    "listingDate": "2020-07-16",
+    "listingTime": "09:30",
+    "city": "上海",
+    "timeEstimated": true
+  },
+  "sz000001": {
+    "listingDate": "1991-04-03",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000002": {
+    "listingDate": "1991-01-29",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000063": {
+    "listingDate": "1997-11-18",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000157": {
+    "listingDate": "2000-10-12",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000333": {
+    "listingDate": "2013-09-18",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000425": {
+    "listingDate": "1996-08-28",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000568": {
+    "listingDate": "1994-05-09",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000625": {
+    "listingDate": "1997-06-10",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000651": {
+    "listingDate": "1996-11-18",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000708": {
+    "listingDate": "1997-03-26",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000725": {
+    "listingDate": "2001-01-12",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000776": {
+    "listingDate": "1997-06-11",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000786": {
+    "listingDate": "1997-06-06",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000858": {
+    "listingDate": "1998-04-27",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000876": {
+    "listingDate": "1998-03-11",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000932": {
+    "listingDate": "1999-08-03",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz000977": {
+    "listingDate": "2000-06-08",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz001979": {
+    "listingDate": "2015-12-30",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002027": {
+    "listingDate": "2004-08-04",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002032": {
+    "listingDate": "2004-08-17",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002129": {
+    "listingDate": "2007-04-20",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002230": {
+    "listingDate": "2008-05-12",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002271": {
+    "listingDate": "2008-09-10",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002311": {
+    "listingDate": "2009-11-27",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002352": {
+    "listingDate": "2010-02-05",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002371": {
+    "listingDate": "2010-03-16",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002415": {
+    "listingDate": "2010-05-28",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002460": {
+    "listingDate": "2010-08-10",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002475": {
+    "listingDate": "2010-09-15",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002594": {
+    "listingDate": "2011-06-30",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002601": {
+    "listingDate": "2011-07-15",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz002714": {
+    "listingDate": "2014-01-28",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz003816": {
+    "listingDate": "2019-08-26",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300014": {
+    "listingDate": "2009-10-30",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300015": {
+    "listingDate": "2009-10-30",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300033": {
+    "listingDate": "2009-12-25",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300059": {
+    "listingDate": "2010-03-19",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300073": {
+    "listingDate": "2010-04-27",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300124": {
+    "listingDate": "2010-09-28",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300251": {
+    "listingDate": "2011-08-03",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300274": {
+    "listingDate": "2011-11-02",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300308": {
+    "listingDate": "2012-04-10",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300347": {
+    "listingDate": "2012-08-17",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300394": {
+    "listingDate": "2015-02-17",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300413": {
+    "listingDate": "2015-01-21",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300428": {
+    "listingDate": "2015-03-19",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300432": {
+    "listingDate": "2015-03-19",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300450": {
+    "listingDate": "2015-05-18",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300454": {
+    "listingDate": "2018-05-16",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300498": {
+    "listingDate": "2015-11-02",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300502": {
+    "listingDate": "2016-03-03",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300750": {
+    "listingDate": "2018-06-11",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  },
+  "sz300760": {
+    "listingDate": "2018-10-16",
+    "listingTime": "09:30",
+    "city": "深圳",
+    "timeEstimated": true
+  }
+}

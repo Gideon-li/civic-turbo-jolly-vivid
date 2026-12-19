@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Noto Sans SC", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Noto Serif SC", "Noto Sans SC", serif;
+  --font-sans: "Noto Sans SC", "IBM Plex Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Noto Serif SC", "Songti SC", "STZhongsong", "Noto Sans SC", "Microsoft YaHei", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --color-bg: #090b0e;

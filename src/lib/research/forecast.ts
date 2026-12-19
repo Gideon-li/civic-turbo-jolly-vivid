@@ -159,7 +159,7 @@ function metricsOf(history: ValidationPoint[]): ForecastMetrics {
   };
 }
 
-function forecastHorizon(bars: Bar[], horizon: ForecastHorizon): HorizonForecast {
+function forecastHorizon(bars: Bar[], horizon: ForecastHorizon, daily?: number[]): HorizonForecast {
   const out = emptyHorizon(horizon, bars);
   const issued = new Map<number, Issued>();
   const training: Matured[] = [];
@@ -196,6 +196,7 @@ function forecastHorizon(bars: Bar[], horizon: ForecastHorizon): HorizonForecast
     const upperReturn = ready ? Math.max(-0.999, expectedReturn + scale * quantile(residuals, 0.9)) : null;
     // Symmetric pseudo-observations shrink the empirical tail frequency toward 50%.
     const upProbability = ready ? (residuals.filter((r) => r > -expectedReturn / scale).length + 5) / (residuals.length + 10) : null;
+    if (daily && upProbability !== null) daily[t] = upProbability;
     latest = { index: t, experts, scale, expectedReturn, lowerReturn, upperReturn, upProbability,
       majorityUp: training.filter((row) => row.actual > 0).length >= training.length / 2,
       weights, trainingSamples: training.length, ready };
@@ -331,7 +332,7 @@ function directionShare(scores: { base: number; classifier: number; up: boolean 
   return best;
 }
 
-function adaptiveDirection(base: HorizonForecast, bars: Bar[], rows: number[][]): HorizonForecast {
+function adaptiveDirection(base: HorizonForecast, bars: Bar[], rows: number[][], daily?: number[]): HorizonForecast {
   if (bars.length <= WARMUP) return { ...base, directionMix: 0 };
   const h = base.horizon;
   const coefficients = rows[WARMUP].map(() => 0);
@@ -366,10 +367,23 @@ function adaptiveDirection(base: HorizonForecast, bars: Bar[], rows: number[][])
       issued.delete(t - h);
     }
     issued.set(t, { probability: probability(rows[t]), share });
+    if (daily && daily[t] !== undefined) daily[t] = blend(daily[t], issued.get(t)!.probability, share);
   }
   const current = issued.get(bars.length - 1)!;
   return { ...base, history, metrics: metricsOf(history), directionMix: base.upProbability === null ? 0 : share,
     upProbability: base.upProbability === null ? null : blend(base.upProbability, current.probability, share) };
+}
+
+// Capture the probability actually available at every close, including between
+// non-overlapping validation points. The official training cadence is unchanged.
+export function contestBaseline(bars: Bar[], marketBars: Bar[]) {
+  const features = directionFeatures(bars, marketBars, []);
+  return HORIZONS.map(h => {
+    const daily: number[] = [];
+    const base = forecastHorizon(bars, h, daily);
+    adaptiveDirection(base, bars, features, daily);
+    return { h, daily };
+  });
 }
 
 /** Compute the original and adaptive models on exactly the same dates, sharing
