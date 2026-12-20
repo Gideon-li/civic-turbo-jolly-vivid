@@ -35,7 +35,7 @@ function validScores(scores: number[]) {
 
 /** Same circular block design as calibration-uncertainty. Resample dates, never
  * individual stocks. Pool the observed denominators separately in each draw. */
-function pairedInterval(model: Counts[], dynamic: Counts[]) {
+export function pairedInterval(model: Counts[], dynamic: Counts[]) {
   const periods = model.length;
   if (periods < 60 || model.filter(c => c.n).length < 20 || dynamic.filter(c => c.n).length < 20)
     return null;
@@ -100,7 +100,7 @@ function topStats(ranked: Sample[][], size: number, bars: Map<string, Bar[]>, h:
 
 /** All inputs share a horizon and have reached their calendar target.
  * Rank probabilities before consulting the labels, even when all are below 50%. */
-export function measure(rows: Sample[], bars: Map<string, Bar[]>, h: Period) {
+export function measure(rows: Sample[], bars: Map<string, Bar[]>, h: Period, reference = DYNAMIC) {
   const grouped = new Map<string, Sample[]>();
   const seen = new Set<string>();
   let n = 0, rises = 0;
@@ -141,6 +141,6 @@ export function measure(rows: Sample[], bars: Map<string, Bar[]>, h: Period) {
   return {
     from: dates[0] ?? "", to: dates.at(-1) ?? "", dates: dates.length, n,
     baseRate: ratio(rises, n), models,
-    intervals: topDays.map(days => pairedInterval(days, topDays[DYNAMIC])),
+    intervals: topDays.map(days => pairedInterval(days, topDays[reference])),
   };
 }

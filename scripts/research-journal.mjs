@@ -137,8 +137,10 @@ const validResult = n => Number.isFinite(n) && n > -1;
 const confirmed = (entry, date) => validDate(entry?.date) && entry.date > date && text(entry.source) &&
   Date.parse(entry.confirmedAt) >= at(entry.date, "17:15");
 
-function settle(dir, batch, days, months, intraday, now) {
-  const file = join(dir, id(batch) + ".outcomes.json");
+const outcomeFile = (dir, batch) => join(dir, id(batch) + ".outcomes.json");
+
+export function loadOutcomes(dir, batch) {
+  const file = outcomeFile(dir, batch);
   const saved = existsSync(file) ? read(file) : {};
   const issued = new Set(batch.signals.map(s => s.symbol));
   for (const [symbol, { price, slots: result }] of Object.entries(saved)) {
@@ -150,10 +152,15 @@ function settle(dir, batch, days, months, intraday, now) {
       throw Error("个股结算记录异常 " + id(batch));
     }
   }
+  return saved;
+}
+
+function settle(dir, batch, days, months, intraday, now) {
+  const saved = loadOutcomes(dir, batch);
   const dates = calendar(batch, days, months, now.getTime());
   if (!dates) return saved;
   let changed = false;
-  for (const { symbol, slots: calls } of batch.signals) {
+  for (const { symbol, slots: calls = [] } of batch.signals) {
     const prior = saved[symbol] ?? {};
     if (!prior.price) {
       const price = priceOutcome(batch.h, symbol, dates, days, months, now.toISOString());
@@ -167,12 +174,17 @@ function settle(dir, batch, days, months, intraday, now) {
     if (prior.price || prior.slots) saved[symbol] = prior;
   }
   if (changed) {
+    const file = outcomeFile(dir, batch);
     const tmp = file + "." + randomUUID() + ".tmp";
     writeFileSync(tmp, JSON.stringify(saved), { flag: "wx", mode: 0o600 });
     renameSync(tmp, file);
   }
   return saved;
 }
+
+// The daily ML journal shares the same issuance window and settlement rules.
+export const listed = symbol => stocks.has(symbol);
+export { complete, eligible, id, probability, settle, text };
 
 function counters() {
   return Object.fromEntries([...horizons, "slots"].map(h => [

@@ -111,7 +111,9 @@ function learner(h:Period){
   }};
 }
 
-export function compete(batches:Point[][],h:Period,calendar:Calendar) {
+// A null calendar explicitly requests the three technical scores and their
+// dynamic benchmark only. Their training is independent of the chart residuals.
+export function compete(batches:Point[][],h:Period,calendar:Calendar|null) {
   const model=learner(h);
   const warmup=h==="year"?5:h==="month"?24:60;
   const history:Scored[]=[], waiting:{rows:Scored[];evaluate:boolean}[]=[];
@@ -127,7 +129,7 @@ export function compete(batches:Point[][],h:Period,calendar:Calendar) {
       model.train(past.rows,date);
     }
     last=date; due=target;
-    latest=batch.map(r=>model.predict(r,signals(calendar[ref],r.symbol)));
+    latest=batch.map(r=>model.predict(r,calendar===null?[0,0,0,0]:signals(calendar[ref],r.symbol)));
     waiting.push({rows:latest,evaluate:model.weights().dates>=warmup});
   }
   return {history,latest,weights:model.weights()};

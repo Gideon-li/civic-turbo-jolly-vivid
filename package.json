@@ -25,6 +25,8 @@
     "contest:minutes": "node --experimental-strip-types scripts/shichen-prices.mjs",
     "test:individual-browser": "node scripts/individual-smoke.mjs",
     "compare:contest": "node --experimental-strip-types scripts/contest.mjs",
+    "compare:boost": "node --experimental-strip-types scripts/boost.mjs",
+    "test:boost-browser": "node scripts/boost-smoke.mjs",
     "test:contest-browser": "node scripts/contest-smoke.mjs",
     "test:timing-browser": "node scripts/timing-smoke.mjs",
     "test:calibration-browser": "node scripts/calibration-smoke.mjs",

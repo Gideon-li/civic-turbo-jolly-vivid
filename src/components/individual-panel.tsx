@@ -2,6 +2,7 @@ import {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {Link} from "@tanstack/react-router";
 import {Button} from "@/components/ui/button";
+import {StockBoost} from "@/components/boost-panel";
 import {cn} from "@/lib/utils";
 import {periods,type Period} from "@/lib/research/contest";
 import {modelNames,calendarNames,hourNames,type Totals,type Individual} from "@/lib/research/individual";
@@ -50,6 +51,7 @@ function Models({data,item}:{data:Data;item:Individual}){
  const {models,h,ref,date}=item;
  const actual=data.actual?.[h];
  const mix=models[6];
+ const stock=data.boost.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const section=(mode==="actual");
  return <>
   <div className="grid gap-3 rounded-md bg-surface-2 p-4 sm:grid-cols-3">
@@ -81,6 +83,7 @@ function Models({data,item}:{data:Data;item:Individual}){
     </div>;
    })}
   </div>
+  {stock&&<StockBoost stock={stock} actual={section}/>}
   <div className={cn("grid gap-1",small)}>
    {section?<p>{!data.local?"真实记录仅保存在本机部署版。":!actual?.[6]?.n?"尚无到期的首次预测，不计入历史回测结果。":"命中率只统计首次留存且已到期的预测，概率与占比为最新一期。"}</p>:
     <p>方向命中按到期收盘价判断，平盘归非涨。50% 起记看涨，括号或分数为命中次数与已核对次数。{mix.n<60&&"可用期数较少，结果容易波动。"}</p>}
