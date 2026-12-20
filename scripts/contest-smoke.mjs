@@ -40,7 +40,7 @@ try{
    assert.ok(ranks.every((p,j)=>!j||p<=ranks[j-1]));
   }
   await select("上市板块","科创板");
-  assert.ok((await rows.locator("td:first-child span").allTextContents()).every(s=>s.startsWith("688")));
+  assert.ok((await rows.locator("td:first-child a span").allTextContents()).every(s=>s.startsWith("688")));
   await select("排名数量","10");assert.equal(await rows.count(),10);
   await check("rank");
   await select("上市板块","全部");

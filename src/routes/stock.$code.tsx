@@ -5,6 +5,8 @@ import { Chg, Px, Score } from "@/components/chg";
 import { Disclaimer } from "@/components/disclaimer";
 import { ExpectPanel } from "@/components/expect-band";
 import { ForecastPanel } from "@/components/forecast-panel";
+import { IndividualPanel } from "@/components/individual-panel";
+import { CALIBRATION_UNIVERSE } from "@/lib/research/calibration-universe";
 import { ScoreBars } from "@/components/score-bars";
 import { Badge } from "@/components/ui/badge";
 import { stageTone } from "@/components/stock-table";
@@ -32,6 +34,20 @@ function StockPage() {
   const news = newsFor(code);
 
   if (!s) {
+    const entry = CALIBRATION_UNIVERSE.find((entry) => entry.code === code);
+    if (entry) return (
+      <div className="grid min-w-0 gap-4">
+        <header className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-medium">{entry.name} · {code}</h1>
+            <p className="mt-2 text-sm text-steel">{entry.board} · {entry.industry} · 扩展研究样本</p>
+          </div>
+          <Link to="/contest" search={{view:"ranking"}} className="text-sm text-steel hover:underline">返回概率排名 →</Link>
+        </header>
+        <IndividualPanel key={entry.symbol} symbol={entry.symbol} />
+        <Disclaimer compact />
+      </div>
+    );
     return (
       <div className="grid gap-3">
         <h1 className="text-xl">未纳入研究宇宙</h1>
@@ -99,6 +115,7 @@ function StockPage() {
         <Disclaimer compact />
       </section>
 
+      {s.board !== "港股" && <IndividualPanel key={"research-" + s.symbol} symbol={s.symbol} />}
       <ForecastPanel key={s.symbol} symbol={s.symbol} />
 
       <ExpectPanel s={s} />

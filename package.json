@@ -22,6 +22,8 @@
     "compare:timing": "node --experimental-strip-types scripts/compare-timing.mjs",
     "contest:charts": "node scripts/contest-charts.mjs",
     "contest:prices": "node --experimental-strip-types scripts/contest-days.mjs && node --experimental-strip-types scripts/contest-months.mjs",
+    "contest:minutes": "node --experimental-strip-types scripts/shichen-prices.mjs",
+    "test:individual-browser": "node scripts/individual-smoke.mjs",
     "compare:contest": "node --experimental-strip-types scripts/contest.mjs",
     "test:contest-browser": "node scripts/contest-smoke.mjs",
     "test:timing-browser": "node scripts/timing-smoke.mjs",
@@ -35,7 +37,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test scripts/*.test.mjs && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/auth/gate-identity.test.ts && npm run test:forecast",
+    "test": "node --experimental-strip-types --test scripts/*.test.mjs && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/auth/gate-identity.test.ts && npm run test:forecast",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

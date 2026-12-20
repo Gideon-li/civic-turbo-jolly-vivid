@@ -2,6 +2,7 @@ import {createFileRoute,Link} from "@tanstack/react-router";
 import {useQuery} from "@tanstack/react-query";
 import {useState} from "react";
 import {Button} from "@/components/ui/button";
+import {IndividualPanel} from "@/components/individual-panel";
 import {cn} from "@/lib/utils";
 import {CALIBRATION_UNIVERSE as stocks} from "@/lib/research/calibration-universe";
 import {fetchContest} from "@/lib/research/contest-api";
@@ -59,7 +60,7 @@ function Contest(){
   <div className={cn(row,note)}><span>{local?.result?"本机训练":"固定回测"} · 行情截至 {r.date} · {r.regime} · {r.signals.length} 只入榜</span>
    <span>{local?.running?"正在重新训练，暂用上次结果":local?.failed||q.isError?"更新未完成，保留已有结果":daily?"排盘参考日 "+r.ref:"基于上期末数据重算，非当时留存"}</span></div>
   {view==="history"&&<Compare key={h} r={r} daily={daily}/>}
-  {view==="ranking"&&<Ranking r={r} open={open}/>}
+  {view==="ranking"&&<Ranking r={r} open={open} individual={local?.individual}/>}
   {view==="factors"&&<Factors r={r} w={w} chart={local?.chart} symbol={search.symbol} open={open}/>}
   {view==="journal"&&<Journal local={local} error={q.isError}/>}
   <details className={panel}>
@@ -115,24 +116,31 @@ function Compare({r,daily}:{r:Result;daily:boolean}){
 }
 
 type Open=(symbol:string)=>void;
-function Ranking({r,open}:{r:Result;open:Open}){
+function Ranking({r,open,individual}:{r:Result;open:Open;individual?:Local["individual"]}){
  const [board,setBoard]=useState("全部"),[model,setModel]=useState(3),[text,setText]=useState(""),[limit,setLimit]=useState(20);
- const entries=r.signals.filter(v=>{
+ const labels=[...names,"紫微斗数 · 独立","八字 · 独立","奇门遁甲 · 独立","个股组合"];
+ const separate=new Map(individual?.map(v=>[v.symbol,v.scores]));
+ const entries=r.signals.flatMap(v=>{
+  const score=separate.get(v.symbol)?.[model-names.length];
+  if(model>=names.length&&!score)return [];
+  return [{...v,prob:score?.p??v.scores[model],stat:score}];
+ }).filter(v=>{
   const s=stockMap.get(v.symbol)!;
   return (board==="全部"||board===(s.board==="沪市"?"沪市主板":s.board))&&(s.symbol+s.name+s.industry).includes(text.trim().toLowerCase());
- }).sort((a,b)=>b.scores[model]-a.scores[model]||a.symbol.localeCompare(b.symbol));
+ }).sort((a,b)=>b.prob-a.prob||a.symbol.localeCompare(b.symbol));
  return <section className={panel}>
   <div className={row}>
-   <select aria-label="排名模型" className={field} value={model} onChange={e=>setModel(+e.target.value)}>{names.map((n,i)=><option key={n} value={i}>{n}</option>)}</select>
+   <select aria-label="排名模型" className={field} value={model} onChange={e=>setModel(+e.target.value)}>{labels.map((n,i)=><option key={n} value={i} disabled={i>=names.length&&!individual?.length}>{n}</option>)}</select>
    <select aria-label="上市板块" className={field} value={board} onChange={e=>setBoard(e.target.value)}>{["全部",...choices].map(n=><option key={n}>{n}</option>)}</select>
    <input className={cn(field,"w-44")} aria-label="搜索股票" placeholder="代码、简称、行业" value={text} onChange={e=>setText(e.target.value)}/>
    <select aria-label="排名数量" className={field} value={limit} onChange={e=>setLimit(+e.target.value)}>{[10,20,120].map(n=><option key={n} value={n}>{n===120?"全部":"前 "+n}</option>)}</select>
   </div>
-  <p className={note}>{entries.length} 只匹配，按所选模型的上涨概率降序排列。点股票名称查看个股排盘与组合占比。</p>
+  <p className={note}>{entries.length} 只匹配，按上涨概率降序排列。点股票名称查看排盘，点代码查看个股。独立模型即使暂停参与组合，也会继续预测和计分。</p>
   {entries.length?<table className={table} aria-label="概率排名"><thead><tr><th>股票</th><th>上涨概率 ↓</th><th className="hidden sm:table-cell">基准</th><th className="hidden sm:table-cell">动态组合</th><th>全部因子</th></tr></thead>
-   <tbody>{entries.slice(0,limit).map(({symbol,scores},i)=><tr key={symbol}>
-    <td><button className="text-left hover:underline" onClick={()=>open(symbol)}>{i+1}. {stockMap.get(symbol)?.name}<span className="block text-xs text-muted">{symbol.slice(2)}</span></button></td>
-    <td className="font-medium">{pct(scores[model])}</td><td className="hidden sm:table-cell">{pct(scores[0])}</td>
+   <tbody>{entries.slice(0,limit).map(({symbol,scores,stat,prob},i)=><tr key={symbol}>
+    <td><button className="text-left hover:underline" onClick={()=>open(symbol)}>{i+1}. {stockMap.get(symbol)?.name}</button>
+     <Link className="block w-fit py-1 text-xs text-steel hover:underline" to="/stock/$code" params={{code:symbol.slice(2)}} hash="individual"><span>{symbol.slice(2)}</span> · 个股 →</Link></td>
+    <td className="font-medium"><span>{pct(prob)}</span>{stat&&<div className={note}>命中 {pct(stat.n?stat.hits/stat.n:null)} · {stat.n} 期</div>}</td><td className="hidden sm:table-cell">{pct(scores[0])}</td>
     <td className="hidden sm:table-cell">{pct(scores[3])}</td><td>{pct(scores[6])}</td></tr>)}</tbody></table>:<p>没有匹配股票，请修改筛选条件。</p>}
  </section>;
 }
@@ -147,13 +155,15 @@ function Factors({r,w,chart,symbol,open}:{r:Result;w:Weights;chart?:ChartDay|nul
     {r.signals.map(s=><option key={s.symbol} value={s.symbol}>{stockMap.get(s.symbol)?.name} · {s.symbol.slice(2)}</option>)}</select>
     <span className={note}>排盘参考日 {r.ref}</span></div>
   {symbol&&symbol!==own&&<p className={note}>原选股票本期行情不足，已展示本期第一只可用股票。</p>}
-  <p className="text-sm">{listing.city}上市 · {listing.listingDate} · 北京时间 {listing.listingTime}（估计）</p>
+  <div className={row}><p className="text-sm">{listing.city}上市 · {listing.listingDate} · 北京时间 {listing.listingTime}（估计）</p>
+   <Link className="text-sm text-steel hover:underline" to="/stock/$code" params={{code:own.slice(2)}} hash="individual">查看个股与分时预测 →</Link></div>
   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[0,1,2,3].map(i=><div key={i}><p className={note}>{names[i]}</p>
    <p className="my-1 text-lg tabular">{pct(entry.scores[i])}</p><p className={note}>{i===3?"加入全部因子 "+pct(entry.scores[6]):"组合占比 "+pct(entry.mix[i])}</p></div>)}</div>
-  <p className={note}>公司按男女两盘各半计算，以上市交易所城市校正太阳时。大运、流年、流月、流日各占四分之一。原人物权重独立保留。</p>
+  <p className={note}>公司按男女两盘各半计算，以上市交易所城市校正太阳时。全市场实验的四层各占四分之一，个股模型分别训练各层系数。原人物权重独立保留。</p>
  </section>
+ <IndividualPanel key={own} symbol={own} period={r.h as Period}/>
  <section className={panel}>
-  <div className={row}><h2 className="font-medium">股票专用系数</h2><span className={note}>训练至 {w.through} · {w.dates} 期 · {w.samples.toLocaleString("zh-CN")} 条</span></div>
+  <div className={row}><h2 className="font-medium">全市场实验 · 股票专用系数</h2><span className={note}>训练至 {w.through} · {w.dates} 期 · {w.samples.toLocaleString("zh-CN")} 条</span></div>
   <table className={table}><thead><tr><th>因子</th><th>信号</th><th>系数</th><th>贡献</th></tr></thead>
    <tbody>{[w.bazi,w.ziwei,w.market,w.interaction].map((v,i)=>{
     const x=values&&chart?[values[0],values[1],chart.market,chart.market*(values[0]+values[1])/2][i]:null;
