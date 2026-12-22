@@ -12,6 +12,9 @@ import type {Slot} from "./shichen.ts";
 import frozen from "./individual-snapshot.json" with {type:"json"};
 import boostReport from "./boost-snapshot.json" with {type:"json"};
 import type {BoostSnapshot} from "./boost.ts";
+import type {Coverage} from "./intel-features.ts";
+import intelReport from "./intel-snapshot.json" with {type:"json"};
+type IntelSnapshot=Omit<BoostSnapshot,"version">&{version:"B2";coverage:Coverage;warnings:string[]};
 
 type Research={asOf:string;next:string;minuteAsOf:string|null;index:Slot[];
   panels:Record<string,{periods:Individual[];slots:Slot[]}>};
@@ -21,8 +24,19 @@ type RecordRow = {h:Period;date:string;ref:string;recordedAt:string;count:number
 type Snapshot = {summary:typeof report;weights:typeof fitted.weights;charts:Calendar;records:RecordRow[];updated:string;
   research?:Research; actual?:Record<string,Record<string,Totals[]>>};
 const run=promisify(execFile);
-const state=globalThis as typeof globalThis & {contestJob?:Promise<void>;contestFailed?:boolean;boostFailed?:boolean};
+const state=globalThis as typeof globalThis & {contestJob?:Promise<void>;contestFailed?:boolean;boostFailed?:boolean;intelFailed?:boolean;
+  intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
 const data=(name:string)=>join(process.cwd(),".local","contest",name);
+function intelSnapshot():IntelSnapshot|null {
+  if(!hasLocalArchive()) return intelReport as unknown as IntelSnapshot;
+  if(!existsSync(data("intel.json"))) return null;
+  try {
+    const b=JSON.parse(readFileSync(data("intel.json"),"utf8")) as IntelSnapshot;
+    if(b.version==="B2"&&b.coverage?.detail&&b.periods.length===3&&
+      b.periods.every(p=>p.date===b.asOf&&p.signals.length&&p.all.matched)) return b;
+  } catch { /* Other competitions stay available during an archive failure. */ }
+  return null;
+}
 function boostSnapshot():BoostSnapshot|null {
   if(!hasLocalArchive()) return boostReport as unknown as BoostSnapshot;
   if(!existsSync(data("boost.json"))) return null;
@@ -40,25 +54,58 @@ function snapshot(): Snapshot|null {
   return value;
 }
 
+// Poll before the 17:15 feature cutoff as well as after close. A late
+// observation retains its actual timestamp and can enter the next run only.
+function collectIntel() {
+  if(!state.intake) state.intake=run(process.execPath,
+    ["--experimental-strip-types",join(process.cwd(),"scripts","intel-collect.mjs")],
+    {windowsHide:true,timeout:240000,maxBuffer:2_000_000}).then(()=>undefined)
+    .finally(()=>{state.intake=undefined;});
+  return state.intake;
+}
+function scheduleIntel() {
+  if(state.intelTimer) return;
+  const poll=()=>{
+    const {date,minutes}=marketClock();
+    const slot=[12*60,16*60+30].find(t=>minutes>=t&&minutes<t+40);
+    if(slot===undefined||state.intakeSlot===date+"/"+slot) return;
+    state.intakeSlot=date+"/"+slot;
+    void collectIntel().catch(()=>console.warn("[contest] 盘中情报采集未完成，收盘后重试。"));
+  };
+  state.intelTimer=setInterval(poll,5*60_000);
+  state.intelTimer.unref();
+  poll();
+}
+
 // Runs only in the managed local close task. Browser requests cannot execute scripts.
 export async function refreshContest() {
   if(!hasLocalArchive()) return;
+  scheduleIntel();
   if(state.contestJob) return state.contestJob;
   const {date,minutes}=marketClock();
   const session = ![0,6].includes(new Date(date).getUTCDay());
   const previous=snapshot();
-  const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf;
+  const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf&&intelSnapshot()?.asOf===previous.summary.asOf;
   if(ready&&previous?.research&&previous.summary.asOf===date&&previous.research.minuteAsOf===date) return;
   if(ready&&previous?.research&&(!session||minutes<17*60+15)&&previous.updated&&marketClock(new Date(previous.updated)).date===date) return;
   state.contestJob=(async()=>{
     state.contestFailed=false;
     try{
       const cli=(script:string,...args:string[])=>run(process.execPath,["--experimental-strip-types",join(process.cwd(),"scripts",script),...args],
-        {windowsHide:true,timeout:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
+        {windowsHide:true,timeout:args.includes("--intel")?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
       await cli("contest-days.mjs");
       state.boostFailed=false;
-      const boost=cli("boost.mjs","--capture").catch(()=>{
-        state.boostFailed=true;
+      state.intelFailed=false;
+      const boost=cli("boost.mjs","--capture").then(async()=>{
+        try {
+          await collectIntel();
+          await cli("boost.mjs","--intel","--capture");
+        } catch {
+          state.intelFailed=true;
+          console.warn("[contest] 情报来源或模型未更新，保留上次结果。");
+        }
+      },()=>{
+        state.boostFailed=state.intelFailed=true;
         console.warn("[contest] 机器学习更新未完成，保留上次结果。");
       });
       try {
@@ -86,12 +133,18 @@ export function contestSnapshot(h:Period) {
   const b=typeof h==="number"?boostSnapshot():null;
   const boost=b?.periods.find(p=>p.h===h)??null;
   const live=boost?b?.actual?.[boost.h]:null;
+  const news=typeof h==="number"?intelSnapshot():null;
+  const intel=news?.periods.find(p=>p.h===h)??null;
+  const checked=intel?news?.actual?.[intel.h]:null;
   const individual=Object.entries(store?.research?.panels??fixed.panels).flatMap(([symbol,panel])=>{
     const item=panel.periods.find(p=>p.h===h);
     if(!item||item.date!==(result?.date??fixed.panels[symbol]?.periods.find(p=>p.h===h)?.date)) return [];
     return [{symbol,scores:item.models.slice(3).map(m=>({p:m.p,n:m.n,hits:m.hits}))}];
   });
   return {individual,local,running:!!state.contestJob,failed:!!state.contestFailed,boost,boostFailed:!!state.boostFailed,
+    intel,intelFailed:!!state.intelFailed,coverage:news?{byKind:news.coverage.byKind,market:news.coverage.market,
+      news:news.coverage.news,warnings:news.warnings}:null,
+    intelLive:checked?{n:checked.n,hits:checked.hits,dates:checked.dates,issued:checked.issued}:null,
     boostLive:live?{n:live.n,hits:live.hits,dates:live.dates,issued:live.issued}:null,
     updated:store?.updated??null, asOf:store?.summary.asOf??null, result:result??null,
     weights:store?.weights[h]??null, chart:result?store?.charts[result.ref]??null:null,
@@ -106,7 +159,13 @@ export function individualSnapshot(symbol:string){
     const s=p.signals.find(v=>v.symbol===symbol);
     return s?[{...s,h:p.h,date:p.date,ref:p.ref,weights:p.weights,live:b.actual?.[p.h]?.bySymbol[symbol]??null}]:[];
   })??[];
-  return {panel,boost,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
+  const news=intelSnapshot();
+  const intel=news?.periods.flatMap(p=>{
+    const s=p.signals.find(v=>v.symbol===symbol);
+    const detail=news.coverage.detail[symbol];
+    return s&&detail?[{...s,h:p.h,date:p.date,ref:p.ref,weights:p.weights,live:news.actual?.[p.h]?.bySymbol[symbol]??null,detail}]:[];
+  })??[];
+  return {panel,boost,intel,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
     actual:store?.actual?.[symbol]??null,local:!!store?.research,updated:store?.research?store.updated:null,
     running:!!state.contestJob,failed:!!state.contestFailed};
 }

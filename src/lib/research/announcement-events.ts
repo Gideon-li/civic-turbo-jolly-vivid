@@ -49,22 +49,32 @@ function classify(title: string): AnnouncementEvent["kind"] {
   return "other";
 }
 
+/** Parse one verified A-share disclosure. Callers constrain the stock universe
+ * and apply the observation-time rules of their respective experiments. */
+export function parseAnnouncementDisclosure(symbol: string, row: Row, now: Date) {
+  if (!/^(sh|sz)\d{6}$/.test(symbol)) return null;
+  const market = symbol.startsWith("sh") ? "1" : "0";
+  const id = row?.art_code;
+  if (typeof id !== "string" || !/^AN\d+$/.test(id)) return null;
+  if (!Array.isArray(row.codes) || !row.codes.some((code) =>
+    code?.stock_code === symbol.slice(2) && code.market_code === market &&
+    typeof code.ann_type === "string" && code.ann_type.split(",").includes("A"))) return null;
+  const title = typeof row.title_ch === "string" && row.title_ch.trim() ? row.title_ch : row.title;
+  if (typeof title !== "string" || !title.trim()) return null;
+  const times = [row.eiTime, row.display_time].filter((v) => v != null && v !== "");
+  if (!times.length) return null;
+  const time = Math.max(parseTime(row.notice_date, true), ...times.map((v) => parseTime(v)));
+  if (!Number.isFinite(time) || !(time <= now.getTime())) return null;
+  return { id, title: title.trim(), time };
+}
+
 export function parseAnnouncementEvents(symbol: string, rows: unknown, now = new Date()): AnnouncementEvent[] {
   if (!allowed.has(symbol) || !Array.isArray(rows)) return [];
-  const market = symbol.startsWith("sh") ? "1" : "0";
   const byId = new Map<string, AnnouncementEvent | null>();
   for (const row of rows.slice(0, limit) as Row[]) {
-    const id = row?.art_code;
-    if (typeof id !== "string" || !/^AN\d+$/.test(id)) continue;
-    if (!Array.isArray(row.codes) || !row.codes.some((code) =>
-      code?.stock_code === symbol.slice(2) && code.market_code === market &&
-      typeof code.ann_type === "string" && code.ann_type.split(",").includes("A"))) continue;
-    const title = typeof row.title_ch === "string" && row.title_ch.trim() ? row.title_ch : row.title;
-    if (typeof title !== "string" || !title.trim()) continue;
-    const times = [row.eiTime, row.display_time].filter((v) => v != null && v !== "");
-    if (!times.length) continue;
-    const time = Math.max(parseTime(row.notice_date, true), ...times.map((v) => parseTime(v)));
-    if (!Number.isFinite(time) || time > now.getTime()) continue;
+    const disclosure = parseAnnouncementDisclosure(symbol, row, now);
+    if (!disclosure) continue;
+    const { id, title, time } = disclosure;
     const date = localISO(time + day).slice(0, 10);
     if (date > localISO(now.getTime()).slice(0, 10)) continue;
     const publishedAt = localISO(time).slice(0, -1) + "+08:00";

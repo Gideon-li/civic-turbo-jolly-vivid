@@ -51,6 +51,7 @@ function Models({data,item}:{data:Data;item:Individual}){
  const {models,h,ref,date}=item;
  const actual=data.actual?.[h];
  const mix=models[6];
+ const intel=data.intel.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const stock=data.boost.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const section=(mode==="actual");
  return <>
@@ -83,6 +84,7 @@ function Models({data,item}:{data:Data;item:Individual}){
     </div>;
    })}
   </div>
+  {intel&&<StockBoost stock={intel} actual={section}/>}
   {stock&&<StockBoost stock={stock} actual={section}/>}
   <div className={cn("grid gap-1",small)}>
    {section?<p>{!data.local?"真实记录仅保存在本机部署版。":!actual?.[6]?.n?"尚无到期的首次预测，不计入历史回测结果。":"命中率只统计首次留存且已到期的预测，概率与占比为最新一期。"}</p>:

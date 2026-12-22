@@ -11,14 +11,26 @@ const python = process.env.BOOST_PYTHON || resolve(".local/boost-env", process.p
 
 // The worker has no access to the outcome journal, company charts or dashboard.
 // Cache only the latest run, keyed by the full ordered matrix and training code.
-export async function fitTrees(root, data, bars, force = false) {
+export async function fitTrees(root, data, bars, force = false, intel = null) {
   const worker = resolve("scripts/boost_train.py");
   const matrix = JSON.stringify({
-    version: "B1", periods: [1, 3, 5].map(h => ({ h, rows: boostRows(data.get(h), bars) })),
+    version: "B1", periods: [1, 3, 5].map(h => {
+      const batches = data.get(h);
+      const rows = boostRows(batches, bars);
+      if (intel) {
+        let i = 0;
+        for (const group of batches) for (const p of group) {
+          const factors = intel.factors.get(p.date + "/" + p.symbol);
+          if (!factors || factors.length !== 4) throw Error("情报行错位");
+          rows[i++].push(...(intel.variant === 4 ? factors.flat() : factors[intel.variant]));
+        }
+      }
+      return { h, rows };
+    }),
   });
   const digest = createHash("sha256").update(await readFile(worker))
     .update(await readFile("scripts/boost-requirements.txt")).update(matrix).digest("hex");
-  const cache = join(root, "boost-cache.json");
+  const cache = join(root, intel ? "intel-cache-" + intel.variant + ".json" : "boost-cache.json");
   if (!force) {
     const prior = await readFile(cache, "utf8").catch(e => {
       if (e.code !== "ENOENT") throw e;

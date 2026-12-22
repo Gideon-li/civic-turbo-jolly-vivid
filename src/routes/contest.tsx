@@ -12,8 +12,8 @@ import report from "@/lib/research/contest-20261218.json";
 import fitted from "@/lib/research/contest-weights.json";
 import listings from "@/lib/research/listings.json";
 
-const views={history:"模型对比",boost:"机器学习",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
-type Search={h?:Period;view?:keyof typeof views;symbol?:string;ml?:boolean};
+const views={history:"模型对比",boost:"机器学习",intel:"情报竞赛",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
+type Search={h?:Period;view?:keyof typeof views;symbol?:string;ml?:boolean|"intel"};
 type Result=typeof report.results[number];
 type Weights=typeof fitted.weights[Period];
 type Local=Awaited<ReturnType<typeof fetchContest>>;
@@ -30,13 +30,14 @@ const table="w-full text-right text-sm tabular [&_th]:font-normal [&_th]:text-st
 export const Route=createFileRoute("/contest")({
  validateSearch:(s:Record<string,unknown>):Search=>({
    h:periods.find(v=>v===s.h),view:typeof s.view==="string"&&Object.hasOwn(views,s.view)?s.view as keyof typeof views:undefined,
-   ml:s.ml===true?true:undefined,symbol:typeof s.symbol==="string"&&stockMap.has(s.symbol)?s.symbol:undefined}),
+   ml:s.ml===true||s.ml==="intel"?s.ml:undefined,symbol:typeof s.symbol==="string"&&stockMap.has(s.symbol)?s.symbol:undefined}),
  component:Contest,
 });
 
 function Contest(){
  const search=Route.useSearch(),{view="history"}=search;
- const h=view==="boost"&&typeof search.h!=="number"?1:search.h??1;
+ const experiment=view==="boost"||view==="intel";
+ const h=experiment&&typeof search.h!=="number"?1:search.h??1;
  const navigate=Route.useNavigate();
  const q=useQuery({queryKey:["contest",h],queryFn:()=>fetchContest({data:h}),retry:1,
    refetchInterval:q=>q.state.data?.running?4000:60000});
@@ -46,7 +47,8 @@ function Contest(){
  const change=(fields:Search)=>void navigate({search:{...search,...fields},resetScroll:false});
  const open=(symbol:string)=>change({symbol,view:"factors"});
  const daily=typeof h==="number";
- const boost=local?.boost;
+ const boost=view==="intel"?local?.intel:local?.boost;
+ const intel=local?.intel;
  const aligned=boost?.date===r.date&&boost?.ref===r.ref;
  return <div className="grid min-w-0 gap-4 max-sm:[&_button]:min-h-11">
   <header className="grid gap-2">
@@ -56,22 +58,22 @@ function Contest(){
   </header>
   <div className={cn(row,"border-b border-border pb-2")}>
    <nav aria-label="模型实验" className="flex flex-wrap gap-x-4">{(Object.keys(views) as (keyof typeof views)[]).map(v=>
-    <Link to="/contest" search={{...search,view:v,h:v==="boost"&&!daily?1:h,ml:v==="ranking"&&view==="boost"?true:undefined}} key={v} aria-current={view===v?"page":undefined}
+    <Link to="/contest" search={{...search,view:v,h:(v==="boost"||v==="intel")&&!daily?1:h,ml:v==="ranking"&&experiment?(view==="intel"?"intel":true):undefined}} key={v} aria-current={view===v?"page":undefined}
      className={cn("inline-flex min-h-11 items-center border-b-2 text-sm",view===v?"border-steel text-fg":"border-transparent text-muted hover:text-fg")}>{views[v]}</Link>)}</nav>
-   <div role="group" aria-label="预测周期" className="flex flex-wrap gap-1">{periods.filter(p=>view!=="boost"||typeof p==="number").map(p=>
+   <div role="group" aria-label="预测周期" className="flex flex-wrap gap-1">{periods.filter(p=>!experiment||typeof p==="number").map(p=>
     <Button className="px-2 sm:px-3" key={p} variant={h===p?"default":"ghost"} onClick={()=>change({h:p})} aria-pressed={h===p}>{title(p)}</Button>)}</div>
   </div>
-  {view==="boost"?<div className={cn(row,note)}>
+  {experiment?<div className={cn(row,note)}>
    <span>{boost?(local?.local?"本机训练":"固定回测")+" · 行情截至 "+boost.date+" · "+boost.signals.length+" 只 A 股":q.isPending?"正在读取训练记录…":"当前暂无可用的机器学习训练结果。"}</span>
-   <span>{q.isError||local?.boostFailed?"更新未完成，保留已有结果":local?.running?"正在训练，暂用上次结果":boost?"预计到期 "+boost.ref:""}</span>
+   <span>{q.isError||local?.failed||(view==="intel"?local?.intelFailed:local?.boostFailed)?"更新未完成，保留已有结果":local?.running?"正在训练，暂用上次结果":boost?"预计到期 "+boost.ref:""}</span>
   </div>:<div className={cn(row,note)}><span>{local?.result?"本机训练":"固定回测"} · 行情截至 {r.date} · {r.regime} · {r.signals.length} 只入榜</span>
    <span>{local?.running?"正在重新训练，暂用上次结果":local?.failed||q.isError?"更新未完成，保留已有结果":daily?"排盘参考日 "+r.ref:"基于上期末数据重算，非当时留存"}</span></div>}
   {view==="history"&&<Compare key={h} r={r} daily={daily}/>}
-  {view==="boost"&&boost&&<BoostPanel race={boost} live={local?.boostLive??null} aligned={aligned}/>}
-  {view==="ranking"&&<Ranking key={String(search.ml)} r={r} open={open} individual={local?.individual} boost={aligned?boost:null} ml={search.ml}/>}
+  {experiment&&boost&&<BoostPanel key={view} race={boost} live={(view==="intel"?local?.intelLive:local?.boostLive)??null} aligned={aligned} coverage={view==="intel"?local?.coverage:null}/>}
+  {view==="ranking"&&<Ranking key={String(search.ml)} r={r} open={open} individual={local?.individual} boost={aligned?boost:null} intel={intel?.date===r.date&&intel?.ref===r.ref?intel:null} ml={search.ml}/>}
   {view==="factors"&&<Factors r={r} w={w} chart={local?.chart} symbol={search.symbol} open={open}/>}
   {view==="journal"&&<Journal local={local} error={q.isError}/>}
-  {view!=="boost"&&<details className={panel}>
+  {!experiment&&<details className={panel}>
    <summary className="cursor-pointer text-sm">训练方法、统计口径与局限</summary>
    <div className={cn("mt-3 grid gap-2",note)}>
     <p>每日基准沿用原 WF2 量价模型。月度和年度以过去 12 个月经过平滑的上涨频率作基准。逻辑回归与 4 棵浅树分别在全体、板块和市场环境中学习。仅在结果到期后，才按历史概率误差调整三者占比。日、月、年分别预热 60、24、5 期。</p>
@@ -124,14 +126,15 @@ function Compare({r,daily}:{r:Result;daily:boolean}){
 }
 
 type Open=(symbol:string)=>void;
-function Ranking({r,open,individual,boost,ml}:{r:Result;open:Open;individual?:Local["individual"];boost?:Local["boost"];ml?:boolean}){
- const [board,setBoard]=useState("全部"),[selected,setModel]=useState(ml?11:3),[text,setText]=useState(""),[limit,setLimit]=useState(20);
+function Ranking({r,open,individual,boost,intel,ml}:{r:Result;open:Open;individual?:Local["individual"];boost?:Local["boost"];intel?:Local["intel"];ml?:Search["ml"]}){
+ const [board,setBoard]=useState("全部"),[selected,setModel]=useState(ml==="intel"?15:ml?11:3),[text,setText]=useState(""),[limit,setLimit]=useState(20);
  const model=selected>=11&&typeof r.h!=="number"?3:selected;
- const labels=[...names,"紫微斗数 · 独立","八字 · 独立","奇门遁甲 · 独立","个股组合","竞赛组合","XGBoost","LightGBM","CatBoost"];
+ const labels=[...names,"紫微斗数 · 独立","八字 · 独立","奇门遁甲 · 独立","个股组合","竞赛组合","XGBoost","LightGBM","CatBoost","情报组合","政策增强","新闻增强","行业热度","公告增强","全部情报"];
  const separate=new Map(individual?.map(v=>[v.symbol,v.scores]));
- const machine=new Map(boost?.signals.map(v=>[v.symbol,v]));
+ const source=model>=15?intel:boost;
+ const machine=new Map(source?.signals.map(v=>[v.symbol,v]));
  const entries=r.signals.flatMap(v=>{
-  const mlStock=machine.get(v.symbol), i=[5,2,3,4][model-11];
+  const mlStock=machine.get(v.symbol), i=model>=15?[5,0,1,2,3,4][model-15]:[5,2,3,4][model-11];
   const score=model>=11?(mlStock?{p:mlStock.probs[i],n:mlStock.n,hits:mlStock.hits[i]}:undefined):separate.get(v.symbol)?.[model-names.length];
   if(model>=names.length&&!score)return [];
   return [{...v,prob:score?.p??v.scores[model],stat:score}];
@@ -141,13 +144,13 @@ function Ranking({r,open,individual,boost,ml}:{r:Result;open:Open;individual?:Lo
  }).sort((a,b)=>b.prob-a.prob||a.symbol.localeCompare(b.symbol));
  return <section className={panel}>
   <div className={row}>
-   <select aria-label="排名模型" className={field} value={model} onChange={e=>setModel(+e.target.value)}>{labels.map((n,i)=><option key={n} value={i} disabled={i>=11?!boost:i>=names.length&&!individual?.length}>{n}</option>)}</select>
+   <select aria-label="排名模型" className={field} value={model} onChange={e=>setModel(+e.target.value)}>{labels.map((n,i)=><option key={n} value={i} disabled={i>=15?!intel:i>=11?!boost:i>=names.length&&!individual?.length}>{n}</option>)}</select>
    <select aria-label="上市板块" className={field} value={board} onChange={e=>setBoard(e.target.value)}>{["全部",...choices].map(n=><option key={n}>{n}</option>)}</select>
    <input className={cn(field,"w-44")} aria-label="搜索股票" placeholder="代码、简称、行业" value={text} onChange={e=>setText(e.target.value)}/>
    <select aria-label="排名数量" className={field} value={limit} onChange={e=>setLimit(+e.target.value)}>{[10,20,120].map(n=><option key={n} value={n}>{n===120?"全部":"前 "+n}</option>)}</select>
   </div>
   <p className={note}>{entries.length} 只匹配，按上涨概率降序排列。点股票名称查看排盘，点代码查看个股。独立模型即使暂停参与组合，也会继续预测和计分。</p>
-  {model>=11&&!boost?<p>正在等待同一交易日的机器学习结果。</p>:entries.length?<table className={table} aria-label="概率排名"><thead><tr><th>股票</th><th>上涨概率 ↓</th><th className="hidden sm:table-cell">基准</th><th className="hidden sm:table-cell">动态组合</th><th>全部因子</th></tr></thead>
+  {model>=11&&!source?<p>正在等待同一交易日的机器学习结果。</p>:entries.length?<table className={table} aria-label="概率排名"><thead><tr><th>股票</th><th>上涨概率 ↓</th><th className="hidden sm:table-cell">基准</th><th className="hidden sm:table-cell">动态组合</th><th>全部因子</th></tr></thead>
    <tbody>{entries.slice(0,limit).map(({symbol,scores,stat,prob},i)=><tr key={symbol}>
     <td><button className="text-left hover:underline" onClick={()=>open(symbol)}>{i+1}. {stockMap.get(symbol)?.name}</button>
      <Link className="block w-fit py-1 text-xs text-steel hover:underline" to="/stock/$code" params={{code:symbol.slice(2)}} hash="individual"><span>{symbol.slice(2)}</span> · 个股 →</Link></td>
