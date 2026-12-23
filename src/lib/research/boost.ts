@@ -9,6 +9,7 @@ type TreeOutput = { h: Horizon; scores: (number[] | null)[]; folds: Fold[] };
 type Variant = { h: Horizon; scores: (number | null)[]; folds: Fold[] };
 type IntelRun = { variants: Variant[]; baseline: Map<string, number> };
 type Issued = { probs: number[]; weights: number[]; up?: boolean; target?: string; control?: number };
+export type RaceRow = {date: string; target: string; symbol: string; probs: number[]; up: boolean | null};
 type Counts = { n: number; hits: number[] };
 export type LiveBoost = Counts & { issued: number; dates: number; bySymbol: Record<string, Counts> };
 const zeros = (n: number) => Array<number>(n).fill(0);
@@ -71,7 +72,8 @@ function compareFactors(rows: Sample[], control: Map<string, number>) {
  * before the join. Historical rows enter feedback only at their target close.
  */
 export function race(batches: Point[][], tree: TreeOutput, bars: Map<string, Bar[]>,
-  first = new Map<string, Issued>(), intel?: IntelRun, collect?: Map<string, number>) {
+  first = new Map<string, Issued>(), intel?: IntelRun, collect?: Map<string, number>,
+  observe?: (row: RaceRow) => void) {
   const { h, folds, scores } = tree;
   const { history, latest } = compete(batches, h, null);
   const last = latest[0];
@@ -138,12 +140,14 @@ export function race(batches: Point[][], tree: TreeOutput, bars: Map<string, Bar
       if (!bySymbol.has(symbol)) bySymbol.set(symbol, counts());
       const own = bySymbol.get(symbol)!;
       if (date === last.date) {
+        observe?.({ date, symbol, target, probs, up: null });
         signals.push({ symbol, probs, ...own, ...(control ? { control: control.get(key) } : {}) });
         continue;
       }
       // With a first call, wait for its actual settlement. Missing archived
       // outcomes must not be replaced with a revised backtest label.
       const up = call ? (call.target === target ? call.up ?? null : null) : row.up;
+      observe?.({ date, symbol, target, probs, up });
       samples.push({ symbol, date, t, scores: probs, up });
       if (up === null) continue;
       if (call) feedback++;

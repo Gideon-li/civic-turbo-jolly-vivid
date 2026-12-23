@@ -28,6 +28,8 @@
     "compare:boost": "node --experimental-strip-types scripts/boost.mjs",
     "contest:intel": "node --experimental-strip-types scripts/intel-collect.mjs",
     "compare:intel": "node --experimental-strip-types scripts/boost.mjs --intel",
+    "compare:regime": "node --experimental-strip-types scripts/boost.mjs --regime",
+    "test:regime-browser": "node scripts/regime-smoke.mjs",
     "test:intel-browser": "node scripts/intel-smoke.mjs",
     "test:boost-browser": "node scripts/boost-smoke.mjs",
     "test:contest-browser": "node scripts/contest-smoke.mjs",

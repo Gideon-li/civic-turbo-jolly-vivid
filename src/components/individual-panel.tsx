@@ -3,6 +3,7 @@ import {useQuery} from "@tanstack/react-query";
 import {Link} from "@tanstack/react-router";
 import {Button} from "@/components/ui/button";
 import {StockBoost} from "@/components/boost-panel";
+import {StockRegime} from "@/components/regime-panel";
 import {cn} from "@/lib/utils";
 import {periods,type Period} from "@/lib/research/contest";
 import {modelNames,calendarNames,hourNames,type Totals,type Individual} from "@/lib/research/individual";
@@ -52,6 +53,7 @@ function Models({data,item}:{data:Data;item:Individual}){
  const actual=data.actual?.[h];
  const mix=models[6];
  const intel=data.intel.find(s=>s.h===h&&s.date===date&&s.ref===ref);
+ const regime=data.regime.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const stock=data.boost.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const section=(mode==="actual");
  return <>
@@ -84,6 +86,7 @@ function Models({data,item}:{data:Data;item:Individual}){
     </div>;
    })}
   </div>
+  {regime&&<StockRegime stock={regime} actual={section}/>}
   {intel&&<StockBoost stock={intel} actual={section}/>}
   {stock&&<StockBoost stock={stock} actual={section}/>}
   <div className={cn("grid gap-1",small)}>

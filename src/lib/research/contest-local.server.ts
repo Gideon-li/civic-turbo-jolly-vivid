@@ -14,6 +14,8 @@ import boostReport from "./boost-snapshot.json" with {type:"json"};
 import type {BoostSnapshot} from "./boost.ts";
 import type {Coverage} from "./intel-features.ts";
 import intelReport from "./intel-snapshot.json" with {type:"json"};
+import regimeReport from "./regime-snapshot.json" with {type:"json"};
+import type {RegimeSnapshot} from "./regime-race.ts";
 type IntelSnapshot=Omit<BoostSnapshot,"version">&{version:"B2";coverage:Coverage;warnings:string[]};
 
 type Research={asOf:string;next:string;minuteAsOf:string|null;index:Slot[];
@@ -25,8 +27,20 @@ type Snapshot = {summary:typeof report;weights:typeof fitted.weights;charts:Cale
   research?:Research; actual?:Record<string,Record<string,Totals[]>>};
 const run=promisify(execFile);
 const state=globalThis as typeof globalThis & {contestJob?:Promise<void>;contestFailed?:boolean;boostFailed?:boolean;intelFailed?:boolean;
-  intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
+  regimeFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
 const data=(name:string)=>join(process.cwd(),".local","contest",name);
+function regimeSnapshot():RegimeSnapshot|null {
+  if(!hasLocalArchive()) return regimeReport as unknown as RegimeSnapshot;
+  if(!existsSync(data("regime.json"))) return null;
+  try {
+    const b=JSON.parse(readFileSync(data("regime.json"),"utf8")) as RegimeSnapshot;
+    if(b.version==="B3"&&b.periods.length===3&&[1,3,5].every(h=>b.periods.some(p=>
+      p.h===h&&p.date===b.asOf&&p.state?.key&&p.allocations?.length===5&&p.weights?.length===10&&
+      p.all?.all?.models?.length===13&&p.recent?.groups?.length===5&&p.signals.length&&
+      p.signals.every(s=>s.probs.length===13&&typeof s.selected==="boolean")))) return b;
+  } catch { /* A broken B3 report must not block the other models. */ }
+  return null;
+}
 function intelSnapshot():IntelSnapshot|null {
   if(!hasLocalArchive()) return intelReport as unknown as IntelSnapshot;
   if(!existsSync(data("intel.json"))) return null;
@@ -85,27 +99,36 @@ export async function refreshContest() {
   const {date,minutes}=marketClock();
   const session = ![0,6].includes(new Date(date).getUTCDay());
   const previous=snapshot();
-  const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf&&intelSnapshot()?.asOf===previous.summary.asOf;
+  const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf&&intelSnapshot()?.asOf===previous.summary.asOf&&
+    regimeSnapshot()?.asOf===previous.summary.asOf;
   if(ready&&previous?.research&&previous.summary.asOf===date&&previous.research.minuteAsOf===date) return;
   if(ready&&previous?.research&&(!session||minutes<17*60+15)&&previous.updated&&marketClock(new Date(previous.updated)).date===date) return;
   state.contestJob=(async()=>{
     state.contestFailed=false;
     try{
       const cli=(script:string,...args:string[])=>run(process.execPath,["--experimental-strip-types",join(process.cwd(),"scripts",script),...args],
-        {windowsHide:true,timeout:args.includes("--intel")?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
+        {windowsHide:true,timeout:args.includes("--intel")||args.includes("--regime")?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
       await cli("contest-days.mjs");
       state.boostFailed=false;
       state.intelFailed=false;
+      state.regimeFailed=false;
       const boost=cli("boost.mjs","--capture").then(async()=>{
         try {
           await collectIntel();
           await cli("boost.mjs","--intel","--capture");
         } catch {
-          state.intelFailed=true;
+          state.intelFailed=state.regimeFailed=true;
           console.warn("[contest] 情报来源或模型未更新，保留上次结果。");
+          return;
+        }
+        try {
+          await cli("boost.mjs","--regime","--capture");
+        } catch {
+          state.regimeFailed=true;
+          console.warn("[contest] 分行情竞赛未更新，保留上次结果。");
         }
       },()=>{
-        state.boostFailed=state.intelFailed=true;
+        state.boostFailed=state.intelFailed=state.regimeFailed=true;
         console.warn("[contest] 机器学习更新未完成，保留上次结果。");
       });
       try {
@@ -136,12 +159,15 @@ export function contestSnapshot(h:Period) {
   const news=typeof h==="number"?intelSnapshot():null;
   const intel=news?.periods.find(p=>p.h===h)??null;
   const checked=intel?news?.actual?.[intel.h]:null;
+  const regimes=typeof h==="number"?regimeSnapshot():null;
+  const regime=regimes?.periods.find(p=>p.h===h)??null;
   const individual=Object.entries(store?.research?.panels??fixed.panels).flatMap(([symbol,panel])=>{
     const item=panel.periods.find(p=>p.h===h);
     if(!item||item.date!==(result?.date??fixed.panels[symbol]?.periods.find(p=>p.h===h)?.date)) return [];
     return [{symbol,scores:item.models.slice(3).map(m=>({p:m.p,n:m.n,hits:m.hits}))}];
   });
   return {individual,local,running:!!state.contestJob,failed:!!state.contestFailed,boost,boostFailed:!!state.boostFailed,
+    regime,regimeLive:regime?regimes?.actual?.[regime.h]??null:null,regimeFailed:!!state.regimeFailed,
     intel,intelFailed:!!state.intelFailed,coverage:news?{byKind:news.coverage.byKind,market:news.coverage.market,
       news:news.coverage.news,warnings:news.warnings}:null,
     intelLive:checked?{n:checked.n,hits:checked.hits,dates:checked.dates,issued:checked.issued}:null,
@@ -165,7 +191,12 @@ export function individualSnapshot(symbol:string){
     const detail=news.coverage.detail[symbol];
     return s&&detail?[{...s,h:p.h,date:p.date,ref:p.ref,weights:p.weights,live:news.actual?.[p.h]?.bySymbol[symbol]??null,detail}]:[];
   })??[];
-  return {panel,boost,intel,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
+  const regimes=regimeSnapshot();
+  const regime=regimes?.periods.flatMap(p=>{
+    const s=p.signals.find(v=>v.symbol===symbol);
+    return s?[{...s,h:p.h,date:p.date,ref:p.ref,key:p.state.key,support:p.support,live:regimes.bySymbol?.[p.h]?.[symbol]??null}]:[];
+  })??[];
+  return {panel,boost,intel,regime,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
     actual:store?.actual?.[symbol]??null,local:!!store?.research,updated:store?.research?store.updated:null,
     running:!!state.contestJob,failed:!!state.contestFailed};
 }

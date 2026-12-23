@@ -25,5 +25,5 @@ export async function fitIntel(root, data, bars, force = false, cache = root) {
     })));
     console.log("情报模型组", variant + 1, "/ 5");
   }
-  return { coverage, variants, warnings };
+  return { coverage, variants, warnings, factors };
 }
