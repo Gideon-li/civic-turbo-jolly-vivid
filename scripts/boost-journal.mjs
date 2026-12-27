@@ -14,6 +14,7 @@ const filename = batch => id(batch) + ".json";
 function journalDir(root, version) {
   if (version === "B1") return join(root, "boost-journal");
   if (version === "B2") return join(root, "intel-journal");
+  if (version === "B4") return join(root, "capital-journal");
   throw Error("机器学习存档版本无效");
 }
 
@@ -23,9 +24,14 @@ function valid(batch, version) {
       Math.abs(batch.weights.reduce((a, b) => a + b, 0) - 1) > 1e-6 ||
       !Array.isArray(batch.signals) || !batch.signals.length) return false;
   const seen = new Set();
+  if(version==="B4" && (!["bull","bear","range","policy","rotation"].includes(batch.key) ||
+    ![null,.52,.55,.58].includes(batch.threshold))) return false;
   for (const row of batch.signals) {
     if (!listed(row?.symbol) || seen.has(row.symbol) || !text(row.source) || row.slots !== undefined ||
         (row.control !== undefined && !probability(row.control)) || !vector(row.probs, modelCount)) return false;
+    if(version==="B4"&&(!probability(row.control)||
+      row.selected!==(batch.threshold!==null&&row.probs[5]>=batch.threshold)||
+      Math.abs(batch.weights.reduce((s,w,i)=>s+w*row.probs[i],0)-row.probs[5])>1e-6)) return false;
     seen.add(row.symbol);
   }
   return true;
@@ -42,13 +48,15 @@ function capture(dir, periods, days, now, version) {
     if (existsSync(file)) continue;
     if (pending.has(file)) throw Error("机器学习预测周期重复 " + id(period));
     const signals = [];
-    for (const { symbol, probs, control } of period.signals) {
+    for (const { symbol, probs, control, selected } of period.signals) {
       const series = days[symbol];
       if (!fresh(series, date)) continue;
-      signals.push({ symbol, probs, source: series.source, ...(version === "B2" ? { control } : {}) });
+      signals.push({ symbol, probs, source: series.source, ...(version === "B2" ? { control } :
+        version==="B4"?{control,selected}:{}) });
     }
     if (!signals.length) continue;
     const batch = { version, h, date, ref, weights, recordedAt: now.toISOString(), signals };
+    if(version==="B4") Object.assign(batch,{key:period.key,threshold:period.threshold});
     if (!valid(batch, version)) throw Error("机器学习预测数据异常 " + id(period));
     pending.set(file, batch);
   }
@@ -78,11 +86,12 @@ export function loadBoostCalls(root, version = "B1") {
   for (const batch of batches(dir, version)) {
     const { h, date, weights, signals } = batch;
     const outcomes = loadOutcomes(dir, batch);
-    for (const { symbol, probs, control } of signals) {
+    for (const { symbol, probs, control, selected } of signals) {
       // Return labels with their actual maturity for delayed feedback only.
       const price = outcomes[symbol]?.price;
       const outcome = price ? { target: price.date, up: price.actualReturn > 0 } : {};
-      calls.get(h).set(date + "/" + symbol, { probs, weights, ...outcome, ...(control === undefined ? {} : { control }) });
+      calls.get(h).set(date + "/" + symbol, { probs, weights, ...outcome, ...(control === undefined ? {} : { control }),
+        ...(version==="B4"?{key:batch.key,threshold:batch.threshold,selected}:{}) });
     }
   }
   return calls;
@@ -96,16 +105,20 @@ export function recordBoost(root, periods, days, now = new Date(), version = "B1
   mkdirSync(dir, { recursive: true });
   capture(dir, periods, days, now, version);
   const summary = Object.fromEntries(horizons.map(h => [
-    h, { ...counters(), issued: 0, dates: 0, bySymbol: {} },
+    h, { ...counters(), issued: 0, dates: 0, bySymbol: {}, ...(version==="B4"?{selected:0,checked:0,rises:0}:{}) },
   ]));
   for (const batch of batches(dir, version)) {
     const row = summary[batch.h];
     const outcomes = settle(dir, batch, days, null, null, now);
     const before = row.n;
     row.issued += batch.signals.length;
-    for (const { symbol, probs } of batch.signals) {
+    for (const { symbol, probs, selected } of batch.signals) {
       const own = row.bySymbol[symbol] ??= counters();
       const price = outcomes[symbol]?.price;
+      if(version==="B4"&&selected) {
+        row.selected++;
+        if(price){row.checked++;row.rises+=Number(price.actualReturn>0);}
+      }
       if (!price) continue;
       row.n++;
       own.n++;

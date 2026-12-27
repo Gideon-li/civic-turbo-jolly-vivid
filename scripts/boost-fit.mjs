@@ -30,7 +30,7 @@ export async function fitTrees(root, data, bars, force = false, intel = null) {
   });
   const digest = createHash("sha256").update(await readFile(worker))
     .update(await readFile("scripts/boost-requirements.txt")).update(matrix).digest("hex");
-  const cache = join(root, intel ? "intel-cache-" + intel.variant + ".json" : "boost-cache.json");
+  const cache = join(root, intel ? (intel.capital ? "capital" : "intel") + "-cache-" + intel.variant + ".json" : "boost-cache.json");
   if (!force) {
     const prior = await readFile(cache, "utf8").catch(e => {
       if (e.code !== "ENOENT") throw e;

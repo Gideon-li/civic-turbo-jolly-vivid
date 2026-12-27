@@ -126,6 +126,8 @@ test("missing outcomes and charts do not train a bearish or fabricated signal", 
 
 test("daily calendar skips closed sessions and keeps a suspended stock in its original cohort", () => {
   assert.equal(projectedDate("2026-12-18",1),"2026-12-21");
+  assert.equal(projectedDate("2026-12-25",5),"2027-01-04");
+  assert.equal(projectedDate("2027-02-04",1),"2027-02-15");
   assert.equal(projectedDate("2026-12-18",3,["2026-12-21"]),"2026-12-24");
   assert.throws(() => projectedDate("invalid",1));
   const data = bars(172);

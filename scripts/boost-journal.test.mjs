@@ -33,6 +33,45 @@ function fixture(t) {
   return { root, run, dir, calls: () => loadBoostCalls(root) };
 }
 
+test("B4 locks its first threshold, selected set and weights separately from B1, then settles once", t => {
+  const { root, run } = fixture(t);
+  const initial = {
+    ...period(1), key: "range", threshold: .55,
+    signals: [main, other].map((symbol, i) => ({
+      symbol, probs: Array(7).fill(i ? .5 : .55), control: .53, selected: !i,
+    })),
+  };
+  const save = (input, stamp = afterClose, data = quotes()) =>
+    recordBoost(root, input, data, new Date(stamp + ":00+08:00"), "B4")[1];
+  for (const damage of [
+    p => p.threshold = .54, p => p.key = "invalid", p => p.signals[1].selected = true,
+    p => p.signals[0].probs[0] = .4, p => delete p.signals[0].control,
+  ]) {
+    const bad = structuredClone(initial);
+    damage(bad);
+    assert.throws(() => save([bad]), /预测数据/);
+  }
+  run(afterClose, periods);
+  const pending = save([initial]);
+  assert.equal(pending.issued, 2);
+  assert.equal(pending.selected, 1);
+  assert.equal(pending.checked, 0);
+  const revised = { ...initial, key: "bull", threshold: null,
+    signals: initial.signals.map(s => ({ ...s, selected: false })) };
+  assert.deepEqual(save([revised]), pending);
+  const actual = save([], monday, quotes(1));
+  assert.equal(actual.n, 2);
+  assert.equal(actual.checked, 1);
+  assert.equal(actual.rises, 1);
+  const next = quotes(1);
+  next[main].bars[1].close = 90;
+  assert.deepEqual(save([], monday, next), actual);
+  const id = dates[0] + "/" + main;
+  assert.deepEqual(loadBoostCalls(root, "B4").get(1).get(id), { key: "range", threshold: .55,
+    selected: true, probs: Array(7).fill(.55), control: .53, weights, target: dates[1], up: true });
+  assert.deepEqual(loadBoostCalls(root).get(1).get(id), { probs, weights });
+});
+
 test("B1 retains the first call per stock and horizon, including paused candidates", t => {
   const { root, run, dir, calls } = fixture(t);
   assert.deepEqual([...calls().keys()], [1, 3, 5]);

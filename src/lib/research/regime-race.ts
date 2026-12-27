@@ -1,4 +1,5 @@
 import { pairedInterval } from "./contest-metrics.ts";
+import { differences, type Difference } from "./model-difference.ts";
 import type { Horizon, RaceRow } from "./boost.ts";
 import { regimeNames, type MarketState, type RegimeKey } from "./regime-state.ts";
 
@@ -21,7 +22,7 @@ type Input = {date: string; target: string; symbol: string; raw: number[]; bench
 type Scored = {symbol: string; probs: number[]; selected: boolean; up: boolean|null};
 type Day = {date: string; target: string; key: RegimeKey; rows: Scored[]};
 type Result = {n:number; hits:number; checked:number; rises:number; selected:number};
-export type RegimeSnapshot = { version:"B3"; asOf:string; periods:RegimeRace[];
+export type RegimeSnapshot = { version:"B3"; asOf:string; periods:(RegimeRace&{comparison?:Difference})[];
   actual?:Record<Horizon,Result & {issued:number;dates:number}>;
   bySymbol?:Record<Horizon,Record<string,Result>> };
 
@@ -115,7 +116,8 @@ function reports(days:Day[]) {
   return {all:summarize(days),groups:keys.map(key => ({key,stats:summarize(days,key)}))};
 }
 
-export function regimeRace(h:Horizon, inputs:Input[], states:Map<string,MarketState>, first = new Map<string,Call>()) {
+export function regimeRace(h:Horizon, inputs:Input[], states:Map<string,MarketState>, first = new Map<string,Call>(),
+  observe?:(diff:Difference)=>void) {
   const batches = new Map<string,Input[]>();
   for (const r of inputs) {
     if (!batches.has(r.date)) batches.set(r.date,[]);
@@ -161,6 +163,8 @@ export function regimeRace(h:Horizon, inputs:Input[], states:Map<string,MarketSt
     });
     if (date===last) {
       if (!losses.length || waiting.length) throw Error("分行情训练日期不足或未结算");
+      if(observe) observe(differences([...candidates,"分行情组合","统一权重组合","情报组合"],
+        history.flatMap(d=>d.rows.map(r=>({...r,date:d.date})))));
       const signals = rows.map(({symbol,probs,selected}) => ({
         symbol,probs,selected,votes:votes(probs), ...omitSelected(bySymbol.get(symbol) ?? empty()),
       }));

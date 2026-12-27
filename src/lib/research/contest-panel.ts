@@ -9,6 +9,11 @@ type Price=Pick<Bar,"date"|"close"|"volume">;
 export type Months=Record<string,Price[]>;
 const boardName=(name:string)=>name==="沪市"?"沪市主板":name;
 const change=(a:number,b:number)=>a/b-1;
+// SSE notice of 2026-12-23. Only projected dates use this list. Settlement
+// always follows the actual benchmark bars, including unscheduled closures.
+// https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml
+const holidays2027 = new Set(["01-01","02-05","02-08","02-09","02-10","02-11","02-12",
+  "04-05","05-03","05-04","05-05","06-09","09-15","10-01","10-04","10-05","10-06","10-07"].map(d=>"2027-"+d));
 
 export function projectedDate(date:string,h:number,closed:string[]=[]){
   let stamp=Date.parse(date);
@@ -16,7 +21,8 @@ export function projectedDate(date:string,h:number,closed:string[]=[]){
   while(h>0){
     stamp+=86400000;
     const d=new Date(stamp);
-    if(![0,6].includes(d.getUTCDay())&&!closed.includes(d.toISOString().slice(0,10))) h--;
+    const day=d.toISOString().slice(0,10);
+    if(![0,6].includes(d.getUTCDay())&&!closed.includes(day)&&!(date>="2026-12-23"&&holidays2027.has(day))) h--;
   }
   return new Date(stamp).toISOString().slice(0,10);
 }

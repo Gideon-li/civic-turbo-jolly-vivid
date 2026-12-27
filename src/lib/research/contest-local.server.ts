@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -16,6 +16,13 @@ import type {Coverage} from "./intel-features.ts";
 import intelReport from "./intel-snapshot.json" with {type:"json"};
 import regimeReport from "./regime-snapshot.json" with {type:"json"};
 import type {RegimeSnapshot} from "./regime-race.ts";
+import type {CapitalSnapshot} from "./capital-race.ts";
+import type {Difference} from "./model-difference.ts";
+import capitalReport from "./capital-snapshot.json" with {type:"json"};
+import differenceText from "./difference-snapshot.json?raw";
+type Comparison={asOf:string;results:{h:Period;date:string;ref:string;charts:Difference;technical:Difference;
+  stocks:Record<string,Difference>}[]};
+let savedDifference:{stamp:number;value:Comparison}|undefined;
 type IntelSnapshot=Omit<BoostSnapshot,"version">&{version:"B2";coverage:Coverage;warnings:string[]};
 
 type Research={asOf:string;next:string;minuteAsOf:string|null;index:Slot[];
@@ -27,8 +34,28 @@ type Snapshot = {summary:typeof report;weights:typeof fitted.weights;charts:Cale
   research?:Research; actual?:Record<string,Record<string,Totals[]>>};
 const run=promisify(execFile);
 const state=globalThis as typeof globalThis & {contestJob?:Promise<void>;contestFailed?:boolean;boostFailed?:boolean;intelFailed?:boolean;
-  regimeFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
+  regimeFailed?:boolean;capitalFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
 const data=(name:string)=>join(process.cwd(),".local","contest",name);
+function differencesSnapshot(){
+  try {
+    const local=hasLocalArchive(),file=data("difference.json");
+    const stamp=local?statSync(file).mtimeMs:-1;
+    if(savedDifference?.stamp===stamp)return savedDifference.value;
+    const value=JSON.parse(local?readFileSync(file,"utf8"):differenceText) as Comparison;
+    if(value.results.length!==5||!value.results.every(p=>p.charts?.labels.length===12&&p.technical?.labels.length===7&&p.stocks))return null;
+    savedDifference={stamp,value};
+    return value;
+  } catch {return null;}
+}
+function capitalSnapshot():CapitalSnapshot|null {
+  if(!hasLocalArchive())return capitalReport as unknown as CapitalSnapshot;
+  try{
+    const b=JSON.parse(readFileSync(data("capital.json"),"utf8")) as CapitalSnapshot;
+    if(b.version==="B4"&&b.periods.length===3&&b.periods.every(p=>p.date===b.asOf&&p.signals.length&&
+      p.comparison?.models.length===7&&p.risk?.length===2&&p.options?.length===3&&p.validated))return b;
+  } catch { /* Keep the other studies available. */ }
+  return null;
+}
 function regimeSnapshot():RegimeSnapshot|null {
   if(!hasLocalArchive()) return regimeReport as unknown as RegimeSnapshot;
   if(!existsSync(data("regime.json"))) return null;
@@ -100,24 +127,26 @@ export async function refreshContest() {
   const session = ![0,6].includes(new Date(date).getUTCDay());
   const previous=snapshot();
   const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf&&intelSnapshot()?.asOf===previous.summary.asOf&&
-    regimeSnapshot()?.asOf===previous.summary.asOf;
+    regimeSnapshot()?.asOf===previous.summary.asOf&&differencesSnapshot()?.asOf===previous.summary.asOf&&
+    capitalSnapshot()?.asOf===previous.summary.asOf;
   if(ready&&previous?.research&&previous.summary.asOf===date&&previous.research.minuteAsOf===date) return;
   if(ready&&previous?.research&&(!session||minutes<17*60+15)&&previous.updated&&marketClock(new Date(previous.updated)).date===date) return;
   state.contestJob=(async()=>{
     state.contestFailed=false;
     try{
       const cli=(script:string,...args:string[])=>run(process.execPath,["--experimental-strip-types",join(process.cwd(),"scripts",script),...args],
-        {windowsHide:true,timeout:args.includes("--intel")||args.includes("--regime")?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
+        {windowsHide:true,timeout:args.includes("--intel")||args.includes("--regime")||script==="capital.mjs"?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
       await cli("contest-days.mjs");
       state.boostFailed=false;
       state.intelFailed=false;
       state.regimeFailed=false;
+      state.capitalFailed=false;
       const boost=cli("boost.mjs","--capture").then(async()=>{
         try {
           await collectIntel();
           await cli("boost.mjs","--intel","--capture");
         } catch {
-          state.intelFailed=state.regimeFailed=true;
+          state.intelFailed=state.regimeFailed=state.capitalFailed=true;
           console.warn("[contest] 情报来源或模型未更新，保留上次结果。");
           return;
         }
@@ -127,13 +156,20 @@ export async function refreshContest() {
           state.regimeFailed=true;
           console.warn("[contest] 分行情竞赛未更新，保留上次结果。");
         }
+        try{
+          await cli("capital-feed.mjs",...(existsSync(data("capital-feed.json"))?[]:["--backfill"]));
+          await cli("capital.mjs","--capture");
+        }catch{
+          state.capitalFailed=true;
+          console.warn("[contest] 资金行为竞赛未更新，保留上次结果。");
+        }
       },()=>{
-        state.boostFailed=state.intelFailed=state.regimeFailed=true;
+        state.boostFailed=state.intelFailed=state.regimeFailed=state.capitalFailed=true;
         console.warn("[contest] 机器学习更新未完成，保留上次结果。");
       });
       try {
         if(!existsSync(data("charts.json"))) return;
-        for(const [script,...args] of [["contest-months.mjs"],["shichen-prices.mjs"],["contest.mjs","--capture"]]){
+        for(const [script,...args] of [["contest-months.mjs"],["shichen-prices.mjs"],["contest.mjs","--capture"],["model-difference.mjs"]]){
           try {
             await cli(script,...args);
           } catch (error) {
@@ -161,12 +197,18 @@ export function contestSnapshot(h:Period) {
   const checked=intel?news?.actual?.[intel.h]:null;
   const regimes=typeof h==="number"?regimeSnapshot():null;
   const regime=regimes?.periods.find(p=>p.h===h)??null;
+  const funds=typeof h==="number"?capitalSnapshot():null;
+  const capital=funds?.periods.find(p=>p.h===h)??null;
+  const comparison=differencesSnapshot()?.results.find(p=>p.h===h);
   const individual=Object.entries(store?.research?.panels??fixed.panels).flatMap(([symbol,panel])=>{
     const item=panel.periods.find(p=>p.h===h);
     if(!item||item.date!==(result?.date??fixed.panels[symbol]?.periods.find(p=>p.h===h)?.date)) return [];
     return [{symbol,scores:item.models.slice(3).map(m=>({p:m.p,n:m.n,hits:m.hits}))}];
   });
   return {individual,local,running:!!state.contestJob,failed:!!state.contestFailed,boost,boostFailed:!!state.boostFailed,
+    comparison:comparison?{date:comparison.date,ref:comparison.ref,charts:comparison.charts,technical:comparison.technical}:null,
+    capital,capitalFailed:!!state.capitalFailed,capitalSources:funds?.sources??[],capitalWarnings:funds?.warnings??[],
+    capitalLive:capital?funds?.actual?.[capital.h]??null:null,
     regime,regimeLive:regime?regimes?.actual?.[regime.h]??null:null,regimeFailed:!!state.regimeFailed,
     intel,intelFailed:!!state.intelFailed,coverage:news?{byKind:news.coverage.byKind,market:news.coverage.market,
       news:news.coverage.news,warnings:news.warnings}:null,
@@ -196,7 +238,13 @@ export function individualSnapshot(symbol:string){
     const s=p.signals.find(v=>v.symbol===symbol);
     return s?[{...s,h:p.h,date:p.date,ref:p.ref,key:p.state.key,support:p.support,live:regimes.bySymbol?.[p.h]?.[symbol]??null}]:[];
   })??[];
-  return {panel,boost,intel,regime,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
+  const comparison=differencesSnapshot()?.results.flatMap(r=>r.stocks[symbol]?[{date:r.date,h:r.h,ref:r.ref,charts:r.stocks[symbol]}]:[])??[];
+  const funds=capitalSnapshot();
+  const capital=funds?.periods.flatMap(p=>{
+    const s=p.signals.find(r=>r.symbol===symbol);
+    return s?[{...s,h:p.h,date:p.date,ref:p.ref,threshold:p.threshold,live:funds.actual?.[p.h]?.bySymbol[symbol]??null}]:[];
+  })??[];
+  return {panel,boost,intel,regime,comparison,capital,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
     actual:store?.actual?.[symbol]??null,local:!!store?.research,updated:store?.research?store.updated:null,
     running:!!state.contestJob,failed:!!state.contestFailed};
 }

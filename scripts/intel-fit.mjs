@@ -11,9 +11,14 @@ export async function fitIntel(root, data, bars, force = false, cache = root) {
     if (k !== "ann") warnings.push(...stored.status);
   }
   const { factors, coverage } = intelFeatures(data.get(1), feeds);
+  const variants = await fitVariants(cache, data, bars, force, factors);
+  return { coverage, variants, warnings, factors };
+}
+
+export async function fitVariants(cache, data, bars, force, factors, capital = false) {
   const variants = [];
   for (let variant = 0; variant < 5; variant++) {
-    const result = await fitTrees(cache, data, bars, force, { factors, variant });
+    const result = await fitTrees(cache, data, bars, force, { factors, variant, capital });
     // Hold algorithm, labels and fit dates fixed between feature groups. Only
     // the added columns change. Combine three native probabilities per group.
     variants.push(result.periods.map(({ h, scores, folds }) => ({
@@ -23,7 +28,7 @@ export async function fitIntel(root, data, bars, force = false, cache = root) {
         return (row[0] + row[1] + row[2]) / 3;
       }),
     })));
-    console.log("情报模型组", variant + 1, "/ 5");
+    console.log(capital ? "资金模型组" : "情报模型组", variant + 1, "/ 5");
   }
-  return { coverage, variants, warnings, factors };
+  return variants;
 }

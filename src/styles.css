@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Both client and SSR must scan the same inputs, even outside a Git checkout.
+   Otherwise the second pass can pick up the first pass's generated bundles. */
+@import "tailwindcss" source("./");
 
 @theme {
   --font-sans: "Noto Sans SC", "IBM Plex Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;

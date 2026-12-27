@@ -12,7 +12,7 @@ export type TradeSignal = {
 // Ordinary mainland stocks in this study only. Adjusted bars do not contain
 // official daily limit prices, special-treatment history or actual fills.
 // Use a conservative 0.1 percentage point buffer for both entry and exit.
-function limitThreshold(symbol: string) {
+export function limitThreshold(symbol: string) {
   if (/^(sh688|sz30[01])\d{3}$/.test(symbol)) return 0.199;
   if (/^(sh60[0135]|sz00[0123])\d{3}$/.test(symbol)) return 0.099;
   return null;

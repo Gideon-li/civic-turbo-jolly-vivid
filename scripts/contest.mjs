@@ -10,14 +10,17 @@ const root=".local/contest/";
 const files=await readdir(root);
 const latest=type=>files.filter(s=>s.startsWith(type+"-")&&s.endsWith(".json")).sort().at(-1);
 const read=async name=>JSON.parse(await readFile(root+name,"utf8"));
-const days=await read(latest("days"));
-const months=await read(latest("months"));
+const refreshFixed=process.argv.includes("--refresh-fixed");
+if(refreshFixed&&process.argv.includes("--capture")) throw Error("公开回放不能写首发");
+const fixed=refreshFixed?JSON.parse(await readFile("src/lib/research/individual-snapshot.json","utf8")):null;
+const days=await read(fixed?"days-"+fixed.asOf+".json":latest("days"));
+const months=await read(fixed?"months-"+Object.values(fixed.panels)[0].periods.find(p=>p.h==="month").date+".json":latest("months"));
 const calendar=await read("charts.json");
 const listings=JSON.parse(await readFile("src/lib/research/listings.json","utf8"));
 const asOf=days.sh000300.asOf;
-const intraday=await read("intraday.json").catch(e=>{if(e.code==="ENOENT")return null;throw e;});
+const intraday=fixed?null:await read("intraday.json").catch(e=>{if(e.code==="ENOENT")return null;throw e;});
 const calls=new Map(periods.map(h=>[h,new Map()]));
-const histories=await readdir(root+"research-journal").catch(e=>{if(e.code==="ENOENT")return [];throw e;});
+const histories=fixed?[]:await readdir(root+"research-journal").catch(e=>{if(e.code==="ENOENT")return [];throw e;});
 for(const file of histories.filter(s=>/^\d{4}-\d\d-\d\d-(1|3|5|month|year)\.json$/.test(s))){
   const d=await read("research-journal/"+file);
   if(d.version!=="R1"||d.date>=asOf||file!==d.date+"-"+d.h+".json") continue;
@@ -58,6 +61,17 @@ for(const h of periods){
 }
 const summary={version,asOf,results};
 const next=results[0].ref;
+if(fixed) {
+  if(asOf!==fixed.asOf||next!==fixed.next||Object.keys(fixed.panels).length!==Object.keys(panels).length)
+    throw Error("固定回测的日期或股票池不符");
+  for(const [symbol,panel] of Object.entries(panels)) fixed.panels[symbol].periods=panel.periods;
+  const save=async (name,value)=>writeFile("src/lib/research/"+name+".json",JSON.stringify(value,
+    (key,v)=>key==="values"||key==="beta"?[]:round(key,v),name==="contest-weights"?2:0)+"\n");
+  await save("contest-"+asOf.replaceAll("-",""),summary);
+  await save("contest-weights",{version,asOf,weights});
+  await save("individual-snapshot",fixed);
+  process.exit(0);
+}
 const slots=intraday?trainShichen(intraday,calendar,asOf,next):{};
 for(const [symbol,panel] of Object.entries(panels)) panel.slots=slots[symbol]??[];
 const research={version:"R1",asOf,next,panels,index:slots.sh000300??[],minuteAsOf:intraday?.asOf??null};

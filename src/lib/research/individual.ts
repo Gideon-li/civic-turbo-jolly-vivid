@@ -73,10 +73,10 @@ function allocation(track:Stats[]){
     status:(v?"参与":"暂停") as Rule}));
 }
 
-function issue(row:Example, own:Issuer, shared:number[][], calendar:Calendar, first?:FirstCall){
+function issue(row:Example, own:Issuer, shared:number[][], calendar:Calendar|null, first?:FirstCall){
   const ref=first?.ref??row.ref;
   if(ref<=row.date) throw Error("参考日早于预测");
-  const inputs=factors(calendar,ref,row.symbol);
+  const inputs=calendar ? factors(calendar,ref,row.symbol) : matrix().map(() => [1,0,0,0,0]);
   const mix=allocation(own.track);
   const personal=.65*own.trained/(own.trained+40);
   const outputs:Prediction[]=mix.map(({weight,status},i)=>{
@@ -99,6 +99,18 @@ function issue(row:Example, own:Issuer, shared:number[][], calendar:Calendar, fi
 type Pending={row:Example;outputs:Prediction[];live:boolean;evaluate:boolean};
 export function fitIndividual(history:Example[],latest:Example[],h:Period,calendar:Calendar,
     issued:Map<string,FirstCall>=new Map()){
+  return fit(history,latest,h,calendar,issued);
+}
+
+// Same maturity queue, stock/global shrinkage and warm-up as R1, with the
+// intercept only. Never replay R1 chart probabilities into this control.
+// Only the standalone legs 3..5 of this replay are intercept-only (identical).
+export function fitIntercept(history:Example[],latest:Example[],h:Period){
+  return fit(history,latest,h,null,new Map());
+}
+
+function fit(history:Example[],latest:Example[],h:Period,calendar:Calendar|null,
+    issued:Map<string,FirstCall>){
   const groups=new Map<string,Example[]>(), owners=new Map<string,Issuer>();
   const shared=matrix(), pending:Pending[][]=[];
   const rate=typeof h==="number"?.15/Math.sqrt(h):.18;

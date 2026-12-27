@@ -3,31 +3,31 @@
   "asOf": "2026-12-18",
   "weights": {
     "1": {
-      "bazi": -0.007273619,
-      "ziwei": -0.012679767,
-      "market": -0.045119424,
-      "interaction": -0.004250219,
-      "samples": 57482,
+      "bazi": -0.007291372,
+      "ziwei": -0.012653181,
+      "market": -0.045109718,
+      "interaction": -0.004246165,
+      "samples": 57365,
       "through": "2026-12-18",
-      "dates": 480
+      "dates": 479
     },
     "3": {
-      "bazi": -0.015524224,
-      "ziwei": -0.010408561,
-      "market": 0.012097453,
-      "interaction": 0.000106783,
-      "samples": 56990,
+      "bazi": -0.016255254,
+      "ziwei": -0.011128763,
+      "market": 0.011342355,
+      "interaction": -0.000030918,
+      "samples": 56873,
       "through": "2026-12-18",
-      "dates": 476
+      "dates": 475
     },
     "5": {
-      "bazi": -0.010604076,
-      "ziwei": -0.012362813,
-      "market": 0.028746002,
-      "interaction": 0.002322101,
-      "samples": 56498,
+      "bazi": -0.010282766,
+      "ziwei": -0.012381509,
+      "market": 0.030218766,
+      "interaction": 0.00243873,
+      "samples": 56381,
       "through": "2026-12-18",
-      "dates": 472
+      "dates": 471
     },
     "month": {
       "bazi": -0.045462321,

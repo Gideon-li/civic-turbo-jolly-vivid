@@ -56,7 +56,9 @@ const periods = [1, 3, 5].map(h => {
   } : undefined, undefined, regime ? row => augmented.push(row) : undefined);
   if (result.date !== asOf || result.signals.length < 96) throw Error("当期样本不足或时间错位");
   if (regime) {
-    const report = regimeRace(h, pairCandidates(original, augmented), states, issued?.get(h));
+    let comparison;
+    const report = regimeRace(h, pairCandidates(original, augmented), states, issued?.get(h),v=>{comparison=v;});
+    report.comparison = comparison;
     const s = report.all.all;
     console.log(h, report.date, report.ref, report.state.key, report.support,
       "n", s.n, "B3 / pooled / B2", ...s.models.slice(10).map(m => m.accuracy.toFixed(5)),

@@ -83,6 +83,8 @@ function ForecastRankingPage() {
             仅看通过双条件筛选的 A 股
           </label>
           <Link to="/calibration" search={{view:"ranking",days:horizon}} className="py-2 text-steel hover:underline">120 只沪深股 · 校准排名 →</Link>
+          <Link to="/contest" search={{view:"difference",h:horizon}} className="py-2 text-steel hover:underline">模型差异与命中分析 →</Link>
+          <Link to="/contest" search={{view:"capital",h:horizon}} className="py-2 text-steel hover:underline">资金竞赛与回撤 →</Link>
           <Link to="/contest" search={{view:"regime",h:horizon}} className="py-2 text-steel hover:underline">分行情竞赛与高置信度筛选 →</Link>
           <Link to="/contest" search={{view:"intel",h:horizon}} className="py-2 text-steel hover:underline">政策与新闻竞赛 →</Link>
           <Link to="/contest" search={{view:"boost",h:horizon}} className="py-2 text-steel hover:underline">机器学习竞赛 →</Link>
