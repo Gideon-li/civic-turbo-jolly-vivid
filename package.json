@@ -31,6 +31,8 @@
     "compare:regime": "node --experimental-strip-types scripts/boost.mjs --regime",
     "contest:capital": "node --experimental-strip-types scripts/capital-feed.mjs",
     "compare:capital": "node --experimental-strip-types scripts/capital.mjs",
+    "compare:cross": "node --experimental-strip-types scripts/cross.mjs",
+    "test:cross-browser": "node scripts/cross-smoke.mjs",
     "compare:differences": "node --experimental-strip-types scripts/model-difference.mjs",
     "test:capital-browser": "node scripts/capital-smoke.mjs",
     "test:regime-browser": "node scripts/regime-smoke.mjs",

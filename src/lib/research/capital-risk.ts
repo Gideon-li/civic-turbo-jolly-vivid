@@ -8,7 +8,8 @@ const positive=(v:number|undefined):v is number=>v!==undefined&&v>0&&Number.isFi
  * Reserve the full round-trip cost up front, including for open positions.
  * End-of-day NAV includes unsold shares at their last eligible close.
  */
-export function capitalRisk(days:{date:string;symbols:string[]}[],bars:Map<string,Bar[]>,h:1|3|5,costBps:number) {
+export function capitalRisk(days:{date:string;symbols:string[]}[],bars:Map<string,Bar[]>,h:1|3|5,costBps:number,
+  onClose?:(date:string,nav:number)=>void) {
   const index=bars.get("sh000300");
   if(!index?.length||![1,3,5].includes(h)||!Number.isFinite(costBps)||costBps<0||costBps>=10000)
     throw Error("资金模拟参数异常");
@@ -72,6 +73,7 @@ export function capitalRisk(days:{date:string;symbols:string[]}[],bars:Map<strin
     });
     value=positions.reduce((nav,p)=>nav+p.units*p.mark,cash);
     if(!positive(value)) throw Error("资金模拟净值异常");
+    onClose?.(date,value);
     high=Math.max(high,value);
     drawdown=Math.max(drawdown,1-value/high);
   }

@@ -5,6 +5,7 @@ import {Button} from "@/components/ui/button";
 import {IndividualPanel} from "@/components/individual-panel";
 import {BoostPanel} from "@/components/boost-panel";
 import {CapitalPanel} from "@/components/capital-panel";
+import {CrossPanel} from "@/components/cross-panel";
 import {DifferencePanel} from "@/components/difference-panel";
 import {RegimePanel} from "@/components/regime-panel";
 import {regimeNames} from "@/lib/research/regime-state";
@@ -16,7 +17,7 @@ import report from "@/lib/research/contest-20261218.json";
 import fitted from "@/lib/research/contest-weights.json";
 import listings from "@/lib/research/listings.json";
 
-const views={history:"模型对比",difference:"模型差异",capital:"资金竞赛",boost:"机器学习",intel:"情报竞赛",regime:"分行情竞赛",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
+const views={history:"模型对比",cross:"横截面选股",difference:"模型差异",capital:"资金竞赛",boost:"机器学习",intel:"情报竞赛",regime:"分行情竞赛",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
 type Search={h?:Period;view?:keyof typeof views;symbol?:string;ml?:boolean|"intel"|"regime"|"capital";high?:boolean};
 type Result=typeof report.results[number];
 type Weights=typeof fitted.weights[Period];
@@ -41,7 +42,7 @@ export const Route=createFileRoute("/contest")({
 
 function Contest(){
  const search=Route.useSearch(),{view="history"}=search;
- const experiment=view==="boost"||view==="intel"||view==="regime"||view==="capital";
+ const experiment=view==="boost"||view==="intel"||view==="regime"||view==="capital"||view==="cross";
  const h=experiment&&typeof search.h!=="number"?1:search.h??1;
  const navigate=Route.useNavigate();
  const q=useQuery({queryKey:["contest",h],queryFn:()=>fetchContest({data:h}),retry:1,
@@ -57,8 +58,8 @@ function Contest(){
  const regime=local?.regime;
  const capital=local?.capital;
  const fundsAligned=capital?.date===r.date&&capital?.ref===r.ref;
- const current=view==="capital"?capital:view==="regime"?regime:boost;
- const failed=view==="capital"?local?.capitalFailed:view==="regime"?local?.regimeFailed:view==="intel"?local?.intelFailed:local?.boostFailed;
+ const current=view==="cross"?local?.cross:view==="capital"?capital:view==="regime"?regime:boost;
+ const failed=view==="cross"?local?.crossFailed:view==="capital"?local?.capitalFailed:view==="regime"?local?.regimeFailed:view==="intel"?local?.intelFailed:local?.boostFailed;
  const sameDay=regime?.date===r.date&&regime?.ref===r.ref;
  const aligned=boost?.date===r.date&&boost?.ref===r.ref;
  return <div className="grid min-w-0 gap-4 max-sm:[&_button]:min-h-11">
@@ -69,7 +70,7 @@ function Contest(){
   </header>
   <div className={cn(row,"border-b border-border pb-2")}>
    <nav aria-label="模型实验" className="flex flex-wrap gap-x-4">{(Object.keys(views) as (keyof typeof views)[]).map(v=>
-    <Link to="/contest" search={{...search,view:v,h:(v==="boost"||v==="intel"||v==="regime"||v==="capital")&&!daily?1:h,ml:v==="ranking"&&experiment?(view==="capital"?"capital":view==="regime"?"regime":view==="intel"?"intel":true):undefined,high:undefined}} key={v} aria-current={view===v?"page":undefined}
+    <Link to="/contest" search={{...search,view:v,h:(v==="boost"||v==="intel"||v==="regime"||v==="capital"||v==="cross")&&!daily?1:h,ml:v==="ranking"&&experiment&&view!=="cross"?(view==="capital"?"capital":view==="regime"?"regime":view==="intel"?"intel":true):undefined,high:undefined}} key={v} aria-current={view===v?"page":undefined}
      className={cn("inline-flex min-h-11 items-center border-b-2 text-sm",view===v?"border-steel text-fg":"border-transparent text-muted hover:text-fg")}>{views[v]}</Link>)}</nav>
    <div role="group" aria-label="预测周期" className="flex flex-wrap gap-1">{periods.filter(p=>!experiment||typeof p==="number").map(p=>
     <Button className="px-2 sm:px-3" key={p} variant={h===p?"default":"ghost"} onClick={()=>change({h:p})} aria-pressed={h===p}>{title(p)}</Button>)}</div>
@@ -83,6 +84,7 @@ function Contest(){
    <DifferencePanel charts={local.comparison.charts} technical={local.comparison.technical} machine={sameDay?regime?.comparison:undefined} capital={fundsAligned?capital?.comparison:undefined}/>:
    <p className={note}>{q.isPending?"正在对齐各模型的预测记录…":"尚无同日差异统计，等待下一轮核对。"}</p>)}
   {view==="capital"&&capital&&local&&<CapitalPanel race={capital} data={local} aligned={fundsAligned}/>}
+  {view==="cross"&&local?.cross&&<CrossPanel key={h} race={local.cross} origins={local.crossOrigins}/>}
   {view==="history"&&<Compare key={h} r={r} daily={daily}/>}
   {view==="regime"&&regime&&<RegimePanel race={regime} live={local?.regimeLive??null} aligned={sameDay}/>}
   {(view==="intel"||view==="boost")&&boost&&<BoostPanel key={view} race={boost} live={(view==="intel"?local?.intelLive:local?.boostLive)??null} aligned={aligned} coverage={view==="intel"?local?.coverage:null}/>}

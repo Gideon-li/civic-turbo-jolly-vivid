@@ -17,6 +17,8 @@ import intelReport from "./intel-snapshot.json" with {type:"json"};
 import regimeReport from "./regime-snapshot.json" with {type:"json"};
 import type {RegimeSnapshot} from "./regime-race.ts";
 import type {CapitalSnapshot} from "./capital-race.ts";
+import type {CrossSnapshot} from "./cross-race.ts";
+import crossFixed from "./cross-snapshot.json" with {type:"json"};
 import type {Difference} from "./model-difference.ts";
 import capitalReport from "./capital-snapshot.json" with {type:"json"};
 import differenceText from "./difference-snapshot.json?raw";
@@ -34,8 +36,22 @@ type Snapshot = {summary:typeof report;weights:typeof fitted.weights;charts:Cale
   research?:Research; actual?:Record<string,Record<string,Totals[]>>};
 const run=promisify(execFile);
 const state=globalThis as typeof globalThis & {contestJob?:Promise<void>;contestFailed?:boolean;boostFailed?:boolean;intelFailed?:boolean;
-  regimeFailed?:boolean;capitalFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
+  regimeFailed?:boolean;capitalFailed?:boolean;crossFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
 const data=(name:string)=>join(process.cwd(),".local","contest",name);
+let lastCross:{stamp:number;report:CrossSnapshot}|undefined;
+function crossSnapshot():CrossSnapshot|null {
+  if(!hasLocalArchive())return crossFixed as unknown as CrossSnapshot;
+  try{
+    const file=data("cross.json"),stamp=statSync(file).mtimeMs;
+    if(lastCross?.stamp===stamp)return lastCross.report;
+    const report=JSON.parse(readFileSync(file,"utf8")) as CrossSnapshot;
+    if(report.version!=="C1"||report.periods.length!==3||!report.periods.every((p,i)=>
+      p.h===[1,3,5][i]&&p.date===report.asOf&&p.signals.length>=96&&p.all.models.length===9&&
+      p.weights.length===6&&p.omitted.length===6&&p.risk.length===2&&p.actual))return null;
+    lastCross={stamp,report};
+    return report;
+  }catch{return null;}
+}
 function differencesSnapshot(){
   try {
     const local=hasLocalArchive(),file=data("difference.json");
@@ -128,25 +144,26 @@ export async function refreshContest() {
   const previous=snapshot();
   const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf&&intelSnapshot()?.asOf===previous.summary.asOf&&
     regimeSnapshot()?.asOf===previous.summary.asOf&&differencesSnapshot()?.asOf===previous.summary.asOf&&
-    capitalSnapshot()?.asOf===previous.summary.asOf;
+    capitalSnapshot()?.asOf===previous.summary.asOf&&crossSnapshot()?.asOf===previous.summary.asOf;
   if(ready&&previous?.research&&previous.summary.asOf===date&&previous.research.minuteAsOf===date) return;
   if(ready&&previous?.research&&(!session||minutes<17*60+15)&&previous.updated&&marketClock(new Date(previous.updated)).date===date) return;
   state.contestJob=(async()=>{
     state.contestFailed=false;
     try{
       const cli=(script:string,...args:string[])=>run(process.execPath,["--experimental-strip-types",join(process.cwd(),"scripts",script),...args],
-        {windowsHide:true,timeout:args.includes("--intel")||args.includes("--regime")||script==="capital.mjs"?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
+        {windowsHide:true,timeout:args.includes("--intel")||args.includes("--regime")||script==="capital.mjs"||script==="cross.mjs"?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
       await cli("contest-days.mjs");
       state.boostFailed=false;
       state.intelFailed=false;
       state.regimeFailed=false;
       state.capitalFailed=false;
+      state.crossFailed=false;
       const boost=cli("boost.mjs","--capture").then(async()=>{
         try {
           await collectIntel();
           await cli("boost.mjs","--intel","--capture");
         } catch {
-          state.intelFailed=state.regimeFailed=state.capitalFailed=true;
+          state.intelFailed=state.regimeFailed=state.capitalFailed=state.crossFailed=true;
           console.warn("[contest] 情报来源或模型未更新，保留上次结果。");
           return;
         }
@@ -158,13 +175,23 @@ export async function refreshContest() {
         }
         try{
           await cli("capital-feed.mjs",...(existsSync(data("capital-feed.json"))?[]:["--backfill"]));
-          await cli("capital.mjs","--capture");
         }catch{
+          state.capitalFailed=state.crossFailed=true;
+          console.warn("[contest] 资金档案未更新，保留上次结果。");
+          return;
+        }
+        try{await cli("cross.mjs","--capture");}
+        catch{
+          state.crossFailed=true;
+          console.warn("[contest] 横截面选股未更新，保留上次结果。");
+        }
+        try{await cli("capital.mjs","--capture");}
+        catch{
           state.capitalFailed=true;
           console.warn("[contest] 资金行为竞赛未更新，保留上次结果。");
         }
       },()=>{
-        state.boostFailed=state.intelFailed=state.regimeFailed=state.capitalFailed=true;
+        state.boostFailed=state.intelFailed=state.regimeFailed=state.capitalFailed=state.crossFailed=true;
         console.warn("[contest] 机器学习更新未完成，保留上次结果。");
       });
       try {
@@ -199,6 +226,7 @@ export function contestSnapshot(h:Period) {
   const regime=regimes?.periods.find(p=>p.h===h)??null;
   const funds=typeof h==="number"?capitalSnapshot():null;
   const capital=funds?.periods.find(p=>p.h===h)??null;
+  const cross=typeof h==="number"?crossSnapshot():null;
   const comparison=differencesSnapshot()?.results.find(p=>p.h===h);
   const individual=Object.entries(store?.research?.panels??fixed.panels).flatMap(([symbol,panel])=>{
     const item=panel.periods.find(p=>p.h===h);
@@ -206,6 +234,7 @@ export function contestSnapshot(h:Period) {
     return [{symbol,scores:item.models.slice(3).map(m=>({p:m.p,n:m.n,hits:m.hits}))}];
   });
   return {individual,local,running:!!state.contestJob,failed:!!state.contestFailed,boost,boostFailed:!!state.boostFailed,
+    cross:cross?.periods.find(p=>p.h===h)??null,crossOrigins:cross?.origins??null,crossFailed:!!state.crossFailed,
     comparison:comparison?{date:comparison.date,ref:comparison.ref,charts:comparison.charts,technical:comparison.technical}:null,
     capital,capitalFailed:!!state.capitalFailed,capitalSources:funds?.sources??[],capitalWarnings:funds?.warnings??[],
     capitalLive:capital?funds?.actual?.[capital.h]??null:null,
@@ -244,7 +273,11 @@ export function individualSnapshot(symbol:string){
     const s=p.signals.find(r=>r.symbol===symbol);
     return s?[{...s,h:p.h,date:p.date,ref:p.ref,threshold:p.threshold,live:funds.actual?.[p.h]?.bySymbol[symbol]??null}]:[];
   })??[];
-  return {panel,boost,intel,regime,comparison,capital,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
+  const cross=crossSnapshot()?.periods.flatMap(p=>{
+    const s=p.signals.find(r=>r.symbol===symbol);
+    return s?[{...s,h:p.h,date:p.date,ref:p.ref,live:p.actual?.bySymbol[symbol]??null}]:[];
+  })??[];
+  return {panel,boost,intel,regime,comparison,capital,cross,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
     actual:store?.actual?.[symbol]??null,local:!!store?.research,updated:store?.research?store.updated:null,
     running:!!state.contestJob,failed:!!state.contestFailed};
 }
