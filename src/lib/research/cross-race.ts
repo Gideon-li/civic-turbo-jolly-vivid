@@ -153,9 +153,9 @@ export function crossLive(calls:Calls,asOf:string){
   return {...compact(crossMetrics(groups)),issued,bySymbol:Object.fromEntries(perStock(groups))};
 }
 
-export function crossRace(data:CrossRow[][],tree:Worker,original:Map<string,number>,calls:Calls,bars:Map<string,Bar[]>) {
+export function crossReplay(data:CrossRow[][],tree:Worker,original:Map<string,number>,calls:Calls,bars:Map<string,Bar[]>) {
   const groups=buildRows(data,tree,original,calls),latest=groups.at(-1)!;
-  const {date,target:ref}=latest[0],{h}=tree;
+  const {h}=tree;
   const history=groups.slice(0,-1);
   const paths=idx.map(i=>{
     const path:Close[]=[];
@@ -182,6 +182,13 @@ export function crossRace(data:CrossRow[][],tree:Worker,original:Map<string,numb
     if(stats.n)queue.push({date:rows[0].target,stats,live:!!frozen});
   }
   if(!current||queue.length)throw Error("横截面验证期未对齐");
+  return {groups,used,current};
+}
+
+export function crossRace(data:CrossRow[][],tree:Worker,original:Map<string,number>,calls:Calls,bars:Map<string,Bar[]>) {
+  const {groups,used,current}=crossReplay(data,tree,original,calls,bars);
+  const history=groups.slice(0,-1),latest=groups.at(-1)!;
+  const {date,target:ref}=latest[0],{h}=tree;
   const own=perStock(history);
   const ranks=Array.from({length:9},(_,i)=>new Map(orderedPicks(latest,i).map((r,j)=>[r.symbol,j+1])));
   const signals=latest.map(({symbol,probs,momentum,original})=>({

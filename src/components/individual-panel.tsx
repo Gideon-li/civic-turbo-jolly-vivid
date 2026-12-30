@@ -5,6 +5,7 @@ import {Button} from "@/components/ui/button";
 import {StockBoost} from "@/components/boost-panel";
 import {StockRegime} from "@/components/regime-panel";
 import {StockCapital} from "@/components/capital-panel";
+import {StockSelect} from "@/components/select-panel";
 import {StockCross} from "@/components/cross-panel";
 import {DifferencePanel} from "@/components/difference-panel";
 import {cn} from "@/lib/utils";
@@ -58,6 +59,7 @@ function Models({data,item}:{data:Data;item:Individual}){
  const intel=data.intel.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const regime=data.regime.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const capital=data.capital.find(s=>s.h===h&&s.date===date&&s.ref===ref);
+ const selection=data.selection.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const cross=data.cross.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const differences=data.comparison.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const stock=data.boost.find(s=>s.h===h&&s.date===date&&s.ref===ref);
@@ -93,6 +95,7 @@ function Models({data,item}:{data:Data;item:Individual}){
    })}
   </div>
   {differences&&!section&&<DifferencePanel charts={differences.charts} stock/>}
+  {selection&&<StockSelect stock={selection} actual={section}/>}
   {cross&&<StockCross stock={cross} actual={section}/>}
   {capital&&<StockCapital stock={capital} actual={section}/>}
   {regime&&<StockRegime stock={regime} actual={section}/>}

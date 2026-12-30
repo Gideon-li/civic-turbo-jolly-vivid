@@ -42,7 +42,7 @@ export async function crossInputs(root, publish, capture) {
   });
   const origins={intel:coverage.byKind,capital:events.length,observed:events.filter(e=>!e.history).length,
     flowStart:events.filter(e=>e.kind==="flow").map(e=>e.date).sort()[0]};
-  return {days,asOf,bars,panel,cache,calls,sections,origins};
+  return {days,asOf,bars,panel,cache,calls,sections,origins,factors};
 }
 
 export async function fitCross(cache,sections,force=false){
