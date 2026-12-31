@@ -45,7 +45,8 @@ async function eastmoney(symbol: string, now: Date, request: typeof fetch) {
   if (payload?.rc !== 0 || data?.code !== code || data.market !== market || !Array.isArray(data.klines)) {
     throw new Error("行情标的或市场不匹配");
   }
-  const rows = data.klines.slice(-DAYS).map((line: unknown) => {
+  // An unfinished session must not evict the oldest completed close.
+  const rows = data.klines.slice(-DAYS - 1).map((line: unknown) => {
     if (typeof line !== "string") throw new Error("日 K 格式不完整");
     const row = line.split(",").slice(0, 6);
     // Tencent reports STAR in shares. Eastmoney reports those volumes in 100-share lots.
@@ -54,6 +55,7 @@ async function eastmoney(symbol: string, now: Date, request: typeof fetch) {
     return row;
   });
   const history = parseHistory(rows, now);
+  history.bars = history.bars.slice(-DAYS);
   if (history.stale) throw new Error("备用日 K 已过期");
   history.warnings.push("腾讯财经数据不可用，本次完整日线来自东方财富。不同来源的复权价格和成交量精度可能略有差异。");
   return { ...history, source: index ? "东方财富 · 日 K" : "东方财富 · 前复权日 K" };

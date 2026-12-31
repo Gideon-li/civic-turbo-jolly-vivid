@@ -4,6 +4,17 @@ import { fetchDailyHistory } from "./history-provider.ts";
 
 const now = new Date("2026-12-11T08:00:00Z");
 const row = ["2026-12-10", "10", "10.5", "11", "9", "24"];
+test("a pending intraday candle cannot truncate the fallback's 640 completed sessions", async () => {
+  const klines=Array.from({length:642},(_,i)=>{
+    const day=new Date(now.getTime()-(641-i)*86400000).toISOString().slice(0,10);
+    return [day,...row.slice(1)].join(",");
+  });
+  const {request}=feeds([new TypeError("network"),{rc:0,data:{code:"688981",market:1,klines}}]);
+  const result=await fetchDailyHistory("sh688981",now,request);
+  assert.equal(result.bars.length,640);
+  assert.equal(result.bars[0].date,klines[1].slice(0,10));
+  assert.equal(result.asOf,"2026-12-10");
+});
 function feeds(answers: unknown[]) {
   const requests: URL[] = [];
   const request: typeof fetch = async (input) => {
