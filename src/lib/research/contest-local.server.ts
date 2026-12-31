@@ -17,6 +17,8 @@ import intelReport from "./intel-snapshot.json" with {type:"json"};
 import regimeReport from "./regime-snapshot.json" with {type:"json"};
 import type {RegimeSnapshot} from "./regime-race.ts";
 import type {CapitalSnapshot} from "./capital-race.ts";
+import type {ProfitSnapshot} from "./profit-race.ts";
+import profitFixed from "./profit-snapshot.json" with {type:"json"};
 import type {SelectSnapshot} from "./select-race.ts";
 import selectFixed from "./select-snapshot.json" with {type:"json"};
 import type {CrossSnapshot} from "./cross-race.ts";
@@ -38,8 +40,23 @@ type Snapshot = {summary:typeof report;weights:typeof fitted.weights;charts:Cale
   research?:Research; actual?:Record<string,Record<string,Totals[]>>};
 const run=promisify(execFile);
 const state=globalThis as typeof globalThis & {contestJob?:Promise<void>;contestFailed?:boolean;boostFailed?:boolean;intelFailed?:boolean;
-  regimeFailed?:boolean;capitalFailed?:boolean;crossFailed?:boolean;selectFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
+  regimeFailed?:boolean;capitalFailed?:boolean;crossFailed?:boolean;selectFailed?:boolean;profitFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
 const data=(name:string)=>join(process.cwd(),".local","contest",name);
+let lastProfit:{stamp:number;report:ProfitSnapshot}|undefined;
+function profitSnapshot():ProfitSnapshot|null {
+  if(!hasLocalArchive())return profitFixed as unknown as ProfitSnapshot;
+  try{
+    const file=data("profit.json"),stamp=statSync(file).mtimeMs;
+    if(lastProfit?.stamp===stamp)return lastProfit.report;
+    const report=JSON.parse(readFileSync(file,"utf8")) as ProfitSnapshot;
+    if(report.version!=="C3"||report.periods.length!==3||!report.periods.every((p,i)=>
+      p.h===[1,3,5][i]&&p.date===report.asOf&&p.signals.length>=96&&p.ranks.length===7&&
+      p.candidates.length===7&&p.orders.length<=5&&p.reports.length===2&&
+      p.reports.every(r=>r.books.length===4&&r.curve.length>=120)))return null;
+    lastProfit={stamp,report};
+    return report;
+  }catch{return null;}
+}
 let lastSelect:{stamp:number;report:SelectSnapshot}|undefined;
 function selectSnapshot():SelectSnapshot|null {
   if(!hasLocalArchive())return selectFixed as unknown as SelectSnapshot;
@@ -161,26 +178,26 @@ export async function refreshContest() {
   const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf&&intelSnapshot()?.asOf===previous.summary.asOf&&
     regimeSnapshot()?.asOf===previous.summary.asOf&&differencesSnapshot()?.asOf===previous.summary.asOf&&
     capitalSnapshot()?.asOf===previous.summary.asOf&&crossSnapshot()?.asOf===previous.summary.asOf&&
-    selectSnapshot()?.asOf===previous.summary.asOf;
+    selectSnapshot()?.asOf===previous.summary.asOf&&profitSnapshot()?.asOf===previous.summary.asOf;
   if(ready&&previous?.research&&previous.summary.asOf===date&&previous.research.minuteAsOf===date) return;
   if(ready&&previous?.research&&(!session||minutes<17*60+15)&&previous.updated&&marketClock(new Date(previous.updated)).date===date) return;
   state.contestJob=(async()=>{
     state.contestFailed=false;
     try{
       const cli=(script:string,...args:string[])=>run(process.execPath,["--experimental-strip-types",join(process.cwd(),"scripts",script),...args],
-        {windowsHide:true,timeout:args.includes("--intel")||args.includes("--regime")||script==="capital.mjs"||script==="cross.mjs"||script==="select.mjs"?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
+        {windowsHide:true,timeout:args.includes("--intel")||args.includes("--regime")||script==="capital.mjs"||script==="cross.mjs"||script==="select.mjs"||script==="profit.mjs"?1800000:script==="boost.mjs"?600000:240000,maxBuffer:2_000_000});
       await cli("contest-days.mjs");
       state.boostFailed=false;
       state.intelFailed=false;
       state.regimeFailed=false;
       state.capitalFailed=false;
-      state.crossFailed=state.selectFailed=false;
+      state.crossFailed=state.selectFailed=state.profitFailed=false;
       const boost=cli("boost.mjs","--capture").then(async()=>{
         try {
           await collectIntel();
           await cli("boost.mjs","--intel","--capture");
         } catch {
-          state.intelFailed=state.regimeFailed=state.capitalFailed=state.crossFailed=state.selectFailed=true;
+          state.intelFailed=state.regimeFailed=state.capitalFailed=state.crossFailed=state.selectFailed=state.profitFailed=true;
           console.warn("[contest] 情报来源或模型未更新，保留上次结果。");
           return;
         }
@@ -193,16 +210,21 @@ export async function refreshContest() {
         try{
           await cli("capital-feed.mjs",...(existsSync(data("capital-feed.json"))?[]:["--backfill"]));
         }catch{
-          state.capitalFailed=state.crossFailed=state.selectFailed=true;
+          state.capitalFailed=state.crossFailed=state.selectFailed=state.profitFailed=true;
           console.warn("[contest] 资金档案未更新，保留上次结果。");
           return;
         }
         try{await cli("cross.mjs","--capture");}
         catch{
-          state.crossFailed=state.selectFailed=true;
+          state.crossFailed=state.selectFailed=state.profitFailed=true;
           console.warn("[contest] 横截面选股未更新，保留上次结果。");
         }
         if(!state.crossFailed){
+          try{await cli("profit.mjs","--capture");}
+          catch{
+            state.profitFailed=true;
+            console.warn("[contest] 盈利竞赛未更新，保留上次结果。");
+          }
           try{await cli("select.mjs","--capture");}
           catch{
             state.selectFailed=true;
@@ -215,7 +237,7 @@ export async function refreshContest() {
           console.warn("[contest] 资金行为竞赛未更新，保留上次结果。");
         }
       },()=>{
-        state.boostFailed=state.intelFailed=state.regimeFailed=state.capitalFailed=state.crossFailed=state.selectFailed=true;
+        state.boostFailed=state.intelFailed=state.regimeFailed=state.capitalFailed=state.crossFailed=state.selectFailed=state.profitFailed=true;
         console.warn("[contest] 机器学习更新未完成，保留上次结果。");
       });
       try {
@@ -258,6 +280,7 @@ export function contestSnapshot(h:Period) {
     return [{symbol,scores:item.models.slice(3).map(m=>({p:m.p,n:m.n,hits:m.hits}))}];
   });
   return {individual,local,running:!!state.contestJob,failed:!!state.contestFailed,boost,boostFailed:!!state.boostFailed,
+    profit:typeof h==="number"?profitSnapshot()?.periods.find(p=>p.h===h)??null:null,profitFailed:!!state.profitFailed,
     selection:typeof h==="number"?selectSnapshot()?.periods.find(p=>p.h===h)??null:null,selectFailed:!!state.selectFailed,
     cross:cross?.periods.find(p=>p.h===h)??null,crossOrigins:cross?.origins??null,crossFailed:!!state.crossFailed,
     comparison:comparison?{date:comparison.date,ref:comparison.ref,charts:comparison.charts,technical:comparison.technical}:null,
@@ -307,7 +330,13 @@ export function individualSnapshot(symbol:string){
     return s?[{...s,h:p.h,date:p.date,ref:p.ref,key:p.key,threshold:p.threshold,
       stats:p.history[symbol]??null,live:p.actual?.bySymbol[symbol]??null}]:[];
   })??[];
-  return {panel,boost,intel,regime,comparison,capital,cross,selection,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
+  const profit=profitSnapshot()?.periods.flatMap(p=>{
+    if(!p.signals.includes(symbol)&&!p.positions.some(s=>s.symbol===symbol)&&!p.orders.some(s=>s.symbol===symbol))return [];
+    return [{h:p.h,date:p.date,ref:p.ref,next:p.next,reason:p.reason,winner:p.winner,
+      order:p.orders.find(s=>s.symbol===symbol)??null,holding:p.positions.find(s=>s.symbol===symbol)??null,
+      forecasts:p.candidates.flatMap((c,i)=>c.filter(r=>r.symbol===symbol).map(r=>({...r,i})))}];
+  })??[];
+  return {panel,boost,intel,regime,comparison,capital,cross,selection,profit,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
     actual:store?.actual?.[symbol]??null,local:!!store?.research,updated:store?.research?store.updated:null,
     running:!!state.contestJob,failed:!!state.contestFailed};
 }

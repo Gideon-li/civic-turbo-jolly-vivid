@@ -67,7 +67,7 @@ export function allocation(history:Feedback[],paths:Close[][],cut:string) {
     diagnostics:diagnostics.map((d,i)=>({...d,correlationPenalty:discounts[i]}))};
 }
 
-function buildRows(data:CrossRow[][],tree:Worker,original:Map<string,number>,calls:Calls){
+function buildRows(data:CrossRow[][],tree:Worker,original:Map<string,number>,calls:Calls,keepPending:boolean){
   const latest=data.at(-1)?.[0]?.date;
   const {folds,scores,h}=tree;
   if(!latest||!folds.length||folds.at(-1)!.from!==latest||folds.at(-1)!.to!==latest||
@@ -94,9 +94,11 @@ function buildRows(data:CrossRow[][],tree:Worker,original:Map<string,number>,cal
       if(date<folds[0].from&&model===null)continue;
       if(!fold||!model||!valid(model,6))throw Error("横截面输出错位 "+key(r));
       // Unsettled intermediate dates have no B1 replay yet.
-      if(target>latest&&date!==latest)continue;
+      if(target>latest&&date!==latest&&!keepPending)continue;
       if(frozenDates.has(date))continue;
-      const base=original.get(key(r));
+      // C3 uses only the six independent scores and C1 weights. The B1
+      // diagnostic is unavailable on open dates and is never traded by C3.
+      const base=keepPending ? .5 : original.get(key(r));
       if(base===undefined||!finite(base))throw Error("缺少同期原竞赛对照 "+key(r));
       const excess=r.excess;
       if(target>latest&&excess!==null)throw Error("横截面未到期结果提前可见");
@@ -105,7 +107,7 @@ function buildRows(data:CrossRow[][],tree:Worker,original:Map<string,number>,cal
     // Keep the entire original universe together. Never promote a newcomer
     // or delete a suspended member after an issue has been frozen.
     const locked=frozenDates.get(date);
-    if(locked&&fold&&(target<=latest||date===latest)){
+    if(locked&&fold&&(keepPending||target<=latest||date===latest)){
       for(const row of locked){
         if(row.excess!==null&&(row.target!==target||target>latest))throw Error("已结算的横截面目标错位");
         rows.push({...row,target});
@@ -153,8 +155,8 @@ export function crossLive(calls:Calls,asOf:string){
   return {...compact(crossMetrics(groups)),issued,bySymbol:Object.fromEntries(perStock(groups))};
 }
 
-export function crossReplay(data:CrossRow[][],tree:Worker,original:Map<string,number>,calls:Calls,bars:Map<string,Bar[]>) {
-  const groups=buildRows(data,tree,original,calls),latest=groups.at(-1)!;
+export function crossReplay(data:CrossRow[][],tree:Worker,original:Map<string,number>,calls:Calls,bars:Map<string,Bar[]>,keepPending=false) {
+  const groups=buildRows(data,tree,original,calls,keepPending),latest=groups.at(-1)!;
   const {h}=tree;
   const history=groups.slice(0,-1);
   const paths=idx.map(i=>{
