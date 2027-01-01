@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { recordResearch } from "./research-journal.mjs";
+import { chartVersion, fixedMinutes, recordResearch, researchCalls } from "./research-journal.mjs";
 
 const dates = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"];
 const main = "sh600519", other = "sz300750";
@@ -42,11 +42,54 @@ function minutes(date = dates[1]) {
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "research-journal-"));
   t.after(() => rmSync(root, { recursive: true }));
-  const dir = join(root, "research-journal");
+  const dir = join(root, "internal-external-v1", "research-layered-journal");
   const run = (stamp, input, feed = quotes(), data = null) =>
     recordResearch(root, input, feed.days, feed.months, data, local(stamp));
-  return { run, dir };
+  return { run, dir, root };
 }
+
+test("layered R1 replays only the original signed estimates in the current namespace before cutoff", t => {
+  const { run, dir, root } = fixture(t);
+  const day = dates[0], key = day + "/" + main;
+  const input = structuredClone(panels);
+  input[main].periods[0].amplitude = { estimate: -.005 };
+  const before = "2026-12-18T17:15";
+  run(before, input);
+  const file = join(dir, day + "-1.json");
+  const issued = JSON.parse(readFileSync(file, "utf8"));
+  assert.equal(issued.chartVersion, "layered-v1");
+  assert.equal(issued.signals[0].estimate, -.005);
+  for (const folder of ["research-journal", "research-layered-journal"]) {
+    const old = join(root, folder);
+    mkdirSync(old);
+    const pilot = { ...issued, chartVersion: folder === "research-journal" ? undefined : chartVersion,
+      date: "2026-12-17", recordedAt: local("2026-12-17T17:15").toISOString() };
+    writeFileSync(join(old, "2026-12-17-1.json"), JSON.stringify(pilot));
+  }
+  input[main].periods[0].amplitude.estimate = .05;
+  run(before, input);
+  assert.equal(researchCalls(root, day).get(1).size, 0);
+  assert.equal(researchCalls(null, dates[1]).get(1).size, 0);
+  const calls = researchCalls(root, dates[1]).get(1);
+  assert.equal(calls.size, 2);
+  assert.deepEqual(calls.get(key), { ref: dates[1], models, estimate: -.005 });
+  assert.equal(calls.get(day + "/" + other).estimate, null);
+  writeFileSync(file, JSON.stringify({ ...issued, chartVersion: undefined }));
+  assert.throws(() => researchCalls(root, dates[1]), /首发/);
+});
+
+test("public replay keeps only minutes through the exact benchmark cutoff", () => {
+  const later = minutes(), prior = minutes(dates[0]);
+  for (const [symbol, item] of Object.entries(later.series)) item.days.unshift(prior.series[symbol].days[0]);
+  const fixed = fixedMinutes(later, dates[0]);
+  assert.deepEqual(fixed, prior);
+  assert.equal(later.series[main].days.length, 2);
+  assert.equal(fixedMinutes(later, dates[2]), null);
+  assert.equal(fixedMinutes(later, "2026-12-17"), null);
+  assert.equal(fixedMinutes(null, dates[0]), null);
+  later.series.sh000300.days[0].prices.pop();
+  assert.equal(fixedMinutes(later, dates[0]), null);
+});
 
 test("only the initial before-open forecasts count, even when a model has weight zero", t => {
   const { run, dir } = fixture(t);
@@ -98,6 +141,12 @@ test("reject retrospective, future, stale and malformed forecasts", t => {
   const swapped = structuredClone(panels);
   swapped[main].slots.reverse();
   assert.throws(() => run(before, swapped), /个股预测/);
+  const standalone = structuredClone(panels);
+  standalone[main].periods[0].models[4].weight = .05;
+  assert.throws(() => run(before, standalone), /个股预测/);
+  const invalid = structuredClone(panels);
+  invalid[main].periods[0].amplitude = { estimate: NaN };
+  assert.throws(() => run(before, invalid), /个股预测/);
   assert.deepEqual(readdirSync(dir), []);
   run("2026-12-18T17:15", panels);
   const file = join(dir, dates[0] + "-1.json");

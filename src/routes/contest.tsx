@@ -5,6 +5,8 @@ import {Button} from "@/components/ui/button";
 import {IndividualPanel} from "@/components/individual-panel";
 import {BoostPanel} from "@/components/boost-panel";
 import {CapitalPanel} from "@/components/capital-panel";
+import {ExitPanel} from "@/components/exit-panel";
+import {signals} from "@/lib/research/contest";
 import {ProfitPanel} from "@/components/profit-panel";
 import {SelectPanel} from "@/components/select-panel";
 import {CrossPanel} from "@/components/cross-panel";
@@ -19,7 +21,7 @@ import report from "@/lib/research/contest-20261218.json";
 import fitted from "@/lib/research/contest-weights.json";
 import listings from "@/lib/research/listings.json";
 
-const views={history:"模型对比",profit:"盈利竞赛",select:"高置信度精选",cross:"横截面选股",difference:"模型差异",capital:"资金竞赛",boost:"机器学习",intel:"情报竞赛",regime:"分行情竞赛",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
+const views={history:"模型对比",exit:"退出策略",profit:"盈利竞赛",select:"高置信度精选",cross:"横截面选股",difference:"模型差异",capital:"资金竞赛",boost:"机器学习",intel:"情报竞赛",regime:"分行情竞赛",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
 type Search={h?:Period;view?:keyof typeof views;symbol?:string;ml?:boolean|"intel"|"regime"|"capital";high?:boolean};
 type Result=typeof report.results[number];
 type Weights=typeof fitted.weights[Period];
@@ -44,7 +46,7 @@ export const Route=createFileRoute("/contest")({
 
 function Contest(){
  const search=Route.useSearch(),{view="history"}=search;
- const experiment=view==="boost"||view==="intel"||view==="regime"||view==="capital"||view==="cross"||view==="select"||view==="profit";
+ const experiment=view==="exit"||view==="boost"||view==="intel"||view==="regime"||view==="capital"||view==="cross"||view==="select"||view==="profit";
  const h=experiment&&typeof search.h!=="number"?1:search.h??1;
  const navigate=Route.useNavigate();
  const q=useQuery({queryKey:["contest",h],queryFn:()=>fetchContest({data:h}),retry:1,
@@ -60,8 +62,8 @@ function Contest(){
  const regime=local?.regime;
  const capital=local?.capital;
  const fundsAligned=capital?.date===r.date&&capital?.ref===r.ref;
- const current=view==="profit"?local?.profit:view==="select"?local?.selection:view==="cross"?local?.cross:view==="capital"?capital:view==="regime"?regime:boost;
- const failed=view==="profit"?local?.profitFailed:view==="select"?local?.selectFailed:view==="cross"?local?.crossFailed:view==="capital"?local?.capitalFailed:view==="regime"?local?.regimeFailed:view==="intel"?local?.intelFailed:local?.boostFailed;
+ const current=view==="exit"?local?.exit:view==="profit"?local?.profit:view==="select"?local?.selection:view==="cross"?local?.cross:view==="capital"?capital:view==="regime"?regime:boost;
+ const failed=view==="exit"||view==="profit"?local?.profitFailed:view==="select"?local?.selectFailed:view==="cross"?local?.crossFailed:view==="capital"?local?.capitalFailed:view==="regime"?local?.regimeFailed:view==="intel"?local?.intelFailed:local?.boostFailed;
  const sameDay=regime?.date===r.date&&regime?.ref===r.ref;
  const aligned=boost?.date===r.date&&boost?.ref===r.ref;
  return <div className="grid min-w-0 gap-4 max-sm:[&_button]:min-h-11">
@@ -72,20 +74,21 @@ function Contest(){
   </header>
   <div className={cn(row,"border-b border-border pb-2")}>
    <nav aria-label="模型实验" className="flex flex-wrap gap-x-4">{(Object.keys(views) as (keyof typeof views)[]).map(v=>
-    <Link to="/contest" search={{...search,view:v,h:(v==="boost"||v==="intel"||v==="regime"||v==="capital"||v==="cross"||v==="select"||v==="profit")&&!daily?1:h,ml:v==="ranking"&&experiment&&view!=="profit"&&view!=="select"&&view!=="cross"?(view==="capital"?"capital":view==="regime"?"regime":view==="intel"?"intel":true):undefined,high:undefined}} key={v} aria-current={view===v?"page":undefined}
+    <Link to="/contest" search={{...search,view:v,h:(v==="exit"||v==="boost"||v==="intel"||v==="regime"||v==="capital"||v==="cross"||v==="select"||v==="profit")&&!daily?1:h,ml:v==="ranking"&&experiment&&view!=="exit"&&view!=="profit"&&view!=="select"&&view!=="cross"?(view==="capital"?"capital":view==="regime"?"regime":view==="intel"?"intel":true):undefined,high:undefined}} key={v} aria-current={view===v?"page":undefined}
      className={cn("inline-flex min-h-11 items-center border-b-2 text-sm",view===v?"border-steel text-fg":"border-transparent text-muted hover:text-fg")}>{views[v]}</Link>)}</nav>
    <div role="group" aria-label="预测周期" className="flex flex-wrap gap-1">{periods.filter(p=>!experiment||typeof p==="number").map(p=>
     <Button className="px-2 sm:px-3" key={p} variant={h===p?"default":"ghost"} onClick={()=>change({h:p})} aria-pressed={h===p}>{title(p)}</Button>)}</div>
   </div>
   {experiment?<div className={cn(row,note)}>
-   <span>{current?(local?.local?"本机训练":"固定回测")+" · 行情截至 "+current.date+" · "+current.signals.length+" 只 A 股":q.isPending?"正在读取训练记录…":"当前暂无可用的机器学习训练结果。"}</span>
-   <span>{q.isError||local?.failed||failed?"更新未完成，保留已有结果":local?.running?"正在训练，暂用上次结果":current?(view==="profit"?"计划到期 ":"预计到期 ")+current.ref:""}</span>
+   <span>{current?(local?.local?"本机训练":"固定回测")+" · 行情截至 "+current.date+" · "+("signals" in current?current.signals.length+" 只 A 股":"10 组策略"):q.isPending?"正在读取训练记录…":"当前暂无可用的机器学习训练结果。"}</span>
+   <span>{q.isError||local?.failed||failed?"更新未完成，保留已有结果":local?.running?"正在训练，暂用上次结果":current?(view==="exit"||view==="profit"?"计划到期 ":"预计到期 ")+current.ref:""}</span>
   </div>:<div className={cn(row,note)}><span>{local?.result?"本机训练":"固定回测"} · 行情截至 {r.date} · {r.regime} · {r.signals.length} 只入榜</span>
    <span>{local?.running?"正在重新训练，暂用上次结果":local?.failed||q.isError?"更新未完成，保留已有结果":daily?"排盘参考日 "+r.ref:"基于上期末数据重算，非当时留存"}</span></div>}
   {view==="difference"&&(local?.comparison?.date===r.date&&local.comparison.ref===r.ref?
    <DifferencePanel charts={local.comparison.charts} technical={local.comparison.technical} machine={sameDay?regime?.comparison:undefined} capital={fundsAligned?capital?.comparison:undefined}/>:
    <p className={note}>{q.isPending?"正在对齐各模型的预测记录…":"尚无同日差异统计，等待下一轮核对。"}</p>)}
   {view==="capital"&&capital&&local&&<CapitalPanel race={capital} data={local} aligned={fundsAligned}/>}
+  {view==="exit"&&local?.exit&&<ExitPanel key={h+"-"+local.exit.date} race={local.exit}/>}
   {view==="profit"&&local?.profit&&<ProfitPanel key={h+"-"+local.profit.date} race={local.profit}/>}
   {view==="select"&&local?.selection&&<SelectPanel key={h} race={local.selection}/>}
   {view==="cross"&&local?.cross&&<CrossPanel key={h} race={local.cross} origins={local.crossOrigins}/>}
@@ -151,7 +154,7 @@ type Open=(symbol:string)=>void;
 function Ranking({capital,r,open,individual,boost,intel,ml,regime,high,change}:{capital?:Local["capital"];r:Result;open:Open;individual?:Local["individual"];boost?:Local["boost"];intel?:Local["intel"];ml?:Search["ml"];regime?:Local["regime"];high:boolean;change:(s:Search)=>void}){
  const [board,setBoard]=useState("全部"),[selected,setModel]=useState(ml==="capital"?22:ml==="regime"?21:ml==="intel"?15:ml?11:3),[text,setText]=useState(""),[limit,setLimit]=useState(20);
  const model=selected>=11&&typeof r.h!=="number"?3:selected;
- const labels=[...names,"紫微斗数 · 独立","八字 · 独立","奇门遁甲 · 独立","个股组合","竞赛组合","XGBoost","LightGBM","CatBoost","情报组合","政策增强","新闻增强","行业热度","公告增强","全部情报","分行情组合","资金组合"];
+ const labels=[...names,"紫微参照","八字参照","八字紫微＋奇门","个股组合","竞赛组合","XGBoost","LightGBM","CatBoost","情报组合","政策增强","新闻增强","行业热度","公告增强","全部情报","分行情组合","资金组合"];
  const separate=new Map(individual?.map(v=>[v.symbol,v.scores]));
  const source=model>=15?intel:boost;
  const machine=new Map(source?.signals.map(v=>[v.symbol,v]));
@@ -193,7 +196,7 @@ function Ranking({capital,r,open,individual,boost,intel,ml,regime,high,change}:{
    <Button className="h-11" variant={high?"default":"outline"} aria-pressed={high} onClick={()=>change({ml:"regime",high:high?undefined:true})}>仅看高置信度</Button>
    <Link to="/contest" search={{view:"regime",h:regime.h}} className="inline-flex min-h-11 items-center text-sm text-steel hover:underline">{regimeNames[regime.state.key]} · 查看筛选条件与回测 →</Link>
   </div>}
-  <p className={note}>{entries.length} 只匹配，按上涨概率降序排列。点股票名称查看排盘，点代码查看个股。{model===22?"资金组合按已到期样本学习筛选门槛。":model===21?"命中率按个股全部历史方向统计，高置信度只筛选看涨信号。":"独立模型即使暂停参与组合，也会继续预测和计分。"}</p>
+  <p className={note}>{entries.length} 只匹配，按上涨概率降序排列。点股票名称查看排盘，点代码查看个股。{model===22?"资金组合按已到期样本学习筛选门槛。":model===21?"命中率按个股全部历史方向统计，高置信度只筛选看涨信号。":"紫微、八字仅供参照，合成模型即使暂停投票也会继续预测和计分。"}</p>
   {model>=11&&!(model===22?capital:model===21?regime:source)?<p>正在等待同一交易日的机器学习结果。</p>:entries.length?<table className={table} aria-label="概率排名"><thead><tr><th>股票</th><th>上涨概率 ↓</th><th className="hidden sm:table-cell">基准</th><th className="hidden sm:table-cell">动态组合</th><th>{model===22?"校准筛选":model===21?"看涨票数":"全部因子"}</th></tr></thead>
    <tbody>{entries.slice(0,limit).map(({symbol,scores,stat,prob},i)=><tr key={symbol}>
     <td><button className="text-left hover:underline" onClick={()=>open(symbol)}>{i+1}. {stockMap.get(symbol)?.name}</button>
@@ -218,22 +221,22 @@ function Factors({r,w,chart,symbol,open}:{r:Result;w:Weights;chart?:ChartDay|nul
    <Link className="text-sm text-steel hover:underline" to="/stock/$code" params={{code:own.slice(2)}} hash="individual">查看个股与分时预测 →</Link></div>
   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[0,1,2,3].map(i=><div key={i}><p className={note}>{names[i]}</p>
    <p className="my-1 text-lg tabular">{pct(entry.scores[i])}</p><p className={note}>{i===3?"加入全部因子 "+pct(entry.scores[6]):"组合占比 "+pct(entry.mix[i])}</p></div>)}</div>
-  <p className={note}>公司按男女两盘各半计算，以上市交易所城市校正太阳时。全市场实验的四层各占四分之一，个股模型分别训练各层系数。原人物权重独立保留。</p>
+  <p className={note}>公司按男女两盘各半计算，以上市交易所城市校正太阳时。大运、流年、流月和流日权重依次为 20%、55%、15%、10%。八字和紫微共同给出个股内部趋势，奇门提供全市场共用的外部趋势。原人物权重独立保留。</p>
  </section>
  <IndividualPanel key={own} symbol={own} period={r.h as Period}/>
  <section className={panel}>
   <div className={row}><h2 className="font-medium">全市场实验 · 股票专用系数</h2><span className={note}>训练至 {w.through} · {w.dates} 期 · {w.samples.toLocaleString("zh-CN")} 条</span></div>
   <table className={table}><thead><tr><th>因子</th><th>信号</th><th>系数</th><th>贡献</th></tr></thead>
    <tbody>{[w.bazi,w.ziwei,w.market,w.interaction].map((v,i)=>{
-    const x=values&&chart?[values[0],values[1],chart.market,chart.market*(values[0]+values[1])/2][i]:null;
-    return <tr key={i}><td>{["八字","紫微","奇门","交互项"][i]}</td><td>{x?.toFixed(4)??"—"}</td><td>{v.toFixed(5)}</td><td>{x===null?"—":(x*v).toFixed(5)}</td></tr>;
+    const x=values&&chart?signals(chart,own)[i]:null;
+    return <tr key={i}><td>{["八字 · 内部对照","紫微 · 内部对照","内外合成","合成 × 内部强度"][i]}</td><td>{x?.toFixed(4)??"—"}</td><td>{v.toFixed(5)}</td><td>{x===null?"—":(x*v).toFixed(5)}</td></tr>;
    })}</tbody></table>
-  <p className={note}>贡献单位是对数几率。交互项为奇门市场分乘以八字与紫微的平均分。市场分在同一期对全部股票相同，单独加入只改变概率，不改变名次。</p>
+  <p className={note}>前两项仅在内部趋势对照组使用，后两项用于分层交互组。各组分别调整技术模型的对数几率，四行不可直接相加。</p>
   {values?<table aria-label="财运分层" className={table}><thead><tr><th>财运分层</th><th>八字</th><th>紫微</th></tr></thead>
    <tbody>{["十年大运","流年","流月","流日"].map((label,i)=><tr key={label}><td>{label}</td><td>{values[2+2*i].toFixed(4)}</td><td>{values[3+2*i].toFixed(4)}</td></tr>)}</tbody></table>:
    <p className={note}>完整排盘明细保存在本机，当前仅展示回测系数与预测结果。</p>}
  </section>
- {chart&&<section className={panel}><h2 className="font-medium">奇门十二时辰 · 市场分 {chart.market.toFixed(4)}</h2>
+ {chart&&<section className={panel}><h2 className="font-medium">奇门十二时辰 · 外部市场分 {chart.market.toFixed(4)}</h2>
   <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{chart.hours.map(s=><div key={s.name} className={cn("rounded-md border p-2",s.minutes?"border-steel bg-surface-2":"border-border")}>
    <div className={note}>{s.name} {s.pillar}</div><div className="py-1 text-lg tabular">{s.score}</div>
    <p className={note}>{s.minutes?s.minutes+" 分钟":"不计入"}</p></div>)}</div>
@@ -251,5 +254,16 @@ function Journal({local,error}:{local?:Local;error:boolean}){
     {!d.resolved?<p className="text-sm">等待到期行情</p>:<table className={table}><thead><tr><th>模型</th><th>方向命中</th><th>前 10 上涨</th><th>前 20 上涨</th></tr></thead>
      <tbody>{names.map((n,i)=><tr key={n}><td>{n}</td><td>{pct(d.accuracy[i])}</td><td>{pct(d.top10[i])}</td><td>{pct(d.top20[i])}</td></tr>)}</tbody></table>}
    </div>)}
+  {!!local?.legacy.length&&<div className="grid gap-3 border-t border-border pt-3">
+   <h3 className="font-medium">旧版排盘 · 历史留存</h3>
+   <p className={note}>沿用旧版当时的预测与已结算结果，单独统计。新版仅训练八字紫微与奇门的合成判断。</p>
+   {local.legacy.map(d=><details key={d.date}>
+    <summary className="cursor-pointer py-3 text-sm">{d.date} · 核对 {d.resolved} / {d.count}</summary>
+    {d.resolved?<table className={table}><thead><tr><th>旧模型</th><th>方向命中</th><th>前 10 上涨</th></tr></thead>
+     <tbody>{[...names.slice(0,5),"动态 + 奇门","动态 + 全部因子"].map((n,i)=><tr key={n}>
+      <td>{n}</td><td>{pct(d.accuracy[i])}</td><td>{pct(d.top10[i])}</td></tr>)}</tbody></table>:
+      <p className={note}>旧版未留存到期结果。</p>}
+   </details>)}
+  </div>}
  </section>;
 }

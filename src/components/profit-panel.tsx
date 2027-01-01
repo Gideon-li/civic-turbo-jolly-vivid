@@ -17,7 +17,7 @@ const row="flex flex-wrap items-center justify-between gap-2";
 const note="text-xs leading-relaxed text-steel";
 const field="h-11 min-w-0 rounded-md border border-border-strong bg-surface-2 px-2 text-sm text-fg";
 const table="w-full table-fixed text-right text-xs tabular sm:text-sm [&_th]:pb-2 [&_th]:font-normal [&_th]:text-steel [&_td]:py-3 [&_tr]:border-b [&_tr]:border-border [&_tr>*:first-child]:text-left";
-const reason={stop:"止损",take:"止盈",due:"到期"};
+const reason={stop:"止损",take:"止盈",due:"到期",model:"模型卖出"};
 type Props={race:ProfitPeriod};
 type Report=ProfitPeriod["reports"][number];
 function Facts({items}:{items:string[][]}){
@@ -174,6 +174,11 @@ function Competition({race:r}:Props){
       <span className={note}>{d.reason} · {d.orders.length} 只 · {pct(d.fraction,1)}</span></li>)}</ul>
     <Trades book={live.stats}/>
    </>:<p className={note}>{live===null?"尚无符合留档时间的完整计划。":"公开版仅展示固定回测，首发保存在本机。"}</p>}
+   {r.legacy&&<details className={note}><summary className="cursor-pointer py-3 text-sm">旧版首发 · {r.legacy.count} 期，单独核对</summary>
+    <p>旧版账户继续按原计划重放，未计入新版胜率。累计净收益 {pct(r.legacy.stats.all.net)}，已平仓 {r.legacy.stats.all.trades} 笔。</p>
+    {r.legacy.latest.map(d=><p className="mt-2" key={d.date}>{d.date} · {d.orders.length} 只 · {pct(d.fraction,1)} · {d.reason}</p>)}
+    <Trades book={r.legacy.stats}/>
+   </details>}
   </section>
  </>;
 }

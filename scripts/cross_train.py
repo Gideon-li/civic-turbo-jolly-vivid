@@ -11,7 +11,7 @@ import catboost as cb
 from boost_train import parse, WARMUP, REFIT, THREADS, SEED
 
 
-def ridge_logit(x, y, future, penalty):
+def ridge_logit(x, y, future, penalty, positive=False):
     # Small, bounded panels. Regularize slopes, never borrow another model's fit.
     X = np.column_stack((np.ones(len(x)), x)).astype(np.float64)
     w = np.zeros(X.shape[1])
@@ -22,6 +22,10 @@ def ridge_logit(x, y, future, penalty):
         hessian = X.T @ (X * (p * (1 - p))[:, None]) + reg
         step = np.linalg.solve(hessian, X.T @ (y - p) - reg @ w)
         w += step
+        if positive:
+            # All chart columns are signed composite signals. Allow a weak
+            # block to lose its vote, never turn a headwind into a tailwind.
+            w[1:] = np.maximum(0, w[1:])
         if np.max(np.abs(step)) < 1e-7:
             break
     return 1 / (1 + np.exp(-np.clip(w[0] + future @ w[1:], -25, 25)))
@@ -63,7 +67,7 @@ def fit_block(k, x, y, future, sizes, excess):
                                      border_count=32, bootstrap_type="No", random_seed=SEED, verbose=False,
                                      thread_count=THREADS, allow_writing_files=False)
         return model.fit(x, y).predict_proba(future, thread_count=THREADS)[:, 1]
-    return ridge_logit(x, y, future, 450)
+    return ridge_logit(x, y, future, 450, positive=True)
 
 
 def fit(period, widths):

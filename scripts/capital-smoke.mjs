@@ -155,7 +155,7 @@ try {
     await visit("difference");
     const diff = main.locator('section[aria-label="模型差异"]');
     await diff.waitFor();
-    for (const [i, name] of ["动态修正", "独立排盘", "机器学习", "资金行为"].entries()) {
+    for (const [i, name] of ["动态修正", "分层排盘", "机器学习", "资金行为"].entries()) {
       await switchTo(diff, name);
       const ids = await checkPair(diff);
       await shot("difference-" + i, diff);

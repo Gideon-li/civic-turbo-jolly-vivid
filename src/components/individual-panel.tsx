@@ -6,16 +6,18 @@ import {StockBoost} from "@/components/boost-panel";
 import {StockRegime} from "@/components/regime-panel";
 import {StockCapital} from "@/components/capital-panel";
 import {StockProfit} from "@/components/profit-panel";
+import {StockExit} from "@/components/exit-panel";
 import {StockSelect} from "@/components/select-panel";
 import {StockCross} from "@/components/cross-panel";
 import {DifferencePanel} from "@/components/difference-panel";
 import {cn} from "@/lib/utils";
 import {periods,type Period} from "@/lib/research/contest";
-import {modelNames,calendarNames,hourNames,type Totals,type Individual} from "@/lib/research/individual";
+import {modelNames,calendarNames,jointNames,conflictCaps,type Totals,type Individual} from "@/lib/research/individual";
 import {fetchIndividual} from "@/lib/research/contest-api";
 
 type Data=Awaited<ReturnType<typeof fetchIndividual>>;
 const pct=(v:number|null)=>v===null?"—":(v*100).toFixed(2)+"%";
+const signed=(v:number)=> (v>0?"+":"")+v.toFixed(3);
 const rate=(v?:Totals)=>v?.n?pct(v.hits/v.n):"—";
 const count=(v?:Totals)=>v?.n?v.hits+" / "+v.n:"暂无样本";
 const time=(v:Period)=>v==="year"?"自然年":v==="month"?"自然月":v+" 日";
@@ -52,6 +54,37 @@ export function IndividualPanel({symbol,period}:{symbol:string;period?:Period}){
  </section>;
 }
 
+function LayerSummary({item}:{item:Individual}){
+ const {layers,amplitude,models,h,ref}=item;
+ if(!layers)return null;
+ const {strong,annual,base,q,combined,conflict}=layers;
+ const estimate=amplitude?.estimate;
+ const direction=(v:number)=>v>0?"偏涨":v<0?"偏跌":"中性";
+ const note=conflict?
+  "内外方向相反，保留个股方向，本期最多"+(strong>0?"小涨":"小跌")+"。预测幅度上限为 "+pct(conflictCaps[h])+"。" :
+  !strong?"个股流年接近中性，市场趋势可改变合成方向。":
+  q===0?"市场信号中性，沿用个股方向。":"内外方向一致，市场信号增强个股趋势。";
+ const facts=[
+   ["个股内部 · "+direction(strong),signed(base)],
+   ["市场外部 · "+direction(q),signed(q)],
+   ["合成分",signed(combined)],
+   ["预测涨跌幅",estimate==null?"—":(estimate>0?"+":"")+pct(estimate)],
+ ];
+ return <section aria-label="内外趋势合成" className="grid min-w-0 gap-3 border-y border-border py-4">
+  <div className={row}><h3 className="font-medium">八字紫微与奇门合成趋势</h3>
+   <span className={small}>{time(h)} · 排盘参考日 {ref}</span></div>
+  <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{facts.map(([k,v])=>
+   <div key={k}><dt className={small}>{k}</dt><dd className="mt-1 text-lg font-medium tabular">{v}</dd></div>)}</dl>
+  <div className="grid gap-1 text-sm leading-relaxed">
+   <p>{note}</p>
+   <p className={small}>以上市时间推算八字与紫微，流年均分 {signed(annual)}。同一参考日全市场共用奇门分。前三项为信号分，涨跌幅为排盘模型估计。</p>
+   <p className={small}>合成上涨概率 {pct(models[5].p)} · 历史方向命中 {rate(models[5])}（{count(models[5])}）</p>
+   <p className={small}>预测涨跌幅与实际涨跌幅的平均绝对误差
+    {amplitude?.mae==null?"暂无可核对样本":"为 "+(100*amplitude.mae).toFixed(2)+" 个百分点，已回测 "+amplitude.evaluated+" 期"}。仅供实验参考。</p>
+  </div>
+ </section>;
+}
+
 function Models({data,item}:{data:Data;item:Individual}){
  const [mode,setMode]=useState<"history"|"actual">("history");
  const {models,h,ref,date}=item;
@@ -61,6 +94,7 @@ function Models({data,item}:{data:Data;item:Individual}){
  const regime=data.regime.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const capital=data.capital.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const profit=data.profit.find(s=>s.h===h&&s.date===date);
+ const exit=data.exit.find(s=>s.h===h&&s.date===date);
  const selection=data.selection.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const cross=data.cross.find(s=>s.h===h&&s.date===date&&s.ref===ref);
  const differences=data.comparison.find(s=>s.h===h&&s.date===date&&s.ref===ref);
@@ -72,32 +106,35 @@ function Models({data,item}:{data:Data;item:Individual}){
     <div><div className={small}>滚动方向命中率</div><p className="mt-1 tabular">{rate(mix)} <span className={small}>（{count(mix)}）</span></p></div>
     <div><div className={small}>预测区间</div><p className="mt-1 tabular">{typeof h==="number"?date+" → "+ref:h==="year"?ref.slice(0,4)+" 年":ref.slice(0,7)+" 月"}</p></div>
   </div>
+  <LayerSummary item={item}/>
   <div className={row}>
-   <span className={small}>每项独立训练。暂停参与组合后，预测与验证继续更新。</span>
+   <span className={small}>八字、紫微仅供参照。排盘只训练合成模型，暂停参与组合后仍持续验证。</span>
    <div role="group" aria-label="准确率口径" className="flex gap-1">
     <Button className="h-11 px-3" variant={!section?"outline":"ghost"} aria-pressed={!section} onClick={()=>setMode("history")}>历史回测</Button>
     <Button className="h-11 px-3" variant={section?"outline":"ghost"} aria-pressed={section} onClick={()=>setMode("actual")}>真实留存</Button>
    </div>
   </div>
-  <div aria-label="各模型独立预测" className="divide-y divide-border">
+  <div aria-label="模型与参照对比" className="divide-y divide-border">
    <div className={cn(grid,"pt-0 text-xs text-steel")}>
     <span className="text-left">模型</span><span>上涨概率</span><span>{section?"留存命中":"方向命中"}</span>
     <span className="hidden lg:block">近期命中</span><span className="hidden lg:block">看涨命中</span><span>组合占比</span>
    </div>
-   {[3,4,5,0,1,2,6].map(i=>{
+   {[5,3,4,0,1,2,6].map(i=>{
     const m=models[i],stats=section?actual?.[i]:m;
+    const reference=i===3||i===4;
     return <div key={i} data-forecaster={i} className={grid}>
-     <div className="text-left"><div>{modelNames[i]}</div><div className={cell}>{i===6?"独立实验":m.status==="暂停"?"暂停组合":m.status==="观察"?"样本积累":"参与组合"}</div></div>
+     <div className="text-left"><div>{modelNames[i]}</div><div className={cell}>{reference?"仅参照":i===6?"组合结果":m.status==="暂停"?"暂停组合":m.status==="观察"?"样本积累":"参与组合"}</div></div>
      <div><span className="font-medium">{pct(m.p)}</span><div className={cell}>{m.p>=.5?"看涨":"非涨"}</div></div>
      <div>{rate(stats)}<div className={cell}>{count(stats)}</div></div>
      <div className="hidden lg:block">{section?"—":rate({n:m.recent,hits:m.recentHits})}<div className={cell}>{section?"":m.recent+" 期"}</div></div>
      <div className="hidden lg:block">{section?"—":rate({n:m.bullish,hits:m.correct})}<div className={cell}>{section?"":m.bullish+" 次看涨"}</div></div>
-     <div>{i===6?"—":pct(m.weight)}{i!==6&&<div className="mt-2 h-1 rounded-full bg-border"><div className="h-full rounded-full bg-steel" style={{width:pct(m.weight)}}/></div>}</div>
+     <div>{i===6||reference?"—":pct(m.weight)}{i!==6&&!reference&&<div className="mt-2 h-1 rounded-full bg-border"><div className="h-full rounded-full bg-steel" style={{width:pct(m.weight)}}/></div>}</div>
     </div>;
    })}
   </div>
   {differences&&!section&&<DifferencePanel charts={differences.charts} stock/>}
   {profit&&<StockProfit stock={profit}/>}
+  {exit&&<StockExit detail={exit}/>}
   {selection&&<StockSelect stock={selection} actual={section}/>}
   {cross&&<StockCross stock={cross} actual={section}/>}
   {capital&&<StockCapital stock={capital} actual={section}/>}
@@ -113,21 +150,27 @@ function Models({data,item}:{data:Data;item:Individual}){
   <details><summary className="cursor-pointer text-sm">为什么暂停或恢复参与</summary>
    <div className={cn("mt-3 grid gap-2",small)}>
     <p>累计 40 次可核对预测后，按最近最多 80 次的概率均方误差复评，越低越好。此前仅用技术模型。技术模型误差超过同组最佳值 0.015 时暂停。</p>
-    <p>紫微、八字和奇门的误差必须比最佳技术模型和固定 50% 概率都低至少 0.003，才参与组合，三者合计最高占 20%。每次训练重新判断，暂停时仍按真实涨跌更新参数。以上均为实验阈值，尚无证据证明能稳定改善表现。</p>
+    <p>合成排盘的误差须比最佳技术模型和固定 50% 概率都低至少 0.003，才参与组合，占比最高为 20%。八字、紫微的参照概率由各自分数直接换算，不分配权重。每次训练重新判断，暂停时仍按真实涨跌更新参数。以上均为实验阈值，尚无证据证明能稳定改善表现。</p>
     {models.slice(0,6).map((m,i)=><div key={i}>{modelNames[i]} · 近期误差 {m.loss?.toFixed(5)??"—"} · 方向命中 {count({n:m.recent,hits:m.recentHits})} · 看涨命中 {count({n:m.bullish,hits:m.correct})}</div>)}
    </div>
   </details>
-  {models[3].beta.length>0&&<details>
-   <summary className="cursor-pointer text-sm">查看本期排盘信号与训练系数</summary>
-   <p className={cn(small,"mt-2")}>排盘参考日 {ref}。每个信号乘以训练系数并加上截距，再由逻辑回归换算为上涨概率。组合占比单独计算。</p>
-   <div className="mt-3 grid gap-3 md:grid-cols-3">{[3,4,5].map(i=><div className="rounded-md border border-border p-3" key={i}>
-    <h3 className="text-sm">{modelNames[i]}</h3>
-    <div className={cn("mt-2 grid grid-cols-3 gap-y-2 text-right tabular",small)}>
-     <span className="text-left">项目</span><span>信号</span><span>系数</span>
-     {models[i].beta.map((v,k)=><div className="contents" key={k}><span className="text-left">{k===0?"截距":(i===5?[...hourNames,"交互项"]:calendarNames)[k-1]}</span>
-      <span>{models[i].values[k].toFixed(3)}</span><span>{v.toFixed(4)}</span></div>)}
+  {models[5].beta.length>0&&<details>
+   <summary className="min-h-11 cursor-pointer py-3 text-sm">查看本期排盘信号与训练系数</summary>
+   <p className={small}>八字与紫微取平均，大运、流年、流月、流日分别占 20%、55%、15%、10%。流年均分达到 +0.10 或低至 −0.10 时确定内部方向，否则按中性处理。</p>
+   <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-2">
+    <div className={cn("grid grid-cols-3 gap-2 text-right tabular",small)} aria-label="个股内部信号">
+     <span className="text-left">上市排盘</span><span>八字</span><span>紫微</span>
+     {calendarNames.map((name,k)=><div key={name} className="contents">
+      <span className="text-left">{name}</span><span>{signed(models[4].values[k])}</span><span>{signed(models[3].values[k])}</span>
+     </div>)}
     </div>
-   </div>)}</div>
+    <div className={cn("grid grid-cols-4 gap-2 text-right tabular",small)} aria-label="合成模型系数">
+     <span className="text-left">合成模型</span><span>信号</span><span>系数</span><span>贡献</span>
+     {models[5].beta.map((v,k)=><div className="contents" key={k}><span className="text-left">{jointNames[k]}</span>
+      <span>{signed(models[5].values[k])}</span><span>{v.toFixed(4)}</span><span>{signed(v*models[5].values[k])}</span></div>)}
+    </div>
+   </div>
+   <p className={cn(small,"mt-3")}>每项贡献为信号乘以系数，合计得到上涨的对数几率。个股流年方向明确时仅使用内外合成分，中性时使用截距、内部趋势和外部调整。</p>
   </details>}
  </>;
 }
@@ -135,11 +178,12 @@ function Models({data,item}:{data:Data;item:Individual}){
 function Intervals({data}:{data:Data}){
  const slots=data.panel?.slots;
  return <>
-  <div className={row}><h3 className="font-medium">奇门与 5 分钟行情</h3><span className={small}>预计交易日 {data.next}</span></div>
+  <div className={row}><h3 className="font-medium">分时合成趋势与 5 分钟行情</h3><span className={small}>预计交易日 {data.next}</span></div>
   {slots?.length?<div className="grid gap-3 lg:grid-cols-3">{slots.map((s,i)=>{
    const market=data.index[i], live=data.actual?.slots?.[i];
    return <div data-slot={s.name} key={s.name} className="grid gap-3 rounded-md border border-border bg-surface-2 p-4">
-    <div className={row}><span>{s.name} · {s.period}</span><span className={small}>奇门分 {s.score}</span></div>
+    <div className={row}><span>{s.name} · {s.period}</span><span className={small}>个股合成分 {s.combined==null?"—":signed(s.combined)}</span></div>
+    <div className={cn(row,small)}><span>市场奇门分 {signed(s.score/100)}</span><span>股票池合成均分 {market?.combined==null?"—":signed(market.combined)}</span></div>
     <div className="grid grid-cols-2 gap-2 text-sm tabular">
      <div><span className={cell}>个股上涨概率</span><div className="mt-1 text-xl">{pct(s.p)}</div></div>
      <div><span className={cell}>沪深 300 上涨概率</span><div className="mt-1 text-xl">{pct(market?.p??null)}</div></div>
@@ -151,6 +195,6 @@ function Intervals({data}:{data:Data}){
     </div>
    </div>;
   })}</div>:<p className={small}>暂无可用的完整分钟行情。</p>}
-  <p className={small}>分钟行情截至 {data.minuteAsOf??"未知"}。三个时段在开盘前分别预测，使用上个交易日的分时走势与波动、时辰排盘，个股另加入紫微八字。按各段开收价格比较，午后从 13:00 起算。每段前 5 期预热，数据过期或不足时不报概率，短样本仅供研究。</p>
+  <p className={small}>分钟行情截至 {data.minuteAsOf??"未知"}。各时段共用该时辰的市场奇门分，叠加每只股票的八字紫微内部趋势。指数取股票池合成均分。开盘前结合上个交易日走势与波动预测各段涨跌，午后从 13:00 起算。每段前 5 期预热，数据过期或不足时不报概率，短样本仅供研究。</p>
  </>;
 }

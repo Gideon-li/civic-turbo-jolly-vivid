@@ -1,6 +1,6 @@
 import {rename,writeFile} from "node:fs/promises";
 import {resolve,join} from "node:path";
-import {crossInputs,fitCross} from "./cross-fit.mjs";
+import {crossInputs,fitCross,layeredRoot} from "./cross-fit.mjs";
 import {loadCross,recordCross} from "./cross-journal.mjs";
 import {fitTrees} from "./boost-fit.mjs";
 import {loadBoostCalls} from "./boost-journal.mjs";
@@ -22,11 +22,11 @@ const periods=sections.map(({h,rows})=>{
   return result;
 });
 if(capture){
-  recordCross(root,periods,days);
-  const issued=loadCross(root);
+  recordCross(layeredRoot(root),periods,days);
+  const issued=loadCross(layeredRoot(root));
   for(const p of periods)p.actual=crossLive(issued.get(p.h),asOf);
 }
-const report={version:"C1",asOf,periods,origins};
+const report={version:"C1",chartVersion:"layered-v1",asOf,periods,origins};
 const out=publish?"src/lib/research/cross-snapshot.json":join(root,capture?"cross.json":"cross-report.json");
 const temp=out+"."+process.pid+".tmp";
 await writeFile(temp,JSON.stringify(report)+"\n",{flag:"wx"});

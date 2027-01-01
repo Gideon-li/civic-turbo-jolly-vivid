@@ -3,17 +3,46 @@ import type {Bar} from "./types.ts";
 
 export type ProfitOrder={symbol:string;fraction:number;stop:number|null;take:number|null};
 export type Plan={date:string;orders:ProfitOrder[]};
-export type Fill={symbol:string;date:string;entry:string;exit:string;reason:"stop"|"take"|"due";
+export type Fill={symbol:string;date:string;entry:string;exit:string;reason:"stop"|"take"|"due"|"model";
   net:number;fraction:number};
 export type Mark={date:string;nav:number;exposure:number;open:number};
+export type ExitContext={symbol:string;date:string;entry:string;issue:string;price:number;close:number};
 type Position={
-  symbol:string;date:string;entry:string;fraction:number;limit:number;basis:number;
+  symbol:string;date:string;entry:string;fraction:number;limit:number;price:number;basis:number;
   stop:number|null;take:number|null;units:number;mark:number;due:number;deferred:Fill["reason"]|null;
 };
 type Sale={reason:Fill["reason"];price:number};
 const positive=(v:number)=>Number.isFinite(v)&&v>0;
 const traded=(bar:Bar|undefined):bar is Bar=>!!bar&&positive(bar.volume)&&positive(bar.close)&&positive(bar.open);
 const eps=1e-12;
+
+// The two factors adjust the stop distance and target/stop ratio, respectively.
+const regimes=new Map([
+  ["bull",[1.1,2]],["bear",[.85,1.35]],["range",[1,1.5]],
+  ["policy",[1.05,1.8]],["rotation",[.95,1.6]],
+]);
+
+/** ATR(14) as of the signal close. Freeze relative distances before the
+ * next open, so neither the fill price nor any later bar can tune them.
+ */
+export function adaptiveLimits(series:Bar[],date:string,h:1|3|5,key:string){
+  const factors=regimes.get(key);
+  const end=series.findIndex(b=>b.date===date);
+  if(end<14||!factors||![1,3,5].includes(h))return null;
+  const first=series[end-14];
+  if(!traded(first)||!first.date)return null;
+  let range=0;
+  for(let i=end-13;i<=end;i++){
+    const b=series[i],prev=series[i-1];
+    if(!traded(b)||!b.date||b.date<=prev.date||!positive(b.high)||!positive(b.low)||
+       b.high<Math.max(b.open,b.close)||b.low>Math.min(b.open,b.close))return null;
+    range+=Math.max(b.high,prev.close)-Math.min(b.low,prev.close);
+  }
+  const volatility=range/14/series[end].close;
+  const scale=h===1 ? 1 : h===3 ? 1.25 : 1.5;
+  const stop=Math.max(.015,Math.min(.075,volatility*scale*factors[0]));
+  return {stop,take:stop*factors[1]};
+}
 
 function validate(orders:ProfitOrder[]){
   if(!Array.isArray(orders))throw Error("盈利模拟买入指令异常");
@@ -47,7 +76,7 @@ function sale(p:Position,b:Bar,i:number):Sale|null{
  * Blocked counts unsuccessful sale attempts, pending counts open holdings.
  */
 export function profitBook(plans:Plan[],bars:Map<string,Bar[]>,h:1|3|5,costBps:number,
-    decide?:(mark:Mark)=>ProfitOrder[]){
+    decide?:(mark:Mark)=>ProfitOrder[],exitAtClose?:(context:ExitContext)=>boolean){
   const index=bars.get("sh000300");
   if(!index?.length||![1,3,5].includes(h)||!Number.isFinite(costBps)||costBps<0||costBps>=10000||
     (decide&&plans.length))throw Error("盈利模拟参数异常");
@@ -94,7 +123,7 @@ export function profitBook(plans:Plan[],bars:Map<string,Bar[]>,h:1|3|5,costBps:n
       }
       const budget=Math.min(cash,nav*fraction),basis=entry.open*(1+costBps/10000);
       cash-=budget;
-      positions.push({symbol,date:issue,entry:date,fraction,limit,basis,units:budget/basis,
+      positions.push({symbol,date:issue,entry:date,fraction,limit,price:entry.open,basis,units:budget/basis,
         stop:stop===null?null:entry.open*(1-stop),take:take===null?null:entry.open*(1+take),
         mark:entry.open,due:i+h,deferred:null});
     }
@@ -129,6 +158,13 @@ export function profitBook(plans:Plan[],bars:Map<string,Bar[]>,h:1|3|5,costBps:n
     if(!positive(nav))throw Error("盈利模拟净值异常");
     const mark={date,nav,exposure:invested/nav,open:positions.length};
     marks.push(mark);
+    // Close decisions (including the entry close) queue an opening sale.
+    // Keep existing exit intent through suspensions and limit-down days.
+    if(exitAtClose)for(const p of positions){
+      if(p.deferred||i>=p.due||!traded(history(p.symbol).get(date)))continue;
+      if(exitAtClose({symbol:p.symbol,date,entry:p.entry,issue:p.date,price:p.price,close:p.mark}))
+        p.deferred="model";
+    }
     if(decide){
       const proposed=decide({...mark});
       validate(proposed);
@@ -137,6 +173,6 @@ export function profitBook(plans:Plan[],bars:Map<string,Bar[]>,h:1|3|5,costBps:n
   }
   return {marks,fills,skipped,blocked,pending:positions.length,positions:positions.map(p=>({
     symbol:p.symbol,entry:p.entry,due:index[p.due]?.date??null,returnNow:p.mark/p.basis-1,
-    fraction:p.mark*p.units/nav,
+    fraction:p.mark*p.units/nav,...(p.deferred==="model"?{sellNext:true}:{}),
   }))};
 }

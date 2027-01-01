@@ -1,6 +1,8 @@
+import {chartLayers,protectDirection} from "./chart-layers.ts";
+
 export type Period = 1 | 3 | 5 | "month" | "year";
 export const periods: Period[] = [1,3,5,"month","year"];
-export const names = ["基准","逻辑回归","浅树组合","动态组合","动态 + 紫微八字","动态 + 奇门","动态 + 全部因子"];
+export const names = ["基准","逻辑回归","浅树组合","动态组合","动态 + 紫微八字","动态 + 分层排盘","动态 + 分层交互"];
 export const version = "A1";
 export type ChartDay = {
   market:number; companies:Record<string,number[]>;
@@ -9,7 +11,7 @@ export type ChartDay = {
 export type Calendar = Record<string,ChartDay>;
 export type Point = {
   symbol:string; board:string; regime:string; t:number; date:string;
-  target:string; ref:string; up:boolean|null; baseline:number; x:number[];
+  target:string; ref:string; up:boolean|null; move?:number|null; baseline:number; x:number[];
 };
 export type Scored = Point & {scores:number[]; mix:number[]; factors:number[]};
 export const sigmoid=(v:number)=>1/(1+Math.exp(-v));
@@ -18,10 +20,8 @@ const sum=(x:number[])=>x.reduce((a,b)=>a+b,0);
 const dot=(x:number[],y:number[])=>x.reduce((a,b,i)=>a+b*y[i],0);
 
 export function signals(day:ChartDay, symbol:string) {
-  const [b,z]=day?.companies?.[symbol] ?? [];
-  const q=day?.market;
-  if(![b,z,q].every(v=>Number.isFinite(v)&&Math.abs(v)<=1)) throw Error("缺少有效排盘 "+symbol);
-  return [b,z,q,q*(b+z)/2];
+  const {b,z,strong,base,combined}=chartLayers(day,symbol);
+  return [protectDirection(b,strong),protectDirection(z,strong),combined,combined*Math.abs(base)];
 }
 
 // Four depth-two trees with fixed splits, decayed leaf frequencies and a
@@ -62,9 +62,9 @@ function learner(h:Period){
     return groups.get(key)!;
   };
   const rate=typeof h==="number"?.18/Math.sqrt(h):.24;
-  // Each ablation is refitted independently on the residuals of the *issued*
-  // technical mix. The full four coefficients are exported to both adapters.
-  const masks=[[1,1,0,0],[0,0,1,0],[1,1,1,1]];
+  // Each ablation learns on the issued technical residual. The middle mask
+  // sees only the company-conditioned composite, never the market score.
+  const masks=[[1,1,0,0],[0,0,1,0],[0,0,1,1]];
   const coef=masks.map(m=>m.map(()=>0));
   let samples=0,through="",dates=0;
   function predict(p:Point,factors:number[]):Scored{
@@ -101,12 +101,14 @@ function learner(h:Period){
         const diff=Number(r.up)-sigmoid(logit(r.scores[3])+dot(w,r.factors));
         r.factors.forEach((x,i)=>grad[i]+=diff*x);
       }
-      for(let i=0;i<4;i++) w[i]+=2*rate*masks[j][i]*(grad[i]/group.length-.04*w[i]);
+      // Evidence against the chart can suppress a leg, never invert it.
+      for(let i=0;i<4;i++) w[i]=Math.max(0,w[i]+2*rate*masks[j][i]*(grad[i]/group.length-.04*w[i]));
     });
     through=target; samples+=group.length; dates++;
   }
   return {predict,train,weights(){
-    const [bazi,ziwei,market,interaction]=coef[2];
+    const [bazi,ziwei]=coef[0];
+    const [,,market,interaction]=coef[2];
     return {bazi,ziwei,market,interaction,samples,through,dates};
   }};
 }

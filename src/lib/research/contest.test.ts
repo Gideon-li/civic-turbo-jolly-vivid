@@ -82,28 +82,61 @@ test("board and regime specialists use their own matured labels and normalized m
   assert.ok(strong.mix[0] > weak.mix[0]);
 });
 
-test("chart ablations are isolated and the published full coefficients reconstruct the combined score", () => {
+test("published coefficients separately reconstruct the internal control and internal-plus-market score", () => {
   const { batches, calendar } = fixture(45);
   const positive = batches.map(([p]) => [p]);
   const run = () => compete(positive,1,calendar);
   const { latest:[r], weights:w } = run();
-  assert.deepEqual(r.factors,[.75,.5,.25,.25*(.75+.5)/2]);
-  const delta = [w.bazi,w.ziwei,w.market,w.interaction].reduce((s,v,i) => s + v*r.factors[i], 0);
+  const base=(.75+.5)/2, combined=base*(1+.6*.25);
+  assert.deepEqual(r.factors,[.75,.5,combined,combined*base]);
+  const internal = w.bazi*r.factors[0]+w.ziwei*r.factors[1];
+  const delta = w.market*r.factors[2]+w.interaction*r.factors[3];
   const logit = (p:number) => Math.log(p/(1-p));
+  near(logit(r.scores[4])-logit(r.scores[3]),internal);
   near(logit(r.scores[6])-logit(r.scores[3]),delta);
-  assert.ok(delta > 0);
+  assert.ok(internal > 0 && delta > 0);
   const day = calendar[r.ref];
   day.market = 0;
   const noMarket = run();
   assert.deepEqual(noMarket.weights,w);
   assert.deepEqual(noMarket.latest[0].scores.slice(0,5),r.scores.slice(0,5));
-  near(noMarket.latest[0].scores[5],r.scores[3]);
+  assert.ok(noMarket.latest[0].scores[5]>r.scores[3]);
+  assert.ok(noMarket.latest[0].scores[5]<r.scores[5]);
   day.market = .25;
   day.companies.aa = [0,0];
   const noCompany = run().latest[0];
   assert.deepEqual(noCompany.scores.slice(0,4),r.scores.slice(0,4));
   near(noCompany.scores[4],r.scores[3]);
-  near(noCompany.scores[5],r.scores[5]);
+  assert.ok(noCompany.scores[5]>r.scores[3]);
+  assert.ok(noCompany.scores[5]<r.scores[5]);
+});
+
+test("both layered models use the shared market to attenuate, never invert, a strong annual mean",()=>{
+  const { batches, calendar } = fixture(45);
+  const positive=batches.map(([p])=>[p]);
+  const last=calendar[positive.at(-1)![0].ref];
+  function forecast(values:number[],q:number){
+    last.companies.aa=values;
+    last.market=q;
+    return compete(positive,1,calendar).latest[0].scores;
+  }
+  for(const direction of [-1,1]){
+    const conflicting=[0,0,-1,-1,.7,-.1,-1,-1,-1,-1].map(x=>x*direction);
+    const contrary=forecast(conflicting,-direction);
+    const aligned=forecast(conflicting,direction);
+    assert.deepEqual(contrary.slice(0,5),aligned.slice(0,5));
+    for(const i of [4,5,6])assert.ok(direction*(contrary[i]-contrary[3])>0);
+    for(const i of [5,6])assert.ok(direction*(aligned[i]-contrary[i])>0);
+    const neutral=forecast([0,0],direction);
+    for(const i of [5,6])assert.ok(direction*(neutral[i]-neutral[3])>0);
+  }
+  const equal=forecast([.5,.5],0);
+  const swing=forecast([0,0],1);
+  near(equal[5],swing[5]);
+  assert.notEqual(equal[6],swing[6]);
+  const hostile=compete(positive.map(([p])=>[{...p,up:false}]),1,calendar);
+  const w=hostile.weights;
+  assert.ok([w.bazi,w.ziwei,w.market,w.interaction].every(x=>x>=0));
 });
 
 test("missing outcomes and charts do not train a bearish or fabricated signal", () => {
@@ -140,11 +173,13 @@ test("daily calendar skips closed sessions and keeps a suspended stock in its or
   assert.equal(before.length,stocks.length);
   assert.equal(before[0].ref,date(170));
   assert.equal(before.find(r => r.symbol===symbol)!.up,null);
+  assert.equal(before.find(r => r.symbol===symbol)!.move,null);
   assert.equal(before.find(r => r.symbol!==symbol)!.up,data[170].close>data[167].close);
+  near(before.find(r => r.symbol!==symbol)!.move!,data[170].close/data[167].close-1);
   for (const h of [1,3,5] as const) {
     const latest = panel.get(h)!.at(-1)!;
     assert.equal(latest[0].ref,date(171+h));
-    assert.ok(latest.every(r => r.up===null));
+    assert.ok(latest.every(r => r.up===null&&r.move===null));
   }
 });
 
@@ -168,7 +203,9 @@ test("monthly and annual panels use next-period calendar starts and exact closin
   assert.equal(years[0][0].ref,"2023-01-01");
   assert.equal(years[0][0].target,"2023-12-31");
   assert.equal(years[0].find(r => r.symbol===first)!.up,true);
+  near(years[0].find(r => r.symbol===first)!.move!,135/123-1);
   assert.equal(years[0].find(r => r.symbol===missing)!.up,null);
+  assert.equal(years[0].find(r => r.symbol===missing)!.move,null);
   assert.ok(!years[0].some(r => r.symbol===newlyListed));
   assert.ok(years.at(-1)!.every(r => r.up===null));
   const months = longPanel(series,"month",listings);
@@ -182,5 +219,5 @@ test("monthly and annual panels use next-period calendar starts and exact closin
   const pending = longPanel(truncated,"month",listings).at(-1)!;
   assert.equal(pending[0].ref,"2024-02-01");
   assert.equal(pending[0].target,"2024-02-29");
-  assert.ok(pending.every(r => r.up===null));
+  assert.ok(pending.every(r => r.up===null&&r.move===null));
 });

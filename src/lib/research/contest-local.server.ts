@@ -19,6 +19,8 @@ import type {RegimeSnapshot} from "./regime-race.ts";
 import type {CapitalSnapshot} from "./capital-race.ts";
 import type {ProfitSnapshot} from "./profit-race.ts";
 import profitFixed from "./profit-snapshot.json" with {type:"json"};
+import type {ExitSnapshot} from "./exit-race.ts";
+import exitFixed from "./exit-snapshot.json" with {type:"json"};
 import type {SelectSnapshot} from "./select-race.ts";
 import selectFixed from "./select-snapshot.json" with {type:"json"};
 import type {CrossSnapshot} from "./cross-race.ts";
@@ -26,29 +28,45 @@ import crossFixed from "./cross-snapshot.json" with {type:"json"};
 import type {Difference} from "./model-difference.ts";
 import capitalReport from "./capital-snapshot.json" with {type:"json"};
 import differenceText from "./difference-snapshot.json?raw";
-type Comparison={asOf:string;results:{h:Period;date:string;ref:string;charts:Difference;technical:Difference;
+type Comparison={asOf:string;chartVersion:string;results:{h:Period;date:string;ref:string;charts:Difference;technical:Difference;
   stocks:Record<string,Difference>}[]};
 let savedDifference:{stamp:number;value:Comparison}|undefined;
 type IntelSnapshot=Omit<BoostSnapshot,"version">&{version:"B2";coverage:Coverage;warnings:string[]};
 
-type Research={asOf:string;next:string;minuteAsOf:string|null;index:Slot[];
+type Research={asOf:string;chartVersion:string;next:string;minuteAsOf:string|null;index:Slot[];
   panels:Record<string,{periods:Individual[];slots:Slot[]}>};
 const fixed=frozen as unknown as Research;
 type RecordRow = {h:Period;date:string;ref:string;recordedAt:string;count:number;resolved:number;
   accuracy:(number|null)[];top10:(number|null)[];top20:(number|null)[]};
 type Snapshot = {summary:typeof report;weights:typeof fitted.weights;charts:Calendar;records:RecordRow[];updated:string;
-  research?:Research; actual?:Record<string,Record<string,Totals[]>>};
+  research?:Research;legacyRecords?:RecordRow[];actual?:Record<string,Record<string,Totals[]>>};
 const run=promisify(execFile);
 const state=globalThis as typeof globalThis & {contestJob?:Promise<void>;contestFailed?:boolean;boostFailed?:boolean;intelFailed?:boolean;
   regimeFailed?:boolean;capitalFailed?:boolean;crossFailed?:boolean;selectFailed?:boolean;profitFailed?:boolean;intelTimer?:ReturnType<typeof setInterval>;intake?:Promise<void>;intakeSlot?:string};
 const data=(name:string)=>join(process.cwd(),".local","contest",name);
+const chartVersion="layered-v1";
+let lastExit:{stamp:number;report:ExitSnapshot}|undefined;
+function exitSnapshot():ExitSnapshot|null {
+  if(!hasLocalArchive())return exitFixed as unknown as ExitSnapshot;
+  try{
+    const file=data("exit.json"),stamp=statSync(file).mtimeMs;
+    if(lastExit?.stamp===stamp)return lastExit.report;
+    const report=JSON.parse(readFileSync(file,"utf8")) as ExitSnapshot & {chartVersion:string};
+    if(report.version!=="C4"||report.chartVersion!==chartVersion||report.periods.length!==3||
+      !report.periods.every((p,i)=>p.h===[1,3,5][i]&&p.date===report.asOf&&p.decision.date===p.date&&
+        p.trials.length===10&&p.trials.every(t=>t.audit.bins.length&&t.stats.days>0)))return null;
+    lastExit={stamp,report};
+    return report;
+  }catch{return null;}
+}
 let lastProfit:{stamp:number;report:ProfitSnapshot}|undefined;
 function profitSnapshot():ProfitSnapshot|null {
   if(!hasLocalArchive())return profitFixed as unknown as ProfitSnapshot;
   try{
     const file=data("profit.json"),stamp=statSync(file).mtimeMs;
     if(lastProfit?.stamp===stamp)return lastProfit.report;
-    const report=JSON.parse(readFileSync(file,"utf8")) as ProfitSnapshot;
+    const report=JSON.parse(readFileSync(file,"utf8")) as ProfitSnapshot & {chartVersion:string};
+    if(report.chartVersion!==chartVersion)return null;
     if(report.version!=="C3"||report.periods.length!==3||!report.periods.every((p,i)=>
       p.h===[1,3,5][i]&&p.date===report.asOf&&p.signals.length>=96&&p.ranks.length===7&&
       p.candidates.length===7&&p.orders.length<=5&&p.reports.length===2&&
@@ -63,7 +81,8 @@ function selectSnapshot():SelectSnapshot|null {
   try{
     const file=data("select.json"),stamp=statSync(file).mtimeMs;
     if(lastSelect?.stamp===stamp)return lastSelect.report;
-    const report=JSON.parse(readFileSync(file,"utf8")) as SelectSnapshot;
+    const report=JSON.parse(readFileSync(file,"utf8")) as SelectSnapshot & {chartVersion:string};
+    if(report.chartVersion!==chartVersion)return null;
     if(report.version!=="C2"||report.periods.length!==3||!report.periods.every((p,i)=>
       p.h===[1,3,5][i]&&p.date===report.asOf&&p.signals.length>=96&&p.all.models.length===4&&
       p.all.shadow.length===4&&p.weights.length===6&&p.groups.length===5&&p.risk.length===2&&p.actual))return null;
@@ -77,7 +96,8 @@ function crossSnapshot():CrossSnapshot|null {
   try{
     const file=data("cross.json"),stamp=statSync(file).mtimeMs;
     if(lastCross?.stamp===stamp)return lastCross.report;
-    const report=JSON.parse(readFileSync(file,"utf8")) as CrossSnapshot;
+    const report=JSON.parse(readFileSync(file,"utf8")) as CrossSnapshot & {chartVersion:string};
+    if(report.chartVersion!==chartVersion)return null;
     if(report.version!=="C1"||report.periods.length!==3||!report.periods.every((p,i)=>
       p.h===[1,3,5][i]&&p.date===report.asOf&&p.signals.length>=96&&p.all.models.length===9&&
       p.weights.length===6&&p.omitted.length===6&&p.risk.length===2&&p.actual))return null;
@@ -91,6 +111,7 @@ function differencesSnapshot(){
     const stamp=local?statSync(file).mtimeMs:-1;
     if(savedDifference?.stamp===stamp)return savedDifference.value;
     const value=JSON.parse(local?readFileSync(file,"utf8"):differenceText) as Comparison;
+    if(value.chartVersion!==chartVersion)return null;
     if(value.results.length!==5||!value.results.every(p=>p.charts?.labels.length===12&&p.technical?.labels.length===7&&p.stocks))return null;
     savedDifference={stamp,value};
     return value;
@@ -139,6 +160,7 @@ function boostSnapshot():BoostSnapshot|null {
 function snapshot(): Snapshot|null {
   if(!hasLocalArchive()||!existsSync(data("snapshot.json"))) return null;
   const value=JSON.parse(readFileSync(data("snapshot.json"),"utf8")) as Snapshot;
+  if(value.summary.chartVersion!==chartVersion||value.research?.chartVersion!==chartVersion)return null;
   if(value.summary.version!=="A1"||value.summary.results.length!==5||!Array.isArray(value.records))
     throw Error("多模型记录无效");
   return value;
@@ -178,7 +200,8 @@ export async function refreshContest() {
   const ready=previous&&boostSnapshot()?.asOf===previous.summary.asOf&&intelSnapshot()?.asOf===previous.summary.asOf&&
     regimeSnapshot()?.asOf===previous.summary.asOf&&differencesSnapshot()?.asOf===previous.summary.asOf&&
     capitalSnapshot()?.asOf===previous.summary.asOf&&crossSnapshot()?.asOf===previous.summary.asOf&&
-    selectSnapshot()?.asOf===previous.summary.asOf&&profitSnapshot()?.asOf===previous.summary.asOf;
+    selectSnapshot()?.asOf===previous.summary.asOf&&profitSnapshot()?.asOf===previous.summary.asOf&&
+    exitSnapshot()?.asOf===previous.summary.asOf;
   if(ready&&previous?.research&&previous.summary.asOf===date&&previous.research.minuteAsOf===date) return;
   if(ready&&previous?.research&&(!session||minutes<17*60+15)&&previous.updated&&marketClock(new Date(previous.updated)).date===date) return;
   state.contestJob=(async()=>{
@@ -281,6 +304,7 @@ export function contestSnapshot(h:Period) {
   });
   return {individual,local,running:!!state.contestJob,failed:!!state.contestFailed,boost,boostFailed:!!state.boostFailed,
     profit:typeof h==="number"?profitSnapshot()?.periods.find(p=>p.h===h)??null:null,profitFailed:!!state.profitFailed,
+    exit:typeof h==="number"?exitSnapshot()?.periods.find(p=>p.h===h)??null:null,
     selection:typeof h==="number"?selectSnapshot()?.periods.find(p=>p.h===h)??null:null,selectFailed:!!state.selectFailed,
     cross:cross?.periods.find(p=>p.h===h)??null,crossOrigins:cross?.origins??null,crossFailed:!!state.crossFailed,
     comparison:comparison?{date:comparison.date,ref:comparison.ref,charts:comparison.charts,technical:comparison.technical}:null,
@@ -293,7 +317,7 @@ export function contestSnapshot(h:Period) {
     boostLive:live?{n:live.n,hits:live.hits,dates:live.dates,issued:live.issued}:null,
     updated:store?.updated??null, asOf:store?.summary.asOf??null, result:result??null,
     weights:store?.weights[h]??null, chart:result?store?.charts[result.ref]??null:null,
-    records:store?.records.filter(r=>r.h===h)??[]};
+    records:store?.records.filter(r=>r.h===h)??[],legacy:store?.legacyRecords?.filter(r=>r.h===h)??[]};
 }
 
 export function individualSnapshot(symbol:string){
@@ -336,7 +360,10 @@ export function individualSnapshot(symbol:string){
       order:p.orders.find(s=>s.symbol===symbol)??null,holding:p.positions.find(s=>s.symbol===symbol)??null,
       forecasts:p.candidates.flatMap((c,i)=>c.filter(r=>r.symbol===symbol).map(r=>({...r,i})))}];
   })??[];
-  return {panel,boost,intel,regime,comparison,capital,cross,selection,profit,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
+  const exit=exitSnapshot()?.periods.map(p=>({h:p.h,date:p.date,reason:p.decision.reason,choice:p.decision.choice,
+    order:p.decision.orders.find(o=>o.symbol===symbol)??null,holding:p.positions.find(o=>o.symbol===symbol)??null,
+    review:p.decision.reviews.find(o=>o.symbol===symbol)??null}))??[];
+  return {panel,boost,intel,regime,comparison,capital,cross,selection,profit,exit,latest:report.asOf,next:report.next,minuteAsOf:report.minuteAsOf,index:report.index,
     actual:store?.actual?.[symbol]??null,local:!!store?.research,updated:store?.research?store.updated:null,
     running:!!state.contestJob,failed:!!state.contestFailed};
 }

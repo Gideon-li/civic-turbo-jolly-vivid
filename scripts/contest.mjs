@@ -5,6 +5,7 @@ import {periods,compete,version,names} from "../src/lib/research/contest.ts";
 import {dailyPanel,longPanel} from "../src/lib/research/contest-panel.ts";
 import {fitIndividual} from "../src/lib/research/individual.ts";
 import {trainShichen} from "../src/lib/research/shichen.ts";
+import {chartVersion,fixedMinutes,minuteAnchor,recordResearch,researchCalls} from "./research-journal.mjs";
 
 const root=".local/contest/";
 const files=await readdir(root);
@@ -18,16 +19,9 @@ const months=await read(fixed?"months-"+Object.values(fixed.panels)[0].periods.f
 const calendar=await read("charts.json");
 const listings=JSON.parse(await readFile("src/lib/research/listings.json","utf8"));
 const asOf=days.sh000300.asOf;
-const intraday=fixed?null:await read("intraday.json").catch(e=>{if(e.code==="ENOENT")return null;throw e;});
-const calls=new Map(periods.map(h=>[h,new Map()]));
-const histories=fixed?[]:await readdir(root+"research-journal").catch(e=>{if(e.code==="ENOENT")return [];throw e;});
-for(const file of histories.filter(s=>/^\d{4}-\d\d-\d\d-(1|3|5|month|year)\.json$/.test(s))){
-  const d=await read("research-journal/"+file);
-  if(d.version!=="R1"||d.date>=asOf||file!==d.date+"-"+d.h+".json") continue;
-  for(const {symbol,models} of d.signals){
-    calls.get(d.h).set(d.date+"/"+symbol,{ref:d.ref,models});
-  }
-}
+const minuteArchive=await read("intraday.json").catch(e=>{if(e.code==="ENOENT")return null;throw e;});
+const intraday=fixed?fixedMinutes(minuteArchive,asOf):minuteArchive;
+const calls=researchCalls(fixed?null:root,asOf);
 const bars=new Map(Object.entries(days).map(([s,v])=>[s,v.bars]));
 const closures=await read("closed.json").catch(e=>{if(e.code==="ENOENT")return [];throw e;});
 if(!Array.isArray(closures)||closures.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)))throw Error("休市日格式无效");
@@ -59,22 +53,25 @@ for(const h of periods){
   console.log(h,w,full.from,full.dates,full.n,signals.length,date,ref);
   console.table(full.models.map((row,i)=>[names[i],...[row.accuracy,row.brier,row.top10.rate,row.top20.rate,row.top10.net].map(v=>v?.toFixed(5)),full.intervals[i]?.low.toFixed(4),full.intervals[i]?.high.toFixed(4)]));
 }
-const summary={version,asOf,results};
+const summary={version,chartVersion,asOf,results};
 const next=results[0].ref;
+const slots=intraday?trainShichen(intraday,calendar,asOf,next):{};
+for(const [symbol,panel] of Object.entries(panels)){
+  panel.slots=fixed&&!minuteAnchor(intraday?.series[symbol],asOf)?[]:slots[symbol]??[];
+}
+const research={version:"R1",chartVersion,asOf,next,panels,index:slots.sh000300??[],minuteAsOf:intraday?.asOf??null};
+const exportWeights={version,chartVersion,asOf,weights};
 if(fixed) {
-  if(asOf!==fixed.asOf||next!==fixed.next||Object.keys(fixed.panels).length!==Object.keys(panels).length)
+  if(asOf!==fixed.asOf||next!==fixed.next||Object.keys(fixed.panels).length!==Object.keys(panels).length||
+    Object.keys(panels).some(symbol=>!fixed.panels[symbol]))
     throw Error("固定回测的日期或股票池不符");
-  for(const [symbol,panel] of Object.entries(panels)) fixed.panels[symbol].periods=panel.periods;
   const save=async (name,value)=>writeFile("src/lib/research/"+name+".json",JSON.stringify(value,
     (key,v)=>key==="values"||key==="beta"?[]:round(key,v),name==="contest-weights"?2:0)+"\n");
   await save("contest-"+asOf.replaceAll("-",""),summary);
-  await save("contest-weights",{version,asOf,weights});
-  await save("individual-snapshot",fixed);
+  await save("contest-weights",exportWeights);
+  await save("individual-snapshot",research);
   process.exit(0);
 }
-const slots=intraday?trainShichen(intraday,calendar,asOf,next):{};
-for(const [symbol,panel] of Object.entries(panels)) panel.slots=slots[symbol]??[];
-const research={version:"R1",asOf,next,panels,index:slots.sh000300??[],minuteAsOf:intraday?.asOf??null};
 await writeFile(root+"individual.json",JSON.stringify(research,round)+"\n");
 // A public result package never contains private journals, adapters, raw prices
 // or per-chart feature vectors. Leave the local archive outside the checkout.
@@ -83,16 +80,17 @@ if(process.argv.includes("--export")){
   const payload=JSON.stringify(research,(key,v)=>key==="values"||key==="beta"?[]:round(key,v));
   await writeFile("src/lib/research/individual-snapshot.json",payload+"\n");
 }
-const exportWeights={version,asOf,weights};
 await writeFile(root+"report.json",JSON.stringify(summary,round,2)+"\n");
 await writeFile(root+"stock-weights.json",JSON.stringify(exportWeights,round,2)+"\n");
 if(process.argv.includes("--capture")){
-  const {journal}=await import("./contest-journal.mjs");
-  const {recordResearch}=await import("./research-journal.mjs");
+  const {journal,legacyJournal}=await import("./contest-journal.mjs");
   const actual=recordResearch(resolve(root),panels,days,months,intraday);
   const records=journal(resolve(root),summary,days,months);
+  let legacyRecords=[];
+  try{legacyRecords=legacyJournal(resolve(root));}
+  catch(error){console.warn("旧版排盘首发记录读取失败，跳过旧版复盘。",error.message);}
   const charts=Object.fromEntries(results.map(r=>[r.ref,calendar[r.ref]]));
   const tmp=root+"snapshot-"+process.pid+".tmp";
-  await writeFile(tmp,JSON.stringify({summary,weights,charts,records,research,actual,updated:new Date().toISOString()},round),{flag:"wx"});
+  await writeFile(tmp,JSON.stringify({summary,weights,charts,records,legacyRecords,research,actual,updated:new Date().toISOString()},round),{flag:"wx"});
   await rename(tmp,root+"snapshot.json");
 }

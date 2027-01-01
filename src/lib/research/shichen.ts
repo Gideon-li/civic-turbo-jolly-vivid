@@ -1,4 +1,5 @@
 import { sigmoid, type Calendar, type ChartDay } from "./contest.ts";
+import { chartLayers } from "./chart-layers.ts";
 
 type MinuteDay = { date: string; prices: number[]; afternoonOpen?: number };
 export type MinutePanel = {
@@ -9,6 +10,7 @@ export type Slot = {
   name: string;
   period: string;
   score: number;
+  combined?: number | null;
   p: number | null;
   n: number;
   hits: number;
@@ -69,15 +71,32 @@ function hourScore(day: ChartDay | undefined, slot: Window) {
   return minutes === (slot.to - slot.from) * 5 && Number.isFinite(score) && Math.abs(score) <= 100 ? score : null;
 }
 
-// The feature builder is only passed previous-session prices. No part of the
-// forecast day's intraday path is available, even for the afternoon forecast.
-function features(symbol: string, day: ChartDay, score: number, prior: Segment, market: Segment) {
-  const q = score / 100;
-  const x = [1, q, prior?.move ?? 0, prior?.risk ?? 0];
-  if (symbol === INDEX) return x;
-  const [bazi, ziwei] = day.companies?.[symbol] ?? [];
-  if (![bazi, ziwei].every(v => Number.isFinite(v) && Math.abs(v) <= 1)) return null;
-  return [...x, market?.move ?? 0, bazi, ziwei, q * (bazi + ziwei) / 2];
+// The index has no listing chart. Its signal is the equal-weighted mean
+// across valid issuers on that reference date, never the raw hour score.
+function composites(day: ChartDay, score: number) {
+  const values = new Map<string, number>();
+  let total = 0;
+  for (const symbol of Object.keys(day.companies ?? {}).sort()) {
+    if (symbol === INDEX) continue;
+    try {
+      const {combined} = chartLayers(day,symbol,score/100);
+      values.set(symbol,combined);
+      total += combined;
+    } catch {
+      // A malformed chart leaves this issuer unscored for this session.
+    }
+  }
+  if (values.size) values.set(INDEX,total/values.size);
+  return values;
+}
+
+// All price features come from the previous session, including for the
+// afternoon forecast. The chart enters through one conditioned input.
+function features(symbol: string, values: Map<string, number>, prior: Segment, market: Segment) {
+  const combined = values.get(symbol);
+  if (combined === undefined) return null;
+  const x = [1, combined, prior?.move ?? 0, prior?.risk ?? 0];
+  return symbol === INDEX ? x : [...x, market?.move ?? 0];
 }
 
 function classifier(width: number) {
@@ -101,6 +120,7 @@ function classifier(width: number) {
       for (let i = 0; i < width; i++) grad[i] += error * x[i];
     }
     for (let i = 0; i < width; i++) beta[i] += 0.15 * (grad[i] / rows.length - 0.08 * beta[i]);
+    beta[1] = Math.max(0,beta[1]);
     count++;
     through = date;
   }
@@ -108,7 +128,7 @@ function classifier(width: number) {
 }
 
 /** Prequential direction accuracy for a one-session-ahead chart. The market
- * model is independent. The stock pool is updated once per completed date. */
+ * labels are independent. The stock pool updates once per completed date. */
 export function trainShichen(data: MinutePanel, calendar: Calendar, asOf: string, ref: string): Record<string, Slot[]> {
   if (!session(asOf) || !session(ref) || ref <= asOf) throw Error("时辰预测日期无效");
   if (!session(data?.asOf) || !data.series?.[INDEX]?.days?.length) return {};
@@ -119,14 +139,15 @@ export function trainShichen(data: MinutePanel, calendar: Calendar, asOf: string
   const result: Record<string, Slot[]> = {};
   if (!index.rows.size || slots.some(slot => hourScore(calendar[ref], slot) === null)) return result;
   for (const slot of slots) {
-    const pooled = classifier(8);
-    const models = new Map(symbols.map(s => [s, classifier(s === INDEX ? 4 : 8)]));
+    const pooled = classifier(5);
+    const models = new Map(symbols.map(s => [s, classifier(s === INDEX ? 4 : 5)]));
     let lag = new Map<string, Segment>();
     for (const date of index.dates) {
       const current = new Map(symbols.map(s => [s, segment(panel.get(s)!.rows.get(date), slot)]));
       const score = hourScore(calendar[date], slot);
       const batch = [];
       if (score !== null && current.get(INDEX)) {
+        const values = composites(calendar[date],score);
         for (const symbol of symbols) {
           const model = models.get(symbol)!;
           const actual = current.get(symbol);
@@ -134,7 +155,7 @@ export function trainShichen(data: MinutePanel, calendar: Calendar, asOf: string
           // Only the first training observation may lack a lag. After a gap
           // require a fresh aligned session before resuming validation.
           if (!actual || (model.stats().through && (!prior || !market))) continue;
-          const x = features(symbol, calendar[date], score, prior, market);
+          const x = features(symbol, values, prior, market);
           if (!x) continue;
           const p = model.forecast(x, symbol === INDEX ? 0 : pooled.logit(x));
           const row = { x, up: actual.up, p };
@@ -146,12 +167,13 @@ export function trainShichen(data: MinutePanel, calendar: Calendar, asOf: string
       lag = current;
     }
     const score = hourScore(calendar[ref], slot)!;
+    const values = composites(calendar[ref],score);
     for (const symbol of symbols) {
       const model = models.get(symbol)!;
       const stats = model.stats();
-      const x = features(symbol, calendar[ref], score, lag.get(symbol) ?? null, lag.get(INDEX) ?? null);
+      const x = features(symbol, values, lag.get(symbol) ?? null, lag.get(INDEX) ?? null);
       const p = stats.through === asOf && x ? model.forecast(x, symbol === INDEX ? 0 : pooled.logit(x)) : null;
-      (result[symbol] ??= []).push({ name: slot.name, period: slot.period, score, ...stats, p });
+      (result[symbol] ??= []).push({ name: slot.name, period: slot.period, score, combined: values.get(symbol) ?? null, ...stats, p });
     }
   }
   return result;

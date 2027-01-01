@@ -11,6 +11,7 @@ type Book=ReturnType<typeof profitBook>;
 type Pick=ProfitOrder&ReturnType<typeof profitEstimate>&{p:number};
 type Decision={h:Horizon;date:string;ref:string;key:RegimeKey;winner:number|null;reason:string;candidates:Pick[][];orders:Pick[]};
 export type ProfitBatch=Decision&{recordedAt:string};
+export type EntryPool={date:string;key:RegimeKey;winner:number|null;orders:Pick[]};
 type Archive=Map<string,ProfitBatch>;
 const models=[0,1,2,3,4,5,6];
 const industries=new Map(CALIBRATION_UNIVERSE.map(s=>[s.symbol,s.industry]));
@@ -101,7 +102,7 @@ export function profitLive(first:Archive,bars:Map<string,Bar[]>,h:Horizon,cut:st
 }
 
 export function profitRace(groups:PickRow[][],states:Map<string,MarketState>,bars:Map<string,Bar[]>,
-    h:Horizon,first:Archive,closed:string[]=[]){
+    h:Horizon,first:Archive,closed:string[]=[],onEntry?:(pool:EntryPool)=>void){
   const market=bars.get("sh000300")!;
   const cut=market.at(-1)!.date;
   const sessions=market.map(m=>m.date);
@@ -156,6 +157,12 @@ export function profitRace(groups:PickRow[][],states:Map<string,MarketState>,bar
     const day=byDate.get(mark.date);
     if(!day||mark.date<start)return [];
     const d=day.prior??signal(day,mark,1-mark.nav/Math.max(...track.slice(-40)));
+    // C4 consumes the same qualified candidates before applying its own
+    // account's drawdown and holding constraints. C3 orders remain untouched.
+    if(onEntry){
+      const {winner,key,date}=d;
+      onEntry({date,key,winner,orders:winner===null?[]:allocate(d.candidates[winner],key,0,0).orders});
+    }
     history.set(mark.date,d);
     return d.orders;
   });
@@ -183,5 +190,5 @@ export function profitRace(groups:PickRow[][],states:Map<string,MarketState>,bar
     frozen:!!latest.prior};
 }
 
-export type ProfitPeriod=ReturnType<typeof profitRace>&{actual?:ReturnType<typeof profitLive>};
+export type ProfitPeriod=ReturnType<typeof profitRace>&{actual?:ReturnType<typeof profitLive>;legacy?:ReturnType<typeof profitLive>};
 export type ProfitSnapshot={version:"C3";asOf:string;periods:ProfitPeriod[]};

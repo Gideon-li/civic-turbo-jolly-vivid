@@ -104,6 +104,37 @@ test("pool updates wait for all companies and the market learner is independent"
   assert.notEqual(after[ticker][0].p, before[ticker][0].p);
 });
 
+test("hour effects are conditional on valid company layers, including the market composite",()=>{
+  const {calendar,run}=fixture();
+  const target=calendar[date(12)];
+  target.companies[ticker]=[0,0,-1,-1,.7,-.1,-1,-1,-1,-1];
+  target.companies[peer]=[0,0,1,1,-.7,.1,1,1,1,1];
+  for(const score of [-100,100]){
+    target.hours[0].score=score;
+    const r=run();
+    const b=r[ticker][0].combined!,p=r[peer][0].combined!;
+    assert.ok([ticker,peer,index].every(s=>r[s][0].score===score));
+    assert.ok(b>0&&p<0);
+    assert.ok(score<0 ? b<=.08&&p<-.15 : p>=-.08&&b>.15);
+    assert.equal(r[index][0].combined,(b+p)/2);
+  }
+  // Same composite via two different internal / external combinations.
+  // Neither the stock nor index model may additionally use the raw hour.
+  target.companies={[ticker]:[.5,.5]};
+  target.hours[0].score=0;
+  const base=run();
+  target.companies[ticker]=[0,0];
+  target.hours[0].score=100;
+  const swing=run();
+  for(const key of [index,ticker]){
+    assert.equal(base[key][0].p,swing[key][0].p);
+    assert.equal(base[key][0].combined,swing[key][0].combined);
+  }
+  target.companies={[ticker]:[NaN,NaN]};
+  const missing=run();
+  assert.ok([index,ticker,peer].every(key=>missing[key].every(s=>s.p===null&&s.combined===null)));
+});
+
 test("suspensions, malformed candles, missing chart inputs and stale records cannot create calls", () => {
   for (const issue of ["hole","nan","missing","duplicate","short"]) {
     const {data,run} = fixture();

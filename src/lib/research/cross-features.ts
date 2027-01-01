@@ -1,4 +1,5 @@
-import { signals, type Calendar, type Point } from "./contest.ts";
+import type { Calendar, Point } from "./contest.ts";
+import { chartLayers } from "./chart-layers.ts";
 import { ranks } from "./cross-metrics.ts";
 import type { Bar } from "./types.ts";
 
@@ -6,7 +7,7 @@ export type CrossRow = {
   symbol:string; date:string; target:string; groups:number[][]; excess:number|null; momentum:number;
 };
 
-export const crossNames = ["价量趋势","短线反转","风险防御","资金行为","政策与新闻","独立排盘"];
+export const crossNames = ["价量趋势","短线反转","风险防御","资金行为","政策与新闻","分层排盘"];
 export const crossColumns = [
   ["二十日动量","十日动量","前十五日动量","五日均线相对二十日","五日量能相对前十五日","二十日上涨占比"],
   ["单日反转","三日反转","跳空回补","日内反转","收盘距日高","收盘距五日高"],
@@ -15,12 +16,12 @@ export const crossColumns = [
     "近五期机构净额","近十期机构净额","同行资金覆盖","同行资金均值","同行资金变化","相对同行强度","融资与主力交互","融资净占比","融资可用"],
   ["行业政策数","行业政策倾向","行业新闻数","行业新闻倾向","个股新闻数","个股新闻倾向","行业热度","公告数",
     "公告倾向","行业政策与全国交互","行业新闻与市场交互","政策热度","政策倾向","全市场新闻倾向"],
-  ["八字","紫微","八字与紫微交互","八字与奇门交互","紫微与奇门交互","奇门"],
+  ["内外合成","合成与底分强度","合成与流年强度","合成与八字强度","合成与紫微强度","合成与外部强度"],
 ];
 
-// Only columns with a cross-sectional meaning are ranked. Common values at
-// the end (financing, policy, market news and Qimen) retain their bounded scale.
-const common = [0,0,0,2,3,1];
+// Ranking would amplify even a tiny joint score back to a full +/-1.
+// Keep every chart interaction bounded by the joint signal's magnitude.
+const unranked = [0,0,0,2,3,6];
 const mean = (xs:number[])=>xs.reduce((a,b)=>a+b,0)/xs.length;
 const rms = (xs:number[])=>Math.sqrt(mean(xs.map(x=>x*x)));
 const positive = (v:number)=>Number.isFinite(v)&&v>0;
@@ -107,20 +108,20 @@ export function crossFeatures(batches:Point[][],bars:Map<string,Bar[]>,capital:M
       const [flow,,credit,peers]=checked(capital,key,[12,12,12,12]);
       const [policy,news,heat,ann]=checked(intel,key,[12,15,6,5]);
       const financing=Math.tanh(credit[1]*100);
-      const [b,z,q]=signals(calendar[ref],symbol);
+      const {b,z,annual,base,q,combined}=chartLayers(calendar[ref],symbol);
       groups.push(
         [...flow.slice(0,6),credit[5],credit[6],credit[8],credit[9],peers[6],peers[7],peers[10],peers[11],
           financing*flow[1],financing,Number(credit[0]>=0)],
         [policy[5],policy[7],news[5],news[7],news[10],news[12],heat[3],ann[0],ann[2],
           policy[7]*policy[2],news[7]*news[2],Math.tanh(policy[1]/10),Math.tanh(policy[2]),Math.tanh(news[2])],
-        [b,z,b*z,b*q,z*q,q],
+        [combined,...[base,annual,b,z,q].map(v=>combined*Math.abs(v))],
       );
       if(groups.some((g,i)=>g.length!==crossColumns[i].length||!g.every(Number.isFinite)))
         throw Error("横截面特征异常 "+key);
       return {date,target,symbol,groups,momentum,excess:outcome(series,t,index,start,end)};
     });
     for(let g=0;g<crossColumns.length;g++){
-      for(let j=0;j<crossColumns[g].length-common[g];j++){
+      for(let j=0;j<crossColumns[g].length-unranked[g];j++){
         const order=ranks(rows.map(r=>r.groups[g][j]));
         rows.forEach((r,i)=>{r.groups[g][j]=(2*order[i]-rows.length-1)/Math.max(1,rows.length-1);});
       }

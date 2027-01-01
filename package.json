@@ -35,6 +35,7 @@
     "compare:select": "node --experimental-strip-types scripts/select.mjs",
     "compare:profit": "node --experimental-strip-types scripts/profit.mjs",
     "test:profit-browser": "node scripts/profit-smoke.mjs",
+    "test:exit-browser": "node scripts/exit-smoke.mjs",
     "test:select-browser": "node scripts/select-smoke.mjs",
     "test:cross-browser": "node scripts/cross-smoke.mjs",
     "compare:differences": "node --experimental-strip-types scripts/model-difference.mjs",

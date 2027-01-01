@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const groups = {
   technical: { name: "动态修正", from: 3, to: 6 },
-  charts: { name: "独立排盘", from: 11, to: 7 },
+  charts: { name: "分层排盘", from: 11, to: 9 },
   machine: { name: "机器学习", from: 10, to: 11 },
   capital: { name: "资金行为", from: 6, to: 5 },
 };
@@ -30,8 +30,6 @@ function Pair({ data, group, stock = false }: { data: Difference; group: Group; 
   const breaks = a < b ? pair.breaks : pair.fixes;
   const net = fixes - breaks;
   const delta = (net > 0 ? "+" : "") + (net / n * 100).toFixed(3);
-  const sameMarket = (a === 3 && b === 5) || (a === 5 && b === 3);
-  const hasChart = group === "technical" || group === "charts";
   const select = (role: string, index: number, other: number, primary: boolean) => (
     <label className="grid min-w-0 flex-1 gap-1">
       <span className={note}>{role}</span>
@@ -78,9 +76,8 @@ function Pair({ data, group, stock = false }: { data: Difference; group: Group; 
     <div className={cn(note, "grid gap-1")}>
       <p>同一批股票与预测日期 · {number(dates)} 期 · 已核对 {number(n)} 条。实际上涨 {pct(baseRate)}，
         全判非涨的命中率为 {pct(1 - baseRate)}。平盘归非涨，概率误差用 Brier 分数，越低越好。</p>
-      {hasChart && sameMarket && <p className="text-fg">「动态 + 奇门」每天对所有股票作相同幅度的对数几率修正，能改变看涨判断，股票之间的排序保持不变。</p>}
-      {group === "technical" && !sameMarket && <p>「动态 +」各组都从动态组合出发，再按排盘信号调整上涨概率。只加奇门时，同日对全部股票统一修正，前十名单不变。</p>}
-      {group === "charts" && <p>仅取个股模型预热后共同核对的样本。「仅历史涨跌」只按已到期的涨跌学习全体和个股倾向。紫微、八字、奇门分别使用各自的排盘特征，训练规则和涨跌标签相同。</p>}
+      {group === "technical" && <p>「动态 +」在技术组合基础上分别检验内部趋势、内外合成趋势及其与内部强度的交互。奇门提供同日统一的市场环境，对各股票的影响取决于其内部趋势。</p>}
+      {group === "charts" && <p>仅比较预热后可共同核对的样本。「仅历史涨跌」只学习全体和个股的历史倾向。紫微、八字两项作为固定参照，排盘训练和投票只用内外合成结果。</p>}
       {group === "machine" && <p>分行情和统一权重组合使用相同的十个候选，按不同规则分配权重。情报增强组也沿用了基础行情特征。</p>}
       {!stock && <p>{group === "charts" ? "前十重合仅比较可共同核对的股票。" : "先按各自的上涨概率排出每期前十，结果缺失不补位。"}重合率按两份前十名单共有的股票数计算，不比较名次，少于十只的期次跳过。</p>}
     </div>

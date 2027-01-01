@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { chartRoot, chartVersion } from "./research-journal.mjs";
 
 const stocks = new Set(Object.keys(JSON.parse(readFileSync(new URL("../src/lib/research/listings.json", import.meta.url), "utf8"))));
 const periods = [1, 3, 5, "month", "year"];
@@ -29,9 +30,10 @@ function inWindow({ date, ref, h }, stamp) {
   return stamp >= start && stamp < local(iso(deadline), "09:00");
 }
 
-function valid(record) {
-  const { h, signals, version, recordedAt } = record;
-  if (!inWindow(record, Date.parse(recordedAt)) || typeof version !== "string" || !version ||
+function valid(record, expectedVersion) {
+  if (record?.version !== "A1" || record.chartVersion !== expectedVersion) return false;
+  const { h, signals, recordedAt } = record;
+  if (!inWindow(record, Date.parse(recordedAt)) ||
       !Array.isArray(signals) || !signals.length || (typeof h === "number" && signals.length !== stocks.size)) return false;
   const seen = new Set();
   for (const row of signals) {
@@ -59,8 +61,9 @@ function capture(dir, report, days, months, now) {
       if (!daily && !complete(months[symbol]?.at(-1), date)) return null;
       return { symbol, scores, source: daily ? series.source : monthlySource };
     });
-    const record = { date, ref, h, version: report.version, recordedAt: now.toISOString(), signals };
-    if (!valid(record)) throw Error("预测记录不完整 " + id(record));
+    const record = { date, ref, h, version: report.version, chartVersion: report.chartVersion,
+      recordedAt: now.toISOString(), signals };
+    if (!valid(record, chartVersion)) throw Error("预测记录不完整 " + id(record));
     // Exclusive create protects the first complete ranking against overlapping CLI runs.
     try {
       writeFileSync(file, JSON.stringify(record), { flag: "wx", mode: 0o600 });
@@ -90,7 +93,7 @@ function datesDue({ date, ref, h }, days, months, now) {
   return [date, end.date];
 }
 
-function settle(dir, record, days, months, now) {
+function outcomes(dir, record) {
   const file = join(dir, id(record) + ".outcomes.json");
   const saved = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
   const issued = new Set(record.signals.map(r => r.symbol));
@@ -99,6 +102,11 @@ function settle(dir, record, days, months, now) {
         !Number.isFinite(value.actualReturn) || value.actualReturn <= -1 || !value.source ||
         !(Date.parse(value.confirmedAt) >= local(value.date, "17:15"))) throw Error("结算记录异常 " + id(record));
   }
+  return { saved, issued, file };
+}
+
+function settle(dir, record, days, months, now) {
+  const { saved, issued, file } = outcomes(dir, record);
   if (Object.keys(saved).length === issued.size) return saved;
   const dates = datesDue(record, days, months, now);
   if (!dates) return saved;
@@ -143,18 +151,30 @@ function summarize({ h, date, ref, recordedAt, signals }, outcomes) {
     accuracy, top10: top(10), top20: top(20) };
 }
 
-export function journal(root, report, days, months, now = new Date()) {
-  if (!Number.isFinite(now.getTime())) throw Error("复盘时钟无效");
-  const dir = join(root, "journal");
-  mkdirSync(dir, { recursive: true });
-  capture(dir, report, days, months, now);
+function summaries(dir, expectedVersion, results) {
   return readdirSync(dir, { withFileTypes: true })
     .filter(f => f.name.endsWith(".json") && !f.name.endsWith(".outcomes.json"))
     .map(f => {
       if (!f.isFile()) throw Error("存档路径异常");
       const record = JSON.parse(readFileSync(join(dir, f.name), "utf8"));
-      if (!valid(record) || f.name !== id(record) + ".json") throw Error("首发预测存档异常 " + f.name);
-      return summarize(record, settle(dir, record, days, months, now));
+      if (!valid(record, expectedVersion) || f.name !== id(record) + ".json") throw Error("首发预测存档异常 " + f.name);
+      return summarize(record, results(record));
     })
     .sort((a, b) => b.date.localeCompare(a.date) || periods.indexOf(a.h) - periods.indexOf(b.h));
+}
+
+// Legacy review is read-only, even if today's prices could settle a pending
+// entry. Keep its historical records out of the active model's scorecard.
+export function legacyJournal(root) {
+  const dir = join(root, "journal");
+  return existsSync(dir) ? summaries(dir, undefined, record => outcomes(dir, record).saved) : [];
+}
+
+export function journal(root, report, days, months, now = new Date()) {
+  if (!Number.isFinite(now.getTime())) throw Error("复盘时钟无效");
+  if (report.chartVersion !== chartVersion) throw Error("排盘模型版本异常");
+  const dir = join(chartRoot(root), "contest-layered-journal");
+  mkdirSync(dir, { recursive: true });
+  capture(dir, report, days, months, now);
+  return summaries(dir, chartVersion, record => settle(dir, record, days, months, now));
 }

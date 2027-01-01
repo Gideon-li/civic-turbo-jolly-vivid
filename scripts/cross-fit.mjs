@@ -9,6 +9,11 @@ import {capitalFeatures} from "../src/lib/research/capital-features.ts";
 import {intelFeatures} from "../src/lib/research/intel-features.ts";
 import {recordCross,loadCross} from "./cross-journal.mjs";
 
+// Keep the original standalone chart trials and the new layered forecasts
+// in disjoint cohorts. Input prices and the technical model cache are shared.
+import {chartRoot as layeredRoot} from "./research-journal.mjs";
+export {layeredRoot};
+
 export async function crossInputs(root, publish, capture) {
   if (publish && capture) throw Error("首发与公开回测必须分开");
   const read=async name=>JSON.parse(await readFile(join(root,name),"utf8"));
@@ -18,8 +23,11 @@ export async function crossInputs(root, publish, capture) {
   const file=fixed?"days-"+fixed+".json":(await readdir(root)).filter(f=>/^days-\d{4}-\d\d-\d\d\.json$/.test(f)).sort().at(-1);
   const days=await read(file),asOf=days.sh000300.asOf;
   if(file!=="days-"+asOf+".json"||days.sh000300.stale) throw Error("选股基准行情不完整");
-  if(capture)recordCross(root,[],days);
-  const calls=publish?null:loadCross(root);
+  if(capture){
+    recordCross(root,[],days);
+    recordCross(layeredRoot(root),[],days);
+  }
+  const calls=publish?null:loadCross(layeredRoot(root));
   const bars=new Map(Object.entries(days).map(([s,v])=>[s,v.bars]));
   const closed=await read("closed.json").catch(e=>{if(e.code==="ENOENT")return [];throw e;});
   const panel=dailyPanel(bars,closed);

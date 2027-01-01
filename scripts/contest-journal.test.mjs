@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { journal } from "./contest-journal.mjs";
+import { journal, legacyJournal } from "./contest-journal.mjs";
+import { chartVersion } from "./research-journal.mjs";
 
 const symbols = Object.keys(JSON.parse(readFileSync(new URL("../src/lib/research/listings.json", import.meta.url), "utf8"))).sort();
 const friday = "2026-12-18", monday = "2026-12-21";
@@ -26,7 +27,7 @@ function start(t) {
   const root = mkdtempSync(join(tmpdir(), "contest-journal-"));
   t.after(() => rmSync(root, { recursive: true }));
   return (date, feed, results = []) => journal(root, {
-    asOf: feed.days.sh000300.asOf, version: "A1", results,
+    asOf: feed.days.sh000300.asOf, version: "A1", chartVersion, results,
   }, feed.days, feed.months, local(date));
 }
 const forecasts = [1, 3, 5].map(h => ({ h, date: friday, ref: sessions[h], signals }));
@@ -52,10 +53,11 @@ test("captures full cohorts from Shanghai 17:15 through weekend until Monday 09:
 test("first probabilities and original source are immutable, outcome uses one new adjusted series", t => {
   const root = mkdtempSync(join(tmpdir(), "contest-journal-"));
   t.after(() => rmSync(root, { recursive: true }));
-  const report = { version: "A1", asOf: friday, results: [forecasts[0]] };
+  const report = { version: "A1", chartVersion, asOf: friday, results: [forecasts[0]] };
   const first = feed([friday]);
   journal(root, report, first.days, {}, local("2026-12-18T17:20"));
-  const file = join(root, "journal", friday + "-1.json");
+  const dir = join(root, "internal-external-v1", "contest-layered-journal");
+  const file = join(dir, friday + "-1.json");
   const original = readFileSync(file, "utf8");
   const replacement = signals.map(r => ({ ...r, scores: Array(7).fill(0.99) }));
   report.results = [{ ...forecasts[0], signals: replacement }];
@@ -72,7 +74,7 @@ test("first probabilities and original source are immutable, outcome uses one ne
   assert.equal(row.accuracy[3], 0);
   assert.equal(JSON.parse(original).signals[0].source, "原始行情");
   assert.equal(readFileSync(file, "utf8"), original);
-  const outcome = JSON.parse(readFileSync(join(root, "journal", friday + "-1.outcomes.json"), "utf8"))[symbols[0]];
+  const outcome = JSON.parse(readFileSync(join(dir, friday + "-1.outcomes.json"), "utf8"))[symbols[0]];
   assert.equal(outcome.source, "更新行情");
   assert.equal(outcome.actualReturn, 50 / 45 - 1);
   days[symbols[0]].bars[1].close = 20;
@@ -80,6 +82,40 @@ test("first probabilities and original source are immutable, outcome uses one ne
   writeFileSync(file, "{}");
   assert.throws(() => journal(root, report, days, {}, local("2026-12-22T11:00")), /存档/);
   assert.equal(readFileSync(file, "utf8"), "{}");
+});
+
+test("legacy A1 review is read-only and never enters the current scorecard", t => {
+  const root = mkdtempSync(join(tmpdir(), "contest-legacy-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const { days } = feed([friday]);
+  const now = local("2026-12-18T17:20");
+  const old = { version: "A1", asOf: friday, results: [forecasts[0]] };
+  assert.deepEqual(legacyJournal(root), []);
+  assert.throws(() => journal(root, old, days, {}, now), /版本/);
+  const record = { version: "A1", ...forecasts[0], recordedAt: now.toISOString(),
+    signals: signals.map(s => ({ ...s, source: "历史行情" })) };
+  const dir = join(root, "journal");
+  mkdirSync(dir);
+  const file = join(dir, friday + "-1.json");
+  const original = JSON.stringify(record);
+  writeFileSync(file, original);
+  const pilot = join(root, "contest-layered-journal");
+  mkdirSync(pilot);
+  writeFileSync(join(pilot, friday + "-1.json"), JSON.stringify({ ...record, chartVersion }));
+  const [legacy] = legacyJournal(root);
+  assert.equal(legacy.count, 120);
+  assert.equal(legacy.resolved, 0);
+  const report = { ...old, chartVersion };
+  assert.deepEqual(journal(root, report, feed([friday, monday]).days, {}, local("2026-12-21T18:00")), []);
+  assert.equal(journal(root, report, days, {}, now).length, 1);
+  assert.deepEqual(legacyJournal(root), [legacy]);
+  assert.equal(readFileSync(file, "utf8"), original);
+  assert.deepEqual(readdirSync(dir), [friday + "-1.json"]);
+  const outcome = { [symbols[0]]: { date: monday, actualReturn: .02, source: "结算行情",
+    confirmedAt: local("2026-12-21T18:00").toISOString() } };
+  writeFileSync(join(dir, friday + "-1.outcomes.json"), JSON.stringify(outcome));
+  assert.equal(legacyJournal(root)[0].resolved, 1);
+  assert.equal(journal(root, report, days, {}, now)[0].resolved, 0);
 });
 
 test("rank before excluding missing outcomes, with ties and separate rankings for each model", t => {

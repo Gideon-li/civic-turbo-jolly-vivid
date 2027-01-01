@@ -5,9 +5,16 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { join } from "node:path";
 
 const stocks = new Set(Object.keys(JSON.parse(readFileSync(new URL("../src/lib/research/listings.json", import.meta.url), "utf8"))));
+// A1 and R1 keep their file formats. Never reuse the independent-chart
+// decisions or settlement counters for the layered experiment.
+export const chartVersion = "layered-v1";
+// An earlier experimental fit had the same seven columns but no amplitude
+// cap. Its issued calls must remain immutable and outside this model's fit.
+export const chartRoot = root => join(root, "internal-external-v1");
+const researchDir = root => join(chartRoot(root), "research-layered-journal");
 const horizons = [1, 3, 5, "month", "year"];
 const slots = ["巳时", "午时", "未时"];
-// R1 order: WF2/frequency, logit, tree, Ziwei, Bazi, Qimen, individual mix.
+// R1 order: baseline, logit, tree, two non-voting references, joint chart, mix.
 const modelCount = 7;
 const daily = h => typeof h === "number";
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
@@ -35,14 +42,16 @@ function eligible({ h, date, ref }, stamp) {
 }
 
 function validForecast(record) {
-  if (record?.version !== "R1" || !eligible(record, Date.parse(record.recordedAt)) ||
+  if (record?.version !== "R1" || record.chartVersion !== chartVersion || !eligible(record, Date.parse(record.recordedAt)) ||
       !Array.isArray(record.signals) || !record.signals.length) return false;
   const seen = new Set();
   for (const row of record.signals) {
     if (!stocks.has(row?.symbol) || seen.has(row.symbol) || !text(row.source) ||
+        !(row.estimate === null || Number.isFinite(row.estimate)) ||
         !Array.isArray(row.models) || row.models.length !== modelCount ||
         !Array.isArray(row.slots) || (row.slots.length && (record.h !== 1 || row.slots.length !== slots.length))) return false;
     for (const model of row.models) if (!probability(model?.p) || !probability(model.weight)) return false;
+    if (row.models[3].weight !== 0 || row.models[4].weight !== 0) return false;
     for (const [i, slot] of row.slots.entries()) {
       if (slot?.name !== slots[i] || !(slot.p === null || probability(slot.p))) return false;
     }
@@ -63,7 +72,7 @@ function capture(dir, panels, days, months, now) {
       if (!batches.has(h)) {
         const file = join(dir, id(period) + ".json");
         batches.set(h, existsSync(file) ? null : {
-          date, h, ref, version: "R1", recordedAt: now.toISOString(), signals: [],
+          date, h, ref, version: "R1", chartVersion, recordedAt: now.toISOString(), signals: [],
         });
       }
       const batch = batches.get(h);
@@ -73,7 +82,7 @@ function capture(dir, panels, days, months, now) {
       if (daily(h) ? series?.stale || series?.asOf !== date || !complete(series.bars?.at(-1), date)
         : !complete(months.sh000300?.at(-1), date) || !complete(months[symbol]?.at(-1), date)) continue;
       batch.signals.push({
-        symbol, source: sourceOf(h, series),
+        symbol, source: sourceOf(h, series), estimate: period.amplitude?.estimate ?? null,
         models: models.map(({ p, weight }) => ({ p, weight })),
         slots: h === 1 ? (panel.slots ?? []).map(({ name, p }) => ({ name, p })) : [],
       });
@@ -120,13 +129,35 @@ function priceOutcome(h, symbol, dates, days, months, confirmedAt) {
   if (complete(end, date)) return { date, actualReturn: end.close / bars[start].close - 1, source, confirmedAt };
 }
 
+export function minuteAnchor(series, date) {
+  if (!Array.isArray(series?.days)) return;
+  const rows = series.days.filter(d => d?.date === date);
+  if (!text(series?.source) || rows?.length !== 1) return;
+  const { prices } = rows[0];
+  if (!Array.isArray(prices) || prices.length !== 49 || !Array.from(prices).every(positive)) return;
+  return rows[0];
+}
+
+// A newer raw minute archive may contain the historic session. Rebuild the
+// frozen public experiment from its exact prefix, never from old predictions.
+export function fixedMinutes(intraday, asOf) {
+  if (!validDate(asOf) || !validDate(intraday?.asOf) || intraday.asOf < asOf ||
+      !minuteAnchor(intraday.series?.sh000300, asOf)) return null;
+  const series = {};
+  for (const [symbol, item] of Object.entries(intraday.series)) {
+    if (!text(item?.source) || !Array.isArray(item.days)) continue;
+    const days = item.days.filter(d => validDate(d?.date) && d.date <= asOf);
+    if (days.length) series[symbol] = { source: item.source, days };
+  }
+  return { asOf, series };
+}
+
 function slotOutcome(symbol, date, intraday, confirmedAt) {
   if (!validDate(intraday?.asOf) || intraday.asOf < date) return;
   const series = intraday.series?.[symbol];
-  const rows = series?.days?.filter(d => d.date === date);
-  if (!text(series?.source) || rows?.length !== 1) return;
-  const { prices, afternoonOpen } = rows[0];
-  if (!Array.isArray(prices) || prices.length !== 49 || !Array.from(prices).every(positive)) return;
+  const day = minuteAnchor(series, date);
+  if (!day) return;
+  const { prices, afternoonOpen } = day;
   // Do not attribute the midday gap to the 13:00–15:00 forecast.
   const returns = [prices[18] / prices[0] - 1, prices[24] / prices[18] - 1,
     positive(afternoonOpen) ? prices[48] / afternoonOpen - 1 : null];
@@ -198,17 +229,38 @@ function count(counter, p, actual) {
   counter.hits += Number((p >= 0.5) === (actual > 0));
 }
 
-export function recordResearch(root, panels, days, months, intraday, now = new Date()) {
-  if (!Number.isFinite(now.getTime())) throw Error("个股复盘时钟无效");
-  const dir = join(root, "research-journal");
-  mkdirSync(dir, { recursive: true });
-  capture(dir, panels, days, months, now);
-  const summary = Object.fromEntries([...stocks].map(symbol => [symbol, counters()]));
+function* forecasts(dir) {
+  if (!existsSync(dir)) return;
   for (const f of readdirSync(dir, { withFileTypes: true })) {
     if (!f.name.endsWith(".json") || f.name.endsWith(".outcomes.json")) continue;
     if (!f.isFile()) throw Error("个股存档路径异常");
     const batch = read(join(dir, f.name));
     if (!validForecast(batch) || f.name !== id(batch) + ".json") throw Error("个股首发记录异常 " + f.name);
+    yield batch;
+  }
+}
+
+// Both training and model comparison use exactly the same immutable calls.
+// A null root requests an empty public replay without any local feedback.
+export function researchCalls(root, asOf) {
+  const calls = new Map(horizons.map(h => [h, new Map()]));
+  if (root === null) return calls;
+  for (const { date, h, ref, signals } of forecasts(researchDir(root))) {
+    if (date >= asOf) continue;
+    for (const { symbol, models, estimate } of signals) {
+      calls.get(h).set(date + "/" + symbol, { ref, models, estimate });
+    }
+  }
+  return calls;
+}
+
+export function recordResearch(root, panels, days, months, intraday, now = new Date()) {
+  if (!Number.isFinite(now.getTime())) throw Error("个股复盘时钟无效");
+  const dir = researchDir(root);
+  mkdirSync(dir, { recursive: true });
+  capture(dir, panels, days, months, now);
+  const summary = Object.fromEntries([...stocks].map(symbol => [symbol, counters()]));
+  for (const batch of forecasts(dir)) {
     const outcomes = settle(dir, batch, days, months, intraday, now);
     for (const { symbol, models, slots: calls } of batch.signals) {
       const row = summary[symbol], outcome = outcomes[symbol];

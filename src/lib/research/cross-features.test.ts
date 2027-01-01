@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { crossFeatures, crossColumns, crossNames } from "./cross-features.ts";
+import { chartLayers } from "./chart-layers.ts";
 import type { Bar } from "./types.ts";
 import type { Point, Calendar } from "./contest.ts";
 
@@ -64,13 +65,35 @@ test("C1 ranks same-day ties at the midrank and leaves shared market information
   assert.deepEqual(rows.map(r=>r.momentum),[.25,0,0]);
   assert.deepEqual(rows.map(r=>r.groups[0][0]),[1,-.5,-.5]);
   assert.deepEqual(rows.map(r=>r.groups[1][0]),[0,0,0]);
-  assert.deepEqual(rows.map(r=>r.groups[5][0]),[.5,.5,-1]);
   for(const row of rows){
     assert.equal(row.groups.length,crossNames.length);
     assert.deepEqual(row.groups.map(g=>g.length),crossColumns.map(g=>g.length));
-    assert.equal(row.groups[5].at(-1),.2);
+    const {b,z,annual,base,q,combined}=chartLayers(f.calendar[date(23)],row.symbol);
+    assert.deepEqual(row.groups[5],[combined,...[base,annual,b,z,q].map(v=>combined*Math.abs(v))]);
     assert.ok(row.groups.flat().every(v=>Math.abs(v)<=1));
   }
+});
+
+test("C1 uses Qimen only through each company's conditioned composite",()=>{
+  const f=fixture(),day=f.calendar[date(23)];
+  day.companies[bank]=[0,0,-1,-1,.7,-.1,-1,-1,-1,-1];
+  day.companies[chip]=[0,0,1,1,-.7,.1,1,1,1,1];
+  day.companies[car]=[0,0];
+  day.market=1;
+  const up=f.run().map(r=>r.groups[5]);
+  day.market=-1;
+  const down=f.run().map(r=>r.groups[5]);
+  assert.ok(down[0][0]>0&&up[1][0]<0&&down[2][0]<0&&up[2][0]>0);
+  for(const i of [0,1,2])assert.ok(down[i][0]<up[i][0]);
+  // No interaction can expand a small joint score by ranking it cross-sectionally.
+  for(const group of [down[0],up[1]]){
+    assert.ok(Math.abs(group[0])<=.08);
+    assert.ok(group.every(v=>v*group[0]>=0&&Math.abs(v)<=Math.abs(group[0])));
+  }
+  day.market=.125;
+  day.companies[car]=[-.0625,-.0625];
+  assert.ok(f.run()[2].groups[5].every(v=>v===0));
+  assert.equal(crossColumns[5].includes("奇门"),false);
 });
 
 test("C1 rejects the shared technical baseline and mixed price-news or price-flow interactions as inputs",()=>{

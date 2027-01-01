@@ -46,7 +46,7 @@ function decision({ h, date, ref, key, winner, reason, candidates, orders }, rec
     candidates: candidates.map(rows => rows.map(pick)), orders: orders.map(pick) };
 }
 
-function publish(file, batch) {
+export function publish(file, batch) {
   // Only a complete JSON document can become visible. Linking the finished
   // file fails if another worker already won the same date and horizon.
   const temp = file + "." + randomUUID() + ".tmp";

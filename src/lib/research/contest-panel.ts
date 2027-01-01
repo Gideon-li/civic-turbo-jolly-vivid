@@ -55,7 +55,8 @@ export function dailyPanel(series:Map<string,Bar[]>,closed:string[]=[]){
         const x=[1,(baseline-.5)*8,m.day*20,(m.week-s.week)*12,m.volume-1,
           2*s.breadth-1,s.month*8,(close-day.open)/day.open*25].map(bound);
         batch.push({date,ref,target:ref,symbol:m.symbol,board:boardName(stock.board),regime:s.regime,t,
-          baseline,x,up:future?.date===ref?future.close>close:null});
+          baseline,x,up:future?.date===ref?future.close>close:null,
+          move:future?.date===ref?change(future.close,close):null});
       }
       if(batch.length>=stocks.length*.8) batches.push(batch);
     }
@@ -101,7 +102,8 @@ export function longPanel(series:Months,h:"month"|"year",listings:Record<string,
         move(12)*2,market*4,move(6)*3].map(bound);
       const j=at.get(due);
       group.push({symbol,board:boardName(board),regime,t,date,ref,target,baseline,x,
-        up:j!==undefined&&bars[j].date===target?bars[j].close>close:null});
+        up:j!==undefined&&bars[j].date===target?bars[j].close>close:null,
+        move:j!==undefined&&bars[j].date===target?change(bars[j].close,close):null});
     }
     batches.push(group);
   }
