@@ -31,7 +31,7 @@ function validOrders(rows, choice) {
   return total <= 1 + 1e-12;
 }
 
-function validDecision({ date, choice, reason, orders, reviews }) {
+export function validDecision({ date, choice, reason, orders, reviews }) {
   if (typeof reason !== "string" || !validOrders(orders, choice) || !Array.isArray(reviews) ||
       reviews.length > 5 || (orders.length && reviews.length)) return false;
   // A position follows its entry strategy, which need not be today's winner.

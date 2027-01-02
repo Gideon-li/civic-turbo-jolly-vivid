@@ -5,6 +5,7 @@ import {Button} from "@/components/ui/button";
 import {IndividualPanel} from "@/components/individual-panel";
 import {BoostPanel} from "@/components/boost-panel";
 import {CapitalPanel} from "@/components/capital-panel";
+import {JointPanel} from "@/components/joint-panel";
 import {ExitPanel} from "@/components/exit-panel";
 import {signals} from "@/lib/research/contest";
 import {ProfitPanel} from "@/components/profit-panel";
@@ -21,7 +22,7 @@ import report from "@/lib/research/contest-20261218.json";
 import fitted from "@/lib/research/contest-weights.json";
 import listings from "@/lib/research/listings.json";
 
-const views={history:"模型对比",exit:"退出策略",profit:"盈利竞赛",select:"高置信度精选",cross:"横截面选股",difference:"模型差异",capital:"资金竞赛",boost:"机器学习",intel:"情报竞赛",regime:"分行情竞赛",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
+const views={history:"模型对比",joint:"市场联合",exit:"退出策略",profit:"盈利竞赛",select:"高置信度精选",cross:"横截面选股",difference:"模型差异",capital:"资金竞赛",boost:"机器学习",intel:"情报竞赛",regime:"分行情竞赛",ranking:"概率排名",factors:"个股排盘",journal:"留存复盘"};
 type Search={h?:Period;view?:keyof typeof views;symbol?:string;ml?:boolean|"intel"|"regime"|"capital";high?:boolean};
 type Result=typeof report.results[number];
 type Weights=typeof fitted.weights[Period];
@@ -46,7 +47,7 @@ export const Route=createFileRoute("/contest")({
 
 function Contest(){
  const search=Route.useSearch(),{view="history"}=search;
- const experiment=view==="exit"||view==="boost"||view==="intel"||view==="regime"||view==="capital"||view==="cross"||view==="select"||view==="profit";
+ const experiment=view==="joint"||view==="exit"||view==="boost"||view==="intel"||view==="regime"||view==="capital"||view==="cross"||view==="select"||view==="profit";
  const h=experiment&&typeof search.h!=="number"?1:search.h??1;
  const navigate=Route.useNavigate();
  const q=useQuery({queryKey:["contest",h],queryFn:()=>fetchContest({data:h}),retry:1,
@@ -62,8 +63,8 @@ function Contest(){
  const regime=local?.regime;
  const capital=local?.capital;
  const fundsAligned=capital?.date===r.date&&capital?.ref===r.ref;
- const current=view==="exit"?local?.exit:view==="profit"?local?.profit:view==="select"?local?.selection:view==="cross"?local?.cross:view==="capital"?capital:view==="regime"?regime:boost;
- const failed=view==="exit"||view==="profit"?local?.profitFailed:view==="select"?local?.selectFailed:view==="cross"?local?.crossFailed:view==="capital"?local?.capitalFailed:view==="regime"?local?.regimeFailed:view==="intel"?local?.intelFailed:local?.boostFailed;
+ const current=view==="joint"?local?.joint:view==="exit"?local?.exit:view==="profit"?local?.profit:view==="select"?local?.selection:view==="cross"?local?.cross:view==="capital"?capital:view==="regime"?regime:boost;
+ const failed=view==="joint"?local?.jointFailed:view==="exit"||view==="profit"?local?.profitFailed:view==="select"?local?.selectFailed:view==="cross"?local?.crossFailed:view==="capital"?local?.capitalFailed:view==="regime"?local?.regimeFailed:view==="intel"?local?.intelFailed:local?.boostFailed;
  const sameDay=regime?.date===r.date&&regime?.ref===r.ref;
  const aligned=boost?.date===r.date&&boost?.ref===r.ref;
  return <div className="grid min-w-0 gap-4 max-sm:[&_button]:min-h-11">
@@ -74,20 +75,21 @@ function Contest(){
   </header>
   <div className={cn(row,"border-b border-border pb-2")}>
    <nav aria-label="模型实验" className="flex flex-wrap gap-x-4">{(Object.keys(views) as (keyof typeof views)[]).map(v=>
-    <Link to="/contest" search={{...search,view:v,h:(v==="exit"||v==="boost"||v==="intel"||v==="regime"||v==="capital"||v==="cross"||v==="select"||v==="profit")&&!daily?1:h,ml:v==="ranking"&&experiment&&view!=="exit"&&view!=="profit"&&view!=="select"&&view!=="cross"?(view==="capital"?"capital":view==="regime"?"regime":view==="intel"?"intel":true):undefined,high:undefined}} key={v} aria-current={view===v?"page":undefined}
+    <Link to="/contest" search={{...search,view:v,h:(v==="joint"||v==="exit"||v==="boost"||v==="intel"||v==="regime"||v==="capital"||v==="cross"||v==="select"||v==="profit")&&!daily?1:h,ml:v==="ranking"&&experiment&&view!=="joint"&&view!=="exit"&&view!=="profit"&&view!=="select"&&view!=="cross"?(view==="capital"?"capital":view==="regime"?"regime":view==="intel"?"intel":true):undefined,high:undefined}} key={v} aria-current={view===v?"page":undefined}
      className={cn("inline-flex min-h-11 items-center border-b-2 text-sm",view===v?"border-steel text-fg":"border-transparent text-muted hover:text-fg")}>{views[v]}</Link>)}</nav>
    <div role="group" aria-label="预测周期" className="flex flex-wrap gap-1">{periods.filter(p=>!experiment||typeof p==="number").map(p=>
     <Button className="px-2 sm:px-3" key={p} variant={h===p?"default":"ghost"} onClick={()=>change({h:p})} aria-pressed={h===p}>{title(p)}</Button>)}</div>
   </div>
   {experiment?<div className={cn(row,note)}>
-   <span>{current?(local?.local?"本机训练":"固定回测")+" · 行情截至 "+current.date+" · "+("signals" in current?current.signals.length+" 只 A 股":"10 组策略"):q.isPending?"正在读取训练记录…":"当前暂无可用的机器学习训练结果。"}</span>
-   <span>{q.isError||local?.failed||failed?"更新未完成，保留已有结果":local?.running?"正在训练，暂用上次结果":current?(view==="exit"||view==="profit"?"计划到期 ":"预计到期 ")+current.ref:""}</span>
+   <span>{current?(local?.local?"本机训练":"固定回测")+" · 行情截至 "+current.date+" · "+("stocks" in current?current.stocks.length+" 只 A 股":"signals" in current?current.signals.length+" 只 A 股":"10 组策略"):q.isPending?"正在读取训练记录…":"当前暂无可用的机器学习训练结果。"}</span>
+   <span>{q.isError||local?.failed||failed?"更新未完成，保留已有结果":local?.running?"正在训练，暂用上次结果":current?(view==="joint"||view==="exit"||view==="profit"?"计划到期 ":"预计到期 ")+current.ref:""}</span>
   </div>:<div className={cn(row,note)}><span>{local?.result?"本机训练":"固定回测"} · 行情截至 {r.date} · {r.regime} · {r.signals.length} 只入榜</span>
    <span>{local?.running?"正在重新训练，暂用上次结果":local?.failed||q.isError?"更新未完成，保留已有结果":daily?"排盘参考日 "+r.ref:"基于上期末数据重算，非当时留存"}</span></div>}
   {view==="difference"&&(local?.comparison?.date===r.date&&local.comparison.ref===r.ref?
    <DifferencePanel charts={local.comparison.charts} technical={local.comparison.technical} machine={sameDay?regime?.comparison:undefined} capital={fundsAligned?capital?.comparison:undefined}/>:
    <p className={note}>{q.isPending?"正在对齐各模型的预测记录…":"尚无同日差异统计，等待下一轮核对。"}</p>)}
   {view==="capital"&&capital&&local&&<CapitalPanel race={capital} data={local} aligned={fundsAligned}/>}
+  {view==="joint"&&local?.joint&&<JointPanel key={h+"-"+local.joint.date} race={local.joint}/>}
   {view==="exit"&&local?.exit&&<ExitPanel key={h+"-"+local.exit.date} race={local.exit}/>}
   {view==="profit"&&local?.profit&&<ProfitPanel key={h+"-"+local.profit.date} race={local.profit}/>}
   {view==="select"&&local?.selection&&<SelectPanel key={h} race={local.selection}/>}

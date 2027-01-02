@@ -17,7 +17,7 @@ type AuditRow=CalibrationRow & {p:number};
 const ids=Array.from({length:10},(_,i)=>i);
 const usesModel=(i:number)=>i%5>=3;
 const weigh=(items:Order[])=>items.reduce((s,o)=>s+o.fraction,0);
-const wantsSale=(f:ExitForecast)=>f.probability!==null && f.edge!==null && f.probability>=.55 && f.edge>=.002;
+export const wantsSale=(f:ExitForecast)=>f.probability!==null && f.edge!==null && f.probability>=.55 && f.edge>=.002;
 
 
 function audit(book:Book,lookup:(date:string,symbol:string)=>Order|undefined,from:string){
@@ -94,7 +94,9 @@ export function exitLedger(calls:Archive,bars:Map<string,Bar[]>,h:Horizon){
   return {book,actual};
 }
 
-export function exitRace(pools:EntryPool[],bars:Map<string,Bar[]>,h:Horizon,first:Archive,closed:string[]=[]){
+export type ExitReplay={tape:Map<string,ExitDecision>;dynamic:Book;model:Book;predict:ReturnType<typeof fitExits>};
+export function exitRace(pools:EntryPool[],bars:Map<string,Bar[]>,h:Horizon,first:Archive,closed:string[]=[],
+    onReplay?:(replay:ExitReplay)=>void){
   const market=bars.get("sh000300")!,cut=market.at(-1)!.date;
   const at=new Map(market.map((b,i)=>[b.date,i]));
   if(pools.length<62||pools.at(-1)?.date!==cut||pools.some((d,i)=>!at.has(d.date)||i&&d.date<=pools[i-1].date))
@@ -130,7 +132,7 @@ export function exitRace(pools:EntryPool[],bars:Map<string,Bar[]>,h:Horizon,firs
       return r.sell;
     });
     const hard=profitBook(test,bars,h,30,undefined,hook);
-    return {i,base,stress,byDate,stats:report(compare,start,cut),hard:report(hard,start,cut),
+    return {i,base,stress,byDate,compare,stats:report(compare,start,cut),hard:report(hard,start,cut),
       audit:audit(compare,lookup,start)};
   });
   // Do not select an exit policy from end-of-test results. Re-run the
@@ -190,6 +192,7 @@ export function exitRace(pools:EntryPool[],bars:Map<string,Bar[]>,h:Horizon,firs
   const standings=rank(cut);
   const history=plans.map(d=>({date:d.date,choice:d.choice,reason:d.reason,buys:d.orders.length,
     sells:d.reviews.filter(r=>r.sell).length,exposure:weigh(d.orders)}));
+  onReplay?.({tape,dynamic,model:trials[3].compare,predict});
   return {h,date:cut,ref:decision.ref,next:projectedDate(cut,1,closed),start,from:from(cut),key:pools.at(-1)!.key,
     decision,frozen:!!locked,positions:ledger.book.positions,drawdown:drawdown(ledger.book.marks.map(m=>m.nav)),
     history:history.slice(-12).reverse(),sale:saleAudit(checks,bars,h),
